@@ -32,14 +32,10 @@ variable NBR equal ${Npnpt}/5 # Block averaging for density (NPT)
 variable Nd equal ${Npnvt}/10 # Frequency of outputting positions of atoms in the NVT ensemble
 
 variable Nvisc equal 5        # Nevery for viscosity (fix ordern/viscosity: sample data at (Nvisc*2))
-variable Ncond equal 5        # Nevery for Tconductivity (fix ordern/thermal/conductivity: sample data at (Ncond*2))
-variable Ndiff equal 1000     # Nevery for diffusivity (fix ordern/diffusivity: sample data at (Ndiff))
-variable Nelec equal 100      # Nevery for electrical conductivity (fix ordern/electrical/conductivity: sample data at (Nelec))
+variable Ncond equal 5        # Nevery for Tconductivity and Soret (sample data at (Ncond*2))
+variable Ndiff equal 1000     # Nevery for diffusivity and Onsager (sample data at (Ndiff))
+variable Nelec equal 100      # Nevery for electrical conductivity (sample data at (Nelec))
 variable Nwrit equal 100000   # Nwrite for transport properties (fix ordern/*: write every (Nwrit))
-
-variable Nrdfe equal 100      # Nevery for RDF (fix ave/time)
-variable Nrdfw equal 1000     # Nwrite for RDF (compute rdf/ext: write every (Nrdfw*Nrdfe))
-variable binnum equal 2000    # Number of bins for RDF
 
 #################### ATOM DEFINITION and FORCEFIELD ####################
 read_data ./data.system                     # read the positions

@@ -34,26 +34,24 @@ variable Nr equal ${Nf}/${Ne} # Nrepeat (fix ave/time)
 variable NBR equal ${Npnpt}/25 # Block averaging for density (NPT)
 variable Nd equal ${Npnvt}/10 # Frequency of outputting positions of atoms in the NVT ensemble
 
-variable nb equal 10          # Number of blocks (fix ordern)
-variable nbe equal 25         # Number of block elements (fix ordern)
-variable Nvisc equal 5        # Nevery for viscosity (fix ordern: sample data at (Nvisc*2))
-variable Ncond equal 5        # Nevery for Tconductivity (fix ordern: sample data at (Ncond*2))
-variable Ndiff equal 1000     # Nevery for diffusivity (fix ordern: sample data at (Ndiff))
-variable Nwrit equal 100000   # Nwrite for transport properties (fix ordern: write every (Nwrit))
+variable Nvisc equal 5        # Nevery for viscosity (fix ordern/viscosity: sample data at (Nvisc*2))
+variable Ncond equal 5        # Nevery for Tconductivity and Soret (sample data at (Ncond*2))
+variable Ndiff equal 1000     # Nevery for diffusivity and Onsager (sample data at (Ndiff))
+variable Nelec equal 100      # Nevery for electrical conductivity (sample data at (Nelec))
+variable Nwrit equal 100000   # Nwrite for transport properties (fix ordern/*: write every (Nwrit))
 
-variable Nrdfe equal 100      # Nevery for RDF (fix ave/time)
-variable Nrdfw equal 1000     # Nwrite for RDF (compute rdf/ext: write every (Nrdfw*Nrdfe))
-variable binnum equal 2000    # Number of bins for RDF
 variable balance_f  equal  10000          # Test: 1/10th of 100000
 
 #################### ATOM DEFINITION and FORCEFIELD ####################
 read_data ./data.lmp			# read the positions
 include forcefield.data			# read the force field
+reset_atoms mol all			# assign contiguous molecule IDs from bond topology
+reset_atoms image all			# ensure consistent molecule image flags
 
 #################### INITIALIZATION ####################
-# groups for the central atoms of water (O) and methanol (O)
-group wat type 1      # The Oxygen of WATER molecules
-group met type 4      # The Oxygen of METHANOL molecules
+# groups containing all atom types of water (Ow, Hw) and methanol (C3, O, H)
+group wat type 1 2    # WATER molecules
+group met type 3 4 5  # METHANOL molecules
 
 # neigbor lists
 neighbor 2.0 bin
@@ -128,6 +126,7 @@ change_box all x final ${xlow} ${xhig} y final ${ylow} ${yhig} z final ${zlow} $
 unfix DensAve
 unfix VolumeAve
 unfix AveAll
+reset_timestep 0
 
 # changing the ensemble to NVT
 unfix integrate
@@ -159,23 +158,28 @@ fix balance all balance ${balance_f} 0.9 shift xyz 20 1.1
 
 # The OCTP commands
 # computing self-diffusion and Onsager coefficients using the OCTP plugin
-compute positions all position
-fix f3 all ordern diffusivity ${Ndiff} ${Nwrit} c_positions nb ${nb} nbe ${nbe} file diffself.dat diffonsag.dat
+compute cw wat chunk/atom molecule compress yes nchunk once ids once
+compute cm met chunk/atom molecule compress yes nchunk once ids once
+fix f3_self all ordern/diffusivity ${Ndiff} ${Nwrit} c_cw c_cm file diffself.dat
+fix f3_ons  all ordern/onsager     ${Ndiff} ${Nwrit} c_cw c_cm file diffonsag.dat
 
-# computing shear and bulk viscosities  using the OCTP plugin
-fix f1 all ordern viscosity ${Nvisc} ${Nwrit} c_P nb ${nb} nbe ${nbe} file viscosity.dat
+# computing shear and bulk viscosities using the OCTP plugin
+fix f1 all ordern/viscosity ${Nvisc} ${Nwrit} c_P file viscosity.dat
 
-# computing thermal conductivity using the OCTP plugin
+# computing thermal conductivity and Soret/Dufour cross-correlations using the OCTP plugin
+# (full centroid stress for molecular/short-range interactions; standard non-centroid virial for PPPM KSpace)
 compute KE all ke/atom
 compute PE all pe/atom
-compute ST all stress/atom NULL virial
+compute ST all centroid/stress/kspace/atom NULL virial
 compute heatflux all heat/flux KE PE ST
-fix f2 all ordern thermalconductivity ${Ncond} ${Nwrit} c_heatflux nb ${nb} nbe ${nbe} file tconductivity.dat
+fix f2    all ordern/thermal/conductivity ${Ncond} ${Nwrit} c_heatflux file tconductivity.dat
+fix f_sor all ordern/soret                ${Ncond} ${Nwrit} c_heatflux c_cw c_cm file soret.dat
 
-
-# computing the RDF for all group pairs
-compute rdfs all rdf/ext Nbin ${binnum} Nwrite ${Nrdfw} file rdf.dat
-fix f4 all ave/time 1 1 ${Nrdfe} c_rdfs
+# computing electrical conductivity using the OCTP plugin
+compute dip all dipole/charge
+# Optional: override per-type charges (1=Ow, 2=Hw, 3=C3, 4=O, 5=H) for electrical conductivity only:
+# compute dip all dipole/charge charges 0.0 0.0 0.265 -0.700 0.435 dynamic no
+fix f_elec all ordern/electrical/conductivity ${Nelec} ${Nwrit} c_dip file econductivity.dat
 
 # Averaging temperature and pressure for thermo output
 fix TempAve all ave/time ${Ne} ${Nr} ${Nf} c_T

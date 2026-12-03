@@ -378,7 +378,12 @@ and *ordern/soret*, chunk counts must remain static throughout the simulation
 (using ``nchunk once ids once compress yes`` in :doc:`compute chunk/atom
 <compute_chunk_atom>` is recommended), no atom in the fix group may belong to
 multiple input chunk computes simultaneously, and all molecules within each
-species chunk in *ordern/onsager* and *ordern/soret* must have equal mass.
+species chunk in *ordern/onsager* and *ordern/soret* must have equal mass. Note
+that ``reset_atoms mol`` assigns molecule IDs by topological bonds; for rigid
+polyatomic molecules or ions (:doc:`fix rigid/small <fix_rigid>`) defined
+without bond topology in the data file, preserve their data-file molecule IDs
+(or restrict ``reset_atoms mol`` to the non-rigid group) rather than running
+``reset_atoms mol all``.
 
 In *ordern/electrical/conductivity*, unwrapped translational dipoles assume no
 discontinuous intermolecular charge hopping across periodic boundaries (e.g.,
