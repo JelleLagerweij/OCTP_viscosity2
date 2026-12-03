@@ -6,15 +6,20 @@ On-the-fly calculation of transport properties of pure fluids, mixtures, and ele
 
 ## Overview
 
-The `ordern/*` fix family shares a common 64-bit order-n multi-block correlator (`FixOrderN`, based on Dubbeldam et al., *Mol. Simul.* 2009, 35, 1084–1097) using 15 logarithmic blocks of 20 lag elements ($20^{15} > 2^{63} - 1$, spanning the full 64-bit LAMMPS timestep range automatically, with duplicate block-boundary lag times omitted on output so `Time` is strictly increasing) to sample mean-squared displacements (MSDs) on the fly:
+The `ordern/*` fix family shares a common 64-bit order-n multi-block correlator (`FixOrderN`, based on Dubbeldam et al., *Mol. Simul.* 2009, 35, 1084–1097) using 15 logarithmic blocks of 20 lag elements ($20^{15} > 2^{63} - 1$, spanning the full 64-bit LAMMPS timestep range automatically, with duplicate block-boundary lag times omitted on output so `Time` is strictly increasing) to sample mean-squared displacements (MSDs) and cross-correlations on the fly:
 
 - `ordern/diffusivity`: self-diffusion MSDs from molecule centers of mass via `compute chunk/atom`, sharded across MPI ranks.
 - `ordern/onsager`: multicomponent Onsager MSDs (all self-species and cross-species pairs) from species centers of mass via `compute chunk/atom`.
 - `ordern/viscosity`: shear and bulk viscosity MSDs from the system pressure tensor (`compute pressure`), integrated via Simpson's rule.
 - `ordern/thermal/conductivity`: thermal conductivity MSDs from the system heat flux (`compute heat/flux`), integrated via Simpson's rule.
+- `ordern/soret`: thermodiffusion (Soret and Dufour) cross-MSDs between the Simpson-integrated heat flux (`compute heat/flux`) and unwrapped species centers of mass (`compute chunk/atom`).
 - `ordern/electrical/conductivity`: electrical conductivity MSDs from the unwrapped translational/point dipole moment vector (`compute dipole/charge`, `compute dipole`, or `compute dipole/tip4p`).
 
-For electrical conductivity, OCTP also provides `compute dipole/charge`, which evaluates the unwrapped 3-component dipole vector while optionally overriding fixed charges per atom type (without modifying simulation charges or forces), skipping zero-charge atoms before coordinate unwrapping, and toggling dynamic polarizability/fluctuating-charge support.
+OCTP also provides two auxiliary computes:
+- `compute centroid/stress/kspace/atom`: evaluates the **full 9-component asymmetric centroid atomic stress** (Surblys et al., *Phys. Rev. E* 2019, *J. Appl. Phys.* 2021; Boone et al., *J. Chem. Theory Comput.* 2019) for molecular bonded/constraint (`bond`, `angle`, `dihedral`, `improper`, `fix shake`, `fix rigid/small`) and short-range `pair` interactions while adding the **standard non-centroid per-atom virial** (`compute stress/atom`) for long-range `kspace` (PPPM/Ewald) electrostatics, so `compute heat/flux` works directly on polar and ionic molecular fluids.
+- `compute dipole/charge`: evaluates the unwrapped 3-component dipole vector while optionally overriding fixed charges per atom type (without modifying simulation charges or forces), skipping zero-charge atoms before coordinate unwrapping, and toggling dynamic polarizability/fluctuating-charge support.
+
+> **Important warning on KSpace (PPPM/Ewald) heat flux:** `compute centroid/stress/kspace/atom` computes the full centroid stress form for molecular and short-range interactions, **NOT** for the reciprocal-space PPPM/Ewald (`kspace`) contribution, which uses LAMMPS's standard non-centroid per-atom KSpace virial (Sirk et al., *J. Chem. Phys.* 2013). Whenever a `kspace_style` is active, both a LAMMPS log warning and an explicit `#WARNING:` header line in `thermconductivity.dat` / `soret.dat` are written. Non-bonded many-body `pair` potentials (e.g., Tersoff, SW, AIREBO, ReaxFF, ML potentials) remain unsupported.
 
 *(Note: `RDF-EXT/` and `RDF-FORCE/` contain archived RDF extensions excluded from active builds.)*
 
@@ -25,17 +30,20 @@ fix ID group-ID ordern/diffusivity             Nevery Nfreq c_chunk1 [c_chunk2 .
 fix ID group-ID ordern/onsager                 Nevery Nfreq c_chunk1 [c_chunk2 ...] [keyword value ...]
 fix ID group-ID ordern/viscosity               Nevery Nfreq c_pres                  [keyword value ...]
 fix ID group-ID ordern/thermal/conductivity    Nevery Nfreq c_flux                  [keyword value ...]
+fix ID group-ID ordern/soret                   Nevery Nfreq c_flux c_chunk1 [...]   [keyword value ...]
 fix ID group-ID ordern/electrical/conductivity Nevery Nfreq c_dipole                [keyword value ...]
 
+compute ID group-ID centroid/stress/kspace/atom temp-ID [ke|pair|bond|angle|dihedral|improper|kspace|fix|virial ...]
 compute ID group-ID dipole/charge [charges q1 q2 ... qN] [dynamic yes|no]
 ```
 
-- `Nevery` = sampling interval in timesteps. For `ordern/viscosity` and `ordern/thermal/conductivity`, Simpson's rule evaluates MSD every `2 * Nevery` steps, so `Nfreq` must be a multiple of `2 * Nevery`; for the remaining three styles, `Nfreq` must be a multiple of `Nevery`.
+- `Nevery` = sampling interval in timesteps. For `ordern/viscosity`, `ordern/thermal/conductivity`, and `ordern/soret`, Simpson's rule evaluates correlations every `2 * Nevery` steps, so `Nfreq` must be a multiple of `2 * Nevery`; for the remaining three styles, `Nfreq` must be a multiple of `Nevery`.
 - `Nfreq` = output file write interval in timesteps.
 - Compute inputs:
   - `ordern/diffusivity` and `ordern/onsager`: one `compute chunk/atom` ID per chemical species (disjoint species; `ordern/onsager` requires equal-mass molecules within each species chunk). Using `molecule compress yes nchunk once ids once` is recommended.
   - `ordern/viscosity`: one 6-component `compute pressure` ID.
   - `ordern/thermal/conductivity`: one 6-component `compute heat/flux` ID.
+  - `ordern/soret`: one 6-component `compute heat/flux` ID followed by one `compute chunk/atom` ID per chemical species (disjoint species, equal-mass molecules within each species chunk).
   - `ordern/electrical/conductivity`: one 3-component dipole vector compute ID (`compute dipole/charge`, `compute dipole`, or `compute dipole/tip4p`).
 - `compute dipole/charge` options:
   - `charges q1 q2 ... qN`: specify custom charges for all `N` atom types (`1..N`) used *only* by this compute (leaving MD forces, energies, and `atom->q` untouched). Atom types set to `0` (e.g., neutral solvent `Ow` and `Hw` sites) are skipped before coordinate unwrapping. Defaults `dynamic` to `no` unless explicitly overridden.
@@ -45,12 +53,12 @@ compute ID group-ID dipole/charge [charges q1 q2 ... qN] [dynamic yes|no]
 
 | Keyword | Values | Default | Description |
 | --- | --- | --- | --- |
-| `file` | `filename` | style-dependent (`selfdiffusivity.dat`, `onsagercoefficient.dat`, `viscosity.dat`, `thermconductivity.dat`, `electricalconductivity.dat`) | Output filename |
+| `file` | `filename` | style-dependent (`selfdiffusivity.dat`, `onsagercoefficient.dat`, `viscosity.dat`, `thermconductivity.dat`, `soret.dat`, `electricalconductivity.dat`) | Output filename |
 | `start` | timestep $\ge 0$ | `0` | Timestep to begin sampling (multiple of `Nevery`) |
 | `format` | C printf format | `%g` | Numeric output format |
 | `title` | string | none | Custom first header line |
-| `Dxyz` | `yes` \| `no` | `no` | Also write `x`, `y`, `z` MSD components (`ordern/diffusivity` and `ordern/onsager` only) |
-| `TCconvective` | `yes` \| `no` | `no` | Also write convective heat-flux MSD components (`ordern/thermal/conductivity` only) |
+| `Dxyz` | `yes` \| `no` | `no` | Also write `x`, `y`, `z` MSD components (`ordern/diffusivity`, `ordern/onsager`, and `ordern/soret` only) |
+| `TCconvective` | `yes` \| `no` | `no` | Also write convective heat-flux MSD components (`ordern/thermal/conductivity` and `ordern/soret` only) |
 
 ## Example Input Snippet
 
@@ -73,9 +81,10 @@ fix f_visc all ordern/viscosity 5 100000 c_P file viscosity.dat
 
 compute KE all ke/atom
 compute PE all pe/atom
-compute ST all stress/atom NULL virial
+compute ST all centroid/stress/kspace/atom NULL virial
 compute heatflux all heat/flux KE PE ST
-fix f_cond all ordern/thermal/conductivity 5 100000 c_heatflux file tconductivity.dat
+fix f_cond  all ordern/thermal/conductivity 5 100000 c_heatflux file tconductivity.dat
+fix f_soret all ordern/soret                5 100000 c_heatflux c_cw c_cm file soret.dat
 
 compute dip all dipole/charge
 # Optional for scaled-charge electrolytes (e.g., types: 1=Ow, 2=Hw, 3=Na+, 4=Cl-):
@@ -88,11 +97,12 @@ fix f_elec all ordern/electrical/conductivity 100 100000 c_dip file econductivit
 
 Each output file documents the remaining postprocessing divisor in its `#NOTE:` header:
 - `ordern/diffusivity`: divide slope by $N_i$ (number of molecules of species $i$; factor $6$, or $2$ per axis, is already applied).
-- `ordern/onsager`: divide slope by $N$ (total number of tracked molecules across all species; factor $6$, or $2$ per axis, is already applied).
+- `ordern/onsager`: divide slope by $N$ (total number of tracked molecules across all species; factor $6$, or $2$ per axis, is already applied) to obtain $\Lambda_{ij}$, with number-flux Onsager coefficients $L_{ij} = \frac{N}{V k_{\mathrm{B}}} \Lambda_{ij}$.
 - `ordern/viscosity`: divide slope by $T$ (factors $2$ / $10$ and $V / k_{\mathrm{B}}$ are already applied).
-- `ordern/thermal/conductivity`: divide slope by $T^2$ (factor $1 / (2 V k_{\mathrm{B}})$ is already applied).
+- `ordern/thermal/conductivity`: slope gives $L_{qq}$ (factor $1 / (6 V k_{\mathrm{B}})$, or $1 / (2 V k_{\mathrm{B}})$ per axis, is already applied); divide by $T^2$ for pure-fluid $\lambda = L_{qq} / T^2$, or subtract the Dufour term $\sum_{i,j} L_{qi} (\mathbf{L}^{-1})_{ij} L_{jq}$ before dividing by $T^2$ in mixtures.
+- `ordern/soret`: slope gives unprimed heat–mass Onsager coefficients $L_{iq}$ (factor $1 / (6 V k_{\mathrm{B}})$, or $1 / (2 V k_{\mathrm{B}})$ per axis, is already applied); subtract partial molecular enthalpies $\sum_j \bar{h}_j L_{ij}$ to obtain reduced $L_{iq}'$, heats of transport $Q_i^*$, and Soret coefficients $S_T$.
 - `ordern/electrical/conductivity`: divide slope by $V k_{\mathrm{B}} T$ and convert `(charge * length)^2 / (time * V * k_B * T)` to S/m (factor $6$, or $2$ per axis, is already applied).
 
 ## Building LAMMPS Documentation with OCTP
 
-Sphinx reStructuredText pages matching LAMMPS manual conventions are provided in `doc/` (`fix_ordern.rst` and `compute_dipole_charge.rst`). Copying `doc/*.rst` into LAMMPS's `doc/src/` folder (alongside copying `*.cpp` and `*.h` into `src/`, without modifying any existing LAMMPS files) allows LAMMPS's `make-globbed-tocs.py` step to automatically include the OCTP fix and compute pages in both HTML (`cmake -D BUILD_DOC=on` or `make -C doc html`) and PDF (`make -C doc pdf`) documentation builds.
+Sphinx reStructuredText pages matching LAMMPS manual conventions are provided in `doc/` (`fix_ordern.rst`, `compute_centroid_stress_kspace_atom.rst`, and `compute_dipole_charge.rst`). Copying `doc/*.rst` into LAMMPS's `doc/src/` folder (alongside copying `*.cpp` and `*.h` into `src/`, without modifying any existing LAMMPS files) allows LAMMPS's `make-globbed-tocs.py` step to automatically include the OCTP fix and compute pages in both HTML (`cmake -D BUILD_DOC=on` or `make -C doc html`) and PDF (`make -C doc pdf`) documentation builds.

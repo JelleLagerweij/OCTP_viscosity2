@@ -2,6 +2,7 @@
 .. index:: fix ordern/onsager
 .. index:: fix ordern/viscosity
 .. index:: fix ordern/thermal/conductivity
+.. index:: fix ordern/soret
 .. index:: fix ordern/electrical/conductivity
 
 fix ordern/diffusivity command
@@ -16,6 +17,9 @@ fix ordern/viscosity command
 fix ordern/thermal/conductivity command
 =======================================
 
+fix ordern/soret command
+========================
+
 fix ordern/electrical/conductivity command
 ==========================================
 
@@ -27,7 +31,7 @@ Syntax
    fix ID group-ID style Nevery Nfreq c_ID1 [c_ID2 ...] keyword value ...
 
 * ID, group-ID are documented in :doc:`fix <fix>` command
-* style = *ordern/diffusivity* or *ordern/onsager* or *ordern/viscosity* or *ordern/thermal/conductivity* or *ordern/electrical/conductivity*
+* style = *ordern/diffusivity* or *ordern/onsager* or *ordern/viscosity* or *ordern/thermal/conductivity* or *ordern/soret* or *ordern/electrical/conductivity*
 * Nevery = sample input quantities every this many timesteps
 * Nfreq = write mean-squared displacement (MSD) output file every this many timesteps
 * one or more compute references ``c_ID`` must be listed depending on *style*:
@@ -38,6 +42,7 @@ Syntax
        *ordern/onsager*                 : one or more :doc:`compute chunk/atom <compute_chunk_atom>` IDs (one per species)
        *ordern/viscosity*               : one :doc:`compute pressure <compute_pressure>` ID
        *ordern/thermal/conductivity*    : one :doc:`compute heat/flux <compute_heat_flux>` ID
+       *ordern/soret*                   : one :doc:`compute heat/flux <compute_heat_flux>` ID followed by one or more :doc:`compute chunk/atom <compute_chunk_atom>` IDs (one per species)
        *ordern/electrical/conductivity* : one 3-component dipole compute ID (e.g., :doc:`compute dipole/charge <compute_dipole_charge>`, :doc:`compute dipole <compute_dipole>`, or :doc:`compute dipole/tip4p <compute_dipole>`)
 
 * zero or more keyword/value pairs may be appended
@@ -53,9 +58,9 @@ Syntax
          string = C-style printf format for floating-point values (e.g., %.10g)
        *title* value = string
          string = custom text written as the first line of the output file
-       *Dxyz* value = *yes* or *no* (*ordern/diffusivity* and *ordern/onsager* only)
+       *Dxyz* value = *yes* or *no* (*ordern/diffusivity*, *ordern/onsager*, and *ordern/soret* only)
          include directional x, y, and z MSD columns in addition to the isotropic average
-       *TCconvective* value = *yes* or *no* (*ordern/thermal/conductivity* only)
+       *TCconvective* value = *yes* or *no* (*ordern/thermal/conductivity* and *ordern/soret* only)
          include convective heat-flux MSD columns in addition to total heat-flux MSD columns
 
 Examples
@@ -81,9 +86,10 @@ Examples
 
    compute KE all ke/atom
    compute PE all pe/atom
-   compute ST all stress/atom NULL virial
+   compute ST all centroid/stress/kspace/atom NULL virial
    compute HF all heat/flux KE PE ST
    fix f_tcond all ordern/thermal/conductivity 5 100000 c_HF TCconvective yes file tconductivity.dat
+   fix f_soret all ordern/soret                5 100000 c_HF c_cwat c_cna c_ccl file soret.dat
 
    compute dip all dipole/charge charges 0.0 0.0 1.0 -1.0 dynamic no
    fix f_econd all ordern/electrical/conductivity 10 100000 c_dip file econductivity.dat
@@ -199,18 +205,112 @@ dividing the long-time slope of ``MSD_all`` (or ``MSD_all2``) or
 **Thermal conductivity** (*ordern/thermal/conductivity*)
 
 Style *ordern/thermal/conductivity* takes one :doc:`compute heat/flux
-<compute_heat_flux>` ID and integrates the heat-flux vector via Simpson's rule
+<compute_heat_flux>` ID and integrates the microscopic energy-flux vector
+:math:`V \mathbf{J}_q(t)` via Simpson's rule
 (:math:`\Delta t_{\text{sample}} = 2 \, Nevery \, \Delta t`, requiring *Nfreq*
-to be a multiple of :math:`2 \, Nevery`). It writes ``Time``, ``MSD_x``,
-``MSD_y``, ``MSD_z``, and ``MSD_all`` (plus ``MSDconvect_x``, ``MSDconvect_y``,
-``MSDconvect_z``, and ``MSDconvect_all`` when *TCconvective* is *yes*). The
-prefactor :math:`1 / (2 V k_{\mathrm{B}})` is already applied, so dividing the
-long-time slope by :math:`T^2` yields the thermal conductivity :math:`\lambda`:
+to be a multiple of :math:`2 \, Nevery`). Setting
+:math:`\Delta \mathbf{E}_q(t) = \int_{t_0}^{t_0+t} V \mathbf{J}_q(\tau)\,\mathrm{d}\tau`,
+it writes ``Time``, ``MSD_x``, ``MSD_y``, ``MSD_z``, and ``MSD_all`` (plus
+``MSDconvect_x``, ``MSDconvect_y``, ``MSDconvect_z``, and ``MSDconvect_all``
+when *TCconvective* is *yes*), with ``MSD_all`` defined as
+
+.. math::
+
+   \mathrm{MSD}^{\text{TC}}_{\text{all}}(t) = \frac{1}{6 V k_{\mathrm{B}}}
+   \left\langle \left| \Delta \mathbf{E}_q(t) \right|^2 \right\rangle
+
+Its long-time slope equals the unprimed heat--heat Onsager coefficient
+:math:`L_{qq}`. For a pure one-component fluid, dividing the slope by
+:math:`T^2` directly yields the Fourier thermal conductivity :math:`\lambda`:
 
 .. math::
 
    \lambda = \lim_{t \to \infty} \frac{1}{T^2} \frac{\mathrm{d}}{\mathrm{d}t}
-   \mathrm{MSD}_{\text{all}}(t)
+   \mathrm{MSD}^{\text{TC}}_{\text{all}}(t) = \frac{L_{qq}}{T^2}
+
+For multicomponent mixtures, subtracting the Dufour mass-diffusion coupling via
+*ordern/soret* and *ordern/onsager* yields the experimental thermal
+conductivity at zero mass flux (see *ordern/soret* below).
+
+For polyatomic molecules with angles, dihedrals, impropers, or SHAKE/rigid
+constraints, pass :doc:`compute centroid/stress/kspace/atom
+<compute_centroid_stress_kspace_atom>` (or :doc:`compute centroid/stress/atom
+<compute_stress_atom>` when no KSpace solver is used) to :doc:`compute heat/flux
+<compute_heat_flux>` instead of :doc:`compute stress/atom
+<compute_stress_atom>` (:ref:`Surblys2019 <Surblys2019_octp>`,
+:ref:`Boone2019 <Boone2019_octp>`, :ref:`Surblys2021 <Surblys2021_octp>`).
+
+.. warning::
+
+   When :doc:`compute centroid/stress/kspace/atom
+   <compute_centroid_stress_kspace_atom>` is used with an active
+   ``kspace_style`` (PPPM or Ewald), the **full centroid atomic stress** is
+   evaluated for molecular bonded/constraint and short-range pairwise
+   interactions, **NOT** for the long-range PPPM/Ewald (*kspace*) part, which
+   uses the standard non-centroid per-atom virial (:ref:`Sirk2013
+   <Sirk2013_octp>`). Whenever a KSpace solver is active, *ordern/thermal/conductivity*
+   and *ordern/soret* emit a LAMMPS warning and write an explicit ``#WARNING:``
+   header line into their output files.
+
+----------
+
+**Thermodiffusion / Soret and Dufour effects** (*ordern/soret*)
+
+Style *ordern/soret* takes one :doc:`compute heat/flux <compute_heat_flux>` ID
+followed by one :doc:`compute chunk/atom <compute_chunk_atom>` ID per chemical
+species, and cross-correlates the Simpson-integrated microscopic energy flux
+:math:`\Delta \mathbf{E}_q(t) = \int_{t_0}^{t_0+t} V \mathbf{J}_q(\tau)\,\mathrm{d}\tau`
+with the unwrapped molecular displacement sums
+:math:`\Delta \mathbf{R}_i(t) = \sum_{k=1}^{N_i} \left[\mathbf{r}_{k,i}(t_0+t) - \mathbf{r}_{k,i}(t_0)\right]`
+at intervals of :math:`\Delta t_{\text{sample}} = 2 \, Nevery \, \Delta t`
+(*Nfreq* must be a multiple of :math:`2 \, Nevery`). Unwrapped species COM sums
+are evaluated only at even Simpson endpoints.
+
+For each species :math:`i`, the isotropic column ``MSD__<species>_q`` stores
+
+.. math::
+
+   \mathrm{MSD}^{\text{Soret}}_{i,q}(t) = \frac{1}{6 V k_{\mathrm{B}}}
+   \left\langle \Delta \mathbf{R}_i(t) \cdot \Delta \mathbf{E}_q(t) \right\rangle
+
+(with ``_x``, ``_y``, ``_z`` columns normalized by :math:`1 / (2 V k_{\mathrm{B}})`
+when *Dxyz* is *yes*, and convective counterparts ``MSDconvect__<species>_q``
+when *TCconvective* is *yes*). In the center-of-mass frame with zero total
+linear momentum, :math:`\sum_i m_i \, \mathrm{MSD}^{\text{Soret}}_{i,q}(t) = 0`
+for molecular masses :math:`m_i`.
+
+The long-time slope yields the unprimed heat--mass Onsager cross-coefficient
+
+.. math::
+
+   L_{iq} = \lim_{t \to \infty} \frac{\mathrm{d}}{\mathrm{d}t}
+   \mathrm{MSD}^{\text{Soret}}_{i,q}(t)
+
+Because :doc:`compute heat/flux <compute_heat_flux>` evaluates the total
+microscopic energy flux :math:`\mathbf{J}_q` rather than the reduced measurable
+heat flux :math:`\mathbf{J}_q' = \mathbf{J}_q - \sum_j \bar{h}_j \mathbf{J}_{N,j}`,
+combining :math:`L_{iq}` with the number-flux Onsager matrix
+:math:`L_{ij} = \frac{N}{V k_{\mathrm{B}}} \Lambda_{ij}` from *ordern/onsager*
+and partial molecular enthalpies :math:`\bar{h}_j = (\partial H / \partial N_j)_{T,P,N_{r \ne j}}`
+(in LAMMPS energy units) gives the reduced heat--mass coefficients in
+postprocessing:
+
+.. math::
+
+   L_{iq}' = L_{iq} - \sum_{j=1}^{S} \bar{h}_j L_{ij}
+
+For a binary mixture in the barycentric frame (:math:`m_1 \mathbf{J}_{N,1} + m_2 \mathbf{J}_{N,2} = \mathbf{0}`),
+setting :math:`\tilde{h}_1 = \bar{h}_1 - (m_1 / m_2) \bar{h}_2` yields the
+molar/molecular heat of transport :math:`Q_1^*`, Soret coefficient :math:`S_T`,
+and Dufour-corrected Fourier thermal conductivity :math:`\lambda` at zero mass
+flux (:math:`\mathbf{J}_{N,i} = \mathbf{0}`, where :math:`\bar{h}_j` cancels
+identically):
+
+.. math::
+
+   Q_1^* = \frac{L_{1q}'}{L_{11}} = \frac{L_{1q}}{L_{11}} - \tilde{h}_1, \qquad
+   S_T = \frac{D_T}{D_{12}} = \frac{Q_1^*}{x_2 (\partial \mu_1 / \partial x_1)_{T,P} \, T}, \qquad
+   \lambda = \frac{1}{T^2} \left( L_{qq} - \frac{L_{1q}^2}{L_{11}} \right)
 
 ----------
 
@@ -251,7 +351,7 @@ zeroed solvent charges without altering MD forces.
 Restart, fix_modify, output, run start/stop, minimize info
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
-All five *ordern/\** fixes write their complete Order-:math:`n` correlator and
+All six *ordern/\** fixes write their complete Order-:math:`n` correlator and
 accumulator state to :doc:`binary restart files <restart>`, allowing long
 transport-property runs to be continued seamlessly across restarts. Style
 *ordern/diffusivity* gathers and re-shards per-chunk histories on restart, so a
@@ -273,11 +373,12 @@ command. These fixes are not invoked during :doc:`energy minimization
 Restrictions
 """"""""""""
 
-Dynamic groups are not supported. For *ordern/diffusivity* and
-*ordern/onsager*, chunk counts must remain static throughout the simulation
+Dynamic groups are not supported. For *ordern/diffusivity*, *ordern/onsager*,
+and *ordern/soret*, chunk counts must remain static throughout the simulation
 (using ``nchunk once ids once compress yes`` in :doc:`compute chunk/atom
-<compute_chunk_atom>` is recommended), and no atom in the fix group may belong
-to multiple input chunk computes simultaneously.
+<compute_chunk_atom>` is recommended), no atom in the fix group may belong to
+multiple input chunk computes simultaneously, and all molecules within each
+species chunk in *ordern/onsager* and *ordern/soret* must have equal mass.
 
 In *ordern/electrical/conductivity*, unwrapped translational dipoles assume no
 discontinuous intermolecular charge hopping across periodic boundaries (e.g.,
@@ -289,6 +390,8 @@ types to ``0.0`` via :doc:`compute dipole/charge <compute_dipole_charge>`.
 Related commands
 """"""""""""""""
 
+:doc:`compute centroid/stress/kspace/atom <compute_centroid_stress_kspace_atom>`,
+:doc:`compute centroid/stress/atom <compute_stress_atom>`,
 :doc:`compute dipole/charge <compute_dipole_charge>`,
 :doc:`compute dipole <compute_dipole>`,
 :doc:`compute chunk/atom <compute_chunk_atom>`,
@@ -303,7 +406,8 @@ Default
 The option defaults are *start* = 0, *format* = ``%g``, *title* = none,
 *Dxyz* = ``no``, and *TCconvective* = ``no``. Default *file* names are
 ``selfdiffusivity.dat``, ``onsagercoefficient.dat``, ``viscosity.dat``,
-``thermconductivity.dat``, and ``electricalconductivity.dat``, respectively.
+``thermconductivity.dat``, ``soret.dat``, and ``electricalconductivity.dat``,
+respectively.
 
 ----------
 
@@ -317,6 +421,26 @@ Model., 59, 1290-1294 (2019).
 
 **(Dubbeldam2009)** D. Dubbeldam, D. C. Ford, D. E. Ellis, and R. Q. Snurr,
 Mol. Simul., 35, 1084-1097 (2009).
+
+.. _Sirk2013_octp:
+
+**(Sirk2013)** T. W. Sirk, S. Moore, and E. F. Brown, J. Chem. Phys., 138,
+064505 (2013).
+
+.. _Surblys2019_octp:
+
+**(Surblys2019)** D. Surblys, H. Matsubara, G. Kikugawa, and T. Ohara, Phys.
+Rev. E, 99, 051301(R) (2019).
+
+.. _Boone2019_octp:
+
+**(Boone2019)** P. Boone, H. Babaei, and C. E. Wilmer, J. Chem. Theory Comput.,
+15, 5579-5587 (2019).
+
+.. _Surblys2021_octp:
+
+**(Surblys2021)** D. Surblys, H. Matsubara, G. Kikugawa, and T. Ohara, J. Appl.
+Phys., 130, 215104 (2021).
 
 .. _Blazquez2023_octp:
 
