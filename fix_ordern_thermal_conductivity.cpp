@@ -20,6 +20,7 @@
 #include "compute.h"
 #include "domain.h"
 #include "error.h"
+#include "force.h"
 #include "memory.h"
 #include "modify.h"
 
@@ -28,6 +29,10 @@
 using namespace LAMMPS_NS;
 
 static constexpr int STYLE_TAG_THERMCOND = 2;
+
+static const char KSPACE_NONCENTROID_WARN[] =
+    "#WARNING: KSpace (PPPM/Ewald) long-range electrostatics uses standard non-centroid per-atom "
+    "virial; full centroid atomic stress is applied only to molecular/short-range interactions.\n";
 
 /* ---------------------------------------------------------------------- */
 
@@ -39,6 +44,8 @@ FixOrderNThermalConductivity::FixOrderNThermalConductivity(LAMMPS *lmp, int narg
   all_ranks_ordern = false;
   sampsize = 6;
   flag_TCconv = 0;
+  kspace_warn_in_hdr = false;
+  warned_kspace_log = false;
 
   if (nvalues != 1)
     error->all(FLERR, "Fix ordern/thermal/conductivity requires exactly one compute heat/flux ID");
@@ -67,9 +74,14 @@ FixOrderNThermalConductivity::FixOrderNThermalConductivity(LAMMPS *lmp, int narg
     }
   }
 
-  std::string hdr = "#NOTE: MSDs should be divided by (temperature^2).\n"
-                    "#NOTE: MSDs have been divided by 2.\n"
-                    "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all";
+  std::string hdr;
+  if (force->kspace) {
+    hdr += KSPACE_NONCENTROID_WARN;
+    kspace_warn_in_hdr = true;
+  }
+  hdr += "#NOTE: MSDs should be divided by (temperature^2).\n"
+         "#NOTE: MSDs have been divided by 2.\n"
+         "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all";
   if (flag_TCconv) hdr += "\tMSDconvect_x\tMSDconvect_y\tMSDconvect_z\tMSDconvect_all";
   hdr += "\n";
 
@@ -100,6 +112,13 @@ void FixOrderNThermalConductivity::init()
   if (!vcompute)
     error->all(FLERR, "Compute ID {} for fix ordern/thermal/conductivity does not exist",
                id_inputs[0]);
+  if (force->kspace && !warned_kspace_log && me == 0) {
+    error->warning(FLERR,
+                   "Fix ordern/thermal/conductivity: KSpace (PPPM/Ewald) uses standard "
+                   "non-centroid per-atom virial; full centroid atomic stress is applied only to "
+                   "molecular/short-range interactions");
+    warned_kspace_log = true;
+  }
   modify->addstep_compute_all(nvalid);
 }
 
@@ -156,6 +175,7 @@ void FixOrderNThermalConductivity::write_output()
   if (me != 0) return;
 
   begin_file_rewrite();
+  if (force->kspace && !kspace_warn_in_hdr) fprintf(fp1, "%s", KSPACE_NONCENTROID_WARN);
 
   double volume = domain->xprd * domain->yprd * domain->zprd;
   double coef = 1.0 / volume / 2.0 / boltz;

@@ -53,6 +53,8 @@ class FixOrderNThermalConductivity : public FixOrderN {
   int nrows;
   int sampsize;
   int flag_TCconv;
+  bool kspace_warn_in_hdr;
+  bool warned_kspace_log;
   double *recdata;
   double ***samp;
 };
