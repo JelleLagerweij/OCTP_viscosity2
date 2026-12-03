@@ -238,13 +238,14 @@ void FixOrderN::allocate_ordern_vectors(int vsize)
   for (int k = 0; k < vecsize; k++) rint[k] = 0.0;
 
   if (use_simpson) {
+    const int nsimp = MIN(MAX(simpson_vecsize(), 0), vecsize);
     memory->destroy(data);
     memory->destroy(simpf0);
     memory->destroy(simpf1);
-    memory->create(data, vecsize, "ordern:data");
-    memory->create(simpf0, vecsize, "ordern:simpf0");
-    memory->create(simpf1, vecsize, "ordern:simpf1");
-    for (int k = 0; k < vecsize; k++) {
+    memory->create(data, nsimp, "ordern:data");
+    memory->create(simpf0, nsimp, "ordern:simpf0");
+    memory->create(simpf1, nsimp, "ordern:simpf1");
+    for (int k = 0; k < nsimp; k++) {
       data[k] = 0.0;
       simpf0[k] = 0.0;
       simpf1[k] = 0.0;
@@ -329,8 +330,9 @@ void FixOrderN::invoke_sample(bigint ntimestep)
     integrate();
     if ((icount % 2) == 1) return;
     if (count == 0) {
+      const int ntracked = MIN(MAX(tracked_vecsize(), 0), vecsize);
       for (int i = 0; i < tnb; i++)
-        for (int k = 0; k < vecsize; k++) oldint[i][tnbe - 1][k] = rint[k];
+        for (int k = 0; k < ntracked; k++) oldint[i][tnbe - 1][k] = rint[k];
       return;
     }
   } else {
@@ -401,15 +403,16 @@ int FixOrderN::active_block_elements(int iblock) const
 
 void FixOrderN::integrate()
 {
+  const int nsimp = MIN(MAX(simpson_vecsize(), 0), vecsize);
   if (icount == 0) {
-    for (int i = 0; i < vecsize; i++) {
+    for (int i = 0; i < nsimp; i++) {
       rint[i] = 0.0;
       simpf0[i] = data[i];
     }
   } else if ((icount % 2) == 1) {
-    for (int i = 0; i < vecsize; i++) simpf1[i] = data[i];
+    for (int i = 0; i < nsimp; i++) simpf1[i] = data[i];
   } else {
-    for (int i = 0; i < vecsize; i++) {
+    for (int i = 0; i < nsimp; i++) {
       rint[i] += deltat * (simpf0[i] + 4.0 * simpf1[i] + data[i]) / 6.0;
       simpf0[i] = data[i];
       simpf1[i] = 0.0;
@@ -438,10 +441,11 @@ void FixOrderN::finish_file_rewrite()
 
 void FixOrderN::write_restart(FILE *fp)
 {
+  const int nsimp = MIN(MAX(simpson_vecsize(), 0), vecsize);
   bigint nsize = 6 + static_cast<bigint>(tnb) + static_cast<bigint>(tnb) * tnbe;
   if (!all_ranks_ordern) {
     nsize += 1 + static_cast<bigint>(tnb) * tnbe * vecsize + vecsize;
-    if (use_simpson) nsize += static_cast<bigint>(3) * vecsize;
+    if (use_simpson) nsize += static_cast<bigint>(3) * nsimp;
   }
   nsize += child_restart_size();
 
@@ -471,7 +475,7 @@ void FixOrderN::write_restart(FILE *fp)
           for (int k = 0; k < vecsize; k++) list[n++] = oldint[i][j][k];
       for (int k = 0; k < vecsize; k++) list[n++] = rint[k];
       if (use_simpson) {
-        for (int k = 0; k < vecsize; k++) {
+        for (int k = 0; k < nsimp; k++) {
           list[n++] = data[k];
           list[n++] = simpf0[k];
           list[n++] = simpf1[k];
@@ -524,7 +528,8 @@ void FixOrderN::restart(char *buf)
         for (int k = 0; k < vecsize; k++) oldint[i][j][k] = list[n++];
     for (int k = 0; k < vecsize; k++) rint[k] = list[n++];
     if (use_simpson) {
-      for (int k = 0; k < vecsize; k++) {
+      const int nsimp = MIN(MAX(simpson_vecsize(), 0), vecsize);
+      for (int k = 0; k < nsimp; k++) {
         data[k] = list[n++];
         simpf0[k] = list[n++];
         simpf1[k] = list[n++];
@@ -546,7 +551,10 @@ double FixOrderN::memory_usage()
   bytes += static_cast<double>(tnb) * tnbe * sizeof(double);
   if (oldint) bytes += static_cast<double>(tnb) * tnbe * vecsize * sizeof(double);
   if (rint) bytes += static_cast<double>(vecsize) * sizeof(double);
-  if (use_simpson && data) bytes += static_cast<double>(3 * vecsize) * sizeof(double);
+  if (use_simpson && data) {
+    const int nsimp = MIN(MAX(simpson_vecsize(), 0), vecsize);
+    bytes += static_cast<double>(3 * nsimp) * sizeof(double);
+  }
   bytes += child_memory_usage();
   return bytes;
 }

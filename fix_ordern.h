@@ -95,6 +95,7 @@ class FixOrderN : public Fix {
   void finish_file_rewrite();
 
   virtual int tracked_vecsize() const { return vecsize; }
+  virtual int simpson_vecsize() const { return vecsize; }
   virtual void sample_step() = 0;
   virtual void prepare_simpson_data() {}
   virtual void reset_zero_buffers() = 0;
