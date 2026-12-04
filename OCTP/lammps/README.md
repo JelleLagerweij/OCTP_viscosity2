@@ -113,8 +113,8 @@ Automatic CMake sync-and-build scripts are provided in `OCTP/lammps/` (expecting
 ./OCTP/lammps/build_full.sh      # Production build (-O3, MPI + OpenMP, INTEL/KOKKOS/OPT, FFTW3, H5MD)
 ```
 
-Each script runs `octp_sync.sh` first, copying modified `*.cpp`/`*.h` files into `$LAMMPS_DIR/src/` (tracked via `$LAMMPS_DIR/src/.octp_synced` without overwriting upstream LAMMPS files).
+Each script runs `octp_sync.sh` first, syncing modified C++ sources from `OCTP/lammps/src/` (`*.cpp`/`*.h`) into `$LAMMPS_DIR/src/` and Sphinx manual pages from `OCTP/lammps/doc/` (`*.rst`) into `$LAMMPS_DIR/doc/src/` (tracked via `.octp_synced` in each destination directory without overwriting upstream LAMMPS files).
 
 ## Building LAMMPS Documentation with OCTP
 
-Sphinx reStructuredText pages matching LAMMPS manual conventions are provided in `doc/` (`fix_ordern.rst`, `compute_centroid_stress_kspace_atom.rst`, and `compute_dipole_charge.rst`). Copying `doc/*.rst` into LAMMPS's `doc/src/` folder (alongside copying `*.cpp` and `*.h` into `src/`, without modifying any existing LAMMPS files) allows LAMMPS's `make-globbed-tocs.py` step to automatically include the OCTP fix and compute pages in both HTML (`cmake -D BUILD_DOC=on` or `make -C doc html`) and PDF (`make -C doc pdf`) documentation builds.
+Sphinx reStructuredText pages matching LAMMPS manual conventions are provided in `OCTP/lammps/doc/` (`fix_ordern.rst`, `compute_centroid_stress_kspace_atom.rst`, and `compute_dipole_charge.rst`), alongside the C++ sources in `OCTP/lammps/src/`. `octp_sync.sh` automatically syncs `doc/*.rst` into `$LAMMPS_DIR/doc/src/` (tracked via `$LAMMPS_DIR/doc/src/.octp_synced` without modifying any existing LAMMPS files), allowing LAMMPS's `make-globbed-tocs.py` step to include the OCTP fix and compute pages in both HTML (`cmake -D BUILD_DOC=on` or `make -C doc html`) and PDF (`make -C doc pdf`) documentation builds.

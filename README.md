@@ -19,7 +19,7 @@ Both `/lammps/` and `/gromacs/` are listed in `.gitignore` and stripped of upstr
 
 ### LAMMPS (`OCTP/lammps/`)
 
-See [OCTP/lammps/readme.md](OCTP/lammps/readme.md) and Sphinx manual pages in [OCTP/lammps/doc/](OCTP/lammps/doc/).
+See [OCTP/lammps/README.md](OCTP/lammps/README.md) and Sphinx manual pages in [OCTP/lammps/doc/](OCTP/lammps/doc/).
 
 ```bash
 ./OCTP/lammps/build_minimal.sh   # Bare LAMMPS + OCTP (no optional packages)
