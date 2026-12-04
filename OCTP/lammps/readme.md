@@ -103,6 +103,18 @@ Each output file documents the remaining postprocessing divisor in its `#NOTE:` 
 - `ordern/soret`: slope gives unprimed heat–mass Onsager coefficients $L_{iq}$ (factor $1 / (6 V k_{\mathrm{B}})$, or $1 / (2 V k_{\mathrm{B}})$ per axis, is already applied); subtract partial molecular enthalpies $\sum_j \bar{h}_j L_{ij}$ to obtain reduced $L_{iq}'$, heats of transport $Q_i^*$, and Soret coefficients $S_T$.
 - `ordern/electrical/conductivity`: divide slope by $V k_{\mathrm{B}} T$ and convert `(charge * length)^2 / (time * V * k_B * T)` to S/m (factor $6$, or $2$ per axis, is already applied).
 
+## Building LAMMPS with OCTP
+
+Automatic CMake sync-and-build scripts are provided in `OCTP/lammps/` (expecting the LAMMPS source tree at `<repo>/lammps` or `$LAMMPS_DIR`):
+
+```bash
+./OCTP/lammps/build_minimal.sh   # Core LAMMPS + OCTP only (no optional packages)
+./OCTP/lammps/build_simple.sh    # Debug/test build (-O0 -g3, MPI, KISS FFT, standard physics packages)
+./OCTP/lammps/build_full.sh      # Production build (-O3, MPI + OpenMP, INTEL/KOKKOS/OPT, FFTW3, H5MD)
+```
+
+Each script runs `octp_sync.sh` first, copying modified `*.cpp`/`*.h` files into `$LAMMPS_DIR/src/` (tracked via `$LAMMPS_DIR/src/.octp_synced` without overwriting upstream LAMMPS files).
+
 ## Building LAMMPS Documentation with OCTP
 
 Sphinx reStructuredText pages matching LAMMPS manual conventions are provided in `doc/` (`fix_ordern.rst`, `compute_centroid_stress_kspace_atom.rst`, and `compute_dipole_charge.rst`). Copying `doc/*.rst` into LAMMPS's `doc/src/` folder (alongside copying `*.cpp` and `*.h` into `src/`, without modifying any existing LAMMPS files) allows LAMMPS's `make-globbed-tocs.py` step to automatically include the OCTP fix and compute pages in both HTML (`cmake -D BUILD_DOC=on` or `make -C doc html`) and PDF (`make -C doc pdf`) documentation builds.

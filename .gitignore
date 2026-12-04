@@ -1,5 +1,13 @@
-﻿################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
+# Host simulation engines (git-stripped upstream trees and their build directories)
+/lammps/
+/gromacs/
+/tests/
 
-/.vs
+# Local IDE / agent configuration and build artifacts
+/.vs/
+/.vscode/
+/.claude/
+/AGENTS.md
+*.o
+*.pyc
+__pycache__/
