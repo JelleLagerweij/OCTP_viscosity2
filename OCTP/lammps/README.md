@@ -21,8 +21,6 @@ OCTP also provides two auxiliary computes:
 
 > **Important warning on KSpace (PPPM/Ewald) heat flux:** `compute centroid/stress/kspace/atom` computes the full centroid stress form for molecular and short-range interactions, **NOT** for the reciprocal-space PPPM/Ewald (`kspace`) contribution, which uses LAMMPS's standard non-centroid per-atom KSpace virial (Sirk et al., *J. Chem. Phys.* 2013). Whenever a `kspace_style` is active, both a LAMMPS log warning and an explicit `#WARNING:` header line in `thermconductivity.dat` / `soret.dat` are written. Non-bonded many-body `pair` potentials (e.g., Tersoff, SW, AIREBO, ReaxFF, ML potentials) remain unsupported.
 
-*(Note: `RDF-EXT/` and `RDF-FORCE/` contain archived RDF extensions excluded from active builds.)*
-
 ## Syntax
 
 ```lammps
