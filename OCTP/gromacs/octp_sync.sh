@@ -1,0 +1,414 @@
+#!/usr/bin/env bash
+# Shared helper for OCTP GROMACS build scripts (can be sourced or executed directly).
+#
+# octp_sync [gromacs_root]
+#   1. Syncs OCTP/gromacs/src/* into <gromacs_root>/src/gromacs/applied_forces/ordern/
+#      and OCTP/gromacs/doc/ordern.rst into <gromacs_root>/docs/reference-manual/special/ordern.rst,
+#      only updating files whose bytes changed so incremental builds stay fast.
+#   2. Saves untouched <file>.octp_orig backups of the GROMACS integration and Sphinx doc files
+#      on first run, applies the Order-n IMDModule registration, step-loop, and manual hooks,
+#      and rewrites each target file only when the resulting bytes differ.
+#   3. Records all managed paths in <gromacs_root>/.octp_synced.
+#
+# octp_unsync [gromacs_root]
+#   Restores <file>.octp_orig backups and removes the synced ordern/ directory.
+
+octp_sync() {
+    local octp_default
+    octp_default=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    local octp_dir=${OCTP_DIR:-$octp_default}
+    local root_default
+    root_default=$(cd "$octp_dir/../.." && pwd)/gromacs
+    local root=${1:-${GROMACS_DIR:-$root_default}}
+    local src_in=$octp_dir/src
+    local dst_mod=$root/src/gromacs/applied_forces/ordern
+    local manifest=$root/.octp_synced
+    local -A old=()
+    local new=() f name rel
+
+    if [[ ! -d $src_in ]]; then
+        echo "ERROR: OCTP GROMACS src directory not found: $src_in" >&2
+        return 1
+    fi
+    if [[ ! -d $root/src/gromacs ]]; then
+        echo "ERROR: GROMACS source tree not found: $root/src/gromacs" >&2
+        return 1
+    fi
+
+    mkdir -p "$dst_mod"
+
+    if [[ -f $manifest ]]; then
+        while IFS= read -r rel; do
+            [[ -n $rel && $rel == src/gromacs/applied_forces/ordern/* ]] && old[$rel]=1
+        done < "$manifest"
+    fi
+
+    echo "Syncing OCTP GROMACS sources from $src_in into $dst_mod"
+    shopt -s nullglob
+    for f in "$src_in"/*.cpp "$src_in"/*.h "$src_in"/CMakeLists.txt; do
+        name=$(basename "$f")
+        rel="src/gromacs/applied_forces/ordern/$name"
+        if ! cmp -s "$f" "$dst_mod/$name"; then
+            cp "$f" "$dst_mod/$name"
+            echo "  updated $rel"
+        fi
+        new+=("$rel")
+        unset "old[$rel]"
+    done
+    shopt -u nullglob
+
+    for rel in "${!old[@]}"; do
+        rm -f "$root/$rel"
+        echo "  removed $rel (no longer in OCTP directory)"
+    done
+
+    local doc_src="$octp_dir/doc/ordern.rst"
+    local doc_dst="$root/docs/reference-manual/special/ordern.rst"
+    if [[ -f $doc_src && -d $root/docs/reference-manual/special ]]; then
+        if ! cmp -s "$doc_src" "$doc_dst"; then
+            cp "$doc_src" "$doc_dst"
+            echo "  updated docs/reference-manual/special/ordern.rst"
+        fi
+        new+=("docs/reference-manual/special/ordern.rst")
+    fi
+
+    python3 - "$root" "$octp_dir" <<'PY'
+import pathlib
+import shutil
+import sys
+
+root = pathlib.Path(sys.argv[1])
+octp_dir = pathlib.Path(sys.argv[2])
+
+def patch_from_backup(rel_path: str, transform_fn) -> str:
+    target = root / rel_path
+    backup = root / (rel_path + ".octp_orig")
+    if not target.is_file():
+        raise RuntimeError(f"Missing expected GROMACS file: {target}")
+    if not backup.is_file():
+        shutil.copy2(target, backup)
+    orig_text = backup.read_text(encoding="utf-8")
+    patched_text = transform_fn(orig_text)
+    current_text = target.read_text(encoding="utf-8")
+    if patched_text != current_text:
+        target.write_text(patched_text, encoding="utf-8")
+        print(f"  hooked  {rel_path}")
+    return rel_path
+
+def replace_once(text: str, old: str, new: str, label: str) -> str:
+    cnt = text.count(old)
+    if cnt != 1:
+        raise RuntimeError(f"Expected 1 occurrence of anchor [{label}], found {cnt}")
+    return text.replace(old, new, 1)
+
+def hook_applied_forces_cmake(s: str) -> str:
+    return replace_once(
+        s,
+        "add_subdirectory(nnpot)\n",
+        "add_subdirectory(nnpot)\nadd_subdirectory(ordern)\n",
+        "applied_forces/CMakeLists.txt:add_subdirectory",
+    )
+
+def hook_notifiers_h(s: str) -> str:
+    s = replace_once(
+        s,
+        '#include "gromacs/utility/vectypes.h"\n',
+        '#include "gromacs/utility/vectypes.h"\n#include "gromacs/applied_forces/ordern/ordern_mdmodule.h"\n',
+        "mdmodulesnotifiers.h:include",
+    )
+    s = replace_once(
+        s,
+        "    BuildMDModulesNotifier<const MDModulesAtomsRedistributedSignal&,\n"
+        "                           const MDModulesPairlistConstructedSignal&>::type simulationRunNotifier_;",
+        "    BuildMDModulesNotifier<const MDModulesAtomsRedistributedSignal&,\n"
+        "                           const MDModulesPairlistConstructedSignal&,\n"
+        "                           const MDModulesStepWorkSignal&,\n"
+        "                           const MDModulesPrepareCheckpointSignal&,\n"
+        "                           const MDModulesCoordinatesReadySignal&,\n"
+        "                           const MDModulesEndOfStepSignal&>::type simulationRunNotifier_;",
+        "mdmodulesnotifiers.h:simulationRunNotifier_",
+    )
+    return s
+
+def hook_mdmodules_cpp(s: str) -> str:
+    s = replace_once(
+        s,
+        '#include "gromacs/applied_forces/nnpot/nnpot.h"\n',
+        '#include "gromacs/applied_forces/nnpot/nnpot.h"\n'
+        '#include "gromacs/applied_forces/ordern/ordern_mdmodule.h"\n',
+        "mdmodules.cpp:include",
+    )
+    s = replace_once(
+        s,
+        "        modules_[std::string(NNPotModuleInfo::sc_name)]         = NNPotModuleInfo::create();\n",
+        "        modules_[std::string(NNPotModuleInfo::sc_name)]         = NNPotModuleInfo::create();\n"
+        "        modules_[std::string(OrderNModuleInfo::sc_name)]        = OrderNModuleInfo::create();\n",
+        "mdmodules.cpp:Impl",
+    )
+    old_list_indent8 = (
+        "                                             ColvarsModuleInfo::sc_name,\n"
+        "                                             NNPotModuleInfo::sc_name })"
+    )
+    new_list_indent8 = (
+        "                                             ColvarsModuleInfo::sc_name,\n"
+        "                                             NNPotModuleInfo::sc_name,\n"
+        "                                             OrderNModuleInfo::sc_name })"
+    )
+    s = replace_once(s, old_list_indent8, new_list_indent8, "mdmodules.cpp:makeModuleOptions")
+
+    old_list_indent4 = (
+        "                                         ColvarsModuleInfo::sc_name,\n"
+        "                                         NNPotModuleInfo::sc_name })"
+    )
+    new_list_indent4 = (
+        "                                         ColvarsModuleInfo::sc_name,\n"
+        "                                         NNPotModuleInfo::sc_name,\n"
+        "                                         OrderNModuleInfo::sc_name })"
+    )
+    if s.count(old_list_indent4) != 2:
+        raise RuntimeError("Expected 2 occurrences of applied-forces list in initMdpTransform/buildMdpOutput")
+    s = s.replace(old_list_indent4, new_list_indent4)
+    return s
+
+def hook_md_cpp(s: str) -> str:
+    s = replace_once(
+        s,
+        "        const bool bCalcEnerStep = do_per_step(step, outputControl.nstcalcenergy);\n"
+        "        const bool bCalcVir      = [&]() -> bool\n"
+        "        {\n"
+        "            auto doPressureCoupling = [ir](int64_t s) -> bool\n"
+        "            {\n"
+        "                return ir->pressureCouplingOptions.epc != PressureCoupling::No\n"
+        "                       && do_per_step(s, ir->pressureCouplingOptions.nstpcouple);\n"
+        "            };\n"
+        "            if (EI_VV(ir->eI) && (!bInitStep))\n"
+        "            {\n"
+        "                return bCalcEnerStep || needEnergyAndVirial || doPressureCoupling(step)\n"
+        "                       || doPressureCoupling(step - 1);\n"
+        "            }\n"
+        "            else\n"
+        "            {\n"
+        "                return bCalcEnerStep || needEnergyAndVirial || doPressureCoupling(step);\n"
+        "            }\n"
+        "        }();",
+        "        bool mdModuleNeedVirial     = false;\n"
+        "        bool mdModuleNeedVirialNext = false;\n"
+        "        bool mdModuleNeedHostX      = false;\n"
+        "        mdModulesNotifiers_.simulationRunNotifier_.notify(\n"
+        "                MDModulesStepWorkSignal{ step, &mdModuleNeedVirial, &mdModuleNeedHostX });\n"
+        "        mdModulesNotifiers_.simulationRunNotifier_.notify(\n"
+        "                MDModulesStepWorkSignal{ step + 1, &mdModuleNeedVirialNext, nullptr });\n\n"
+        "        const bool bCalcEnerStep = do_per_step(step, outputControl.nstcalcenergy);\n"
+        "        const bool bCalcVir      = [&]() -> bool\n"
+        "        {\n"
+        "            auto doPressureCoupling = [ir](int64_t s) -> bool\n"
+        "            {\n"
+        "                return ir->pressureCouplingOptions.epc != PressureCoupling::No\n"
+        "                       && do_per_step(s, ir->pressureCouplingOptions.nstpcouple);\n"
+        "            };\n"
+        "            if (EI_VV(ir->eI) && (!bInitStep))\n"
+        "            {\n"
+        "                return bCalcEnerStep || needEnergyAndVirial || mdModuleNeedVirial\n"
+        "                       || doPressureCoupling(step) || doPressureCoupling(step - 1);\n"
+        "            }\n"
+        "            else\n"
+        "            {\n"
+        "                return bCalcEnerStep || needEnergyAndVirial || mdModuleNeedVirial\n"
+        "                       || doPressureCoupling(step);\n"
+        "            }\n"
+        "        }();",
+        "md.cpp:bCalcVir",
+    )
+
+    s = replace_once(
+        s,
+        "        runScheduleWork_->stepWork = setupStepWorkload(legacyForceFlags,\n"
+        "                                                       ir->mtsLevels,\n"
+        "                                                       step,\n"
+        "                                                       isCheckpointingStep,\n"
+        "                                                       runScheduleWork_->domainWork,\n"
+        "                                                       simulationWork,\n"
+        "                                                       *ir);\n",
+        "        runScheduleWork_->stepWork = setupStepWorkload(legacyForceFlags,\n"
+        "                                                       ir->mtsLevels,\n"
+        "                                                       step,\n"
+        "                                                       isCheckpointingStep,\n"
+        "                                                       runScheduleWork_->domainWork,\n"
+        "                                                       simulationWork,\n"
+        "                                                       *ir);\n"
+        "        if (simulationWork.useGpuUpdate && mdModuleNeedHostX)\n"
+        "        {\n"
+        "            runScheduleWork_->stepWork.copyXFromGpuForIO = true;\n"
+        "        }\n",
+        "md.cpp:copyXFromGpuForIO",
+    )
+
+    s = replace_once(
+        s,
+        "        const bool needHalfStepKineticEnergy =\n"
+        "                (!EI_VV(ir->eI) && (do_per_step(step + 1, nstglobalcomm) || step_rel + 1 == ir->nsteps));\n",
+        "        const bool needHalfStepKineticEnergy =\n"
+        "                (!EI_VV(ir->eI)\n"
+        "                 && (do_per_step(step + 1, nstglobalcomm) || step_rel + 1 == ir->nsteps\n"
+        "                     || mdModuleNeedVirialNext));\n",
+        "md.cpp:needHalfStepKineticEnergy",
+    )
+
+    s = replace_once(
+        s,
+        "            do_md_trajectory_writing(fpLog_,\n"
+        "                                     cr_,\n"
+        "                                     nFile_,\n"
+        "                                     fnm_,\n"
+        "                                     step,\n"
+        "                                     step_rel,\n"
+        "                                     t,\n"
+        "                                     ir,\n"
+        "                                     state_,\n"
+        "                                     stateGlobal_,\n"
+        "                                     observablesHistory_,\n"
+        "                                     topGlobal_,\n"
+        "                                     fr_,\n"
+        "                                     outf,\n"
+        "                                     energyOutput,\n"
+        "                                     bGStat ? ekind_ : nullptr,\n"
+        "                                     f.view().force(),\n"
+        "                                     virtualSites_,\n"
+        "                                     isCheckpointingStep,\n"
+        "                                     bRerunMD,\n"
+        "                                     bLastStep,\n"
+        "                                     mdrunOptions_.writeConfout);\n",
+        "            if (isCheckpointingStep)\n"
+        "            {\n"
+        "                mdModulesNotifiers_.simulationRunNotifier_.notify(\n"
+        "                        MDModulesPrepareCheckpointSignal{ cr_ });\n"
+        "            }\n"
+        "            do_md_trajectory_writing(fpLog_,\n"
+        "                                     cr_,\n"
+        "                                     nFile_,\n"
+        "                                     fnm_,\n"
+        "                                     step,\n"
+        "                                     step_rel,\n"
+        "                                     t,\n"
+        "                                     ir,\n"
+        "                                     state_,\n"
+        "                                     stateGlobal_,\n"
+        "                                     observablesHistory_,\n"
+        "                                     topGlobal_,\n"
+        "                                     fr_,\n"
+        "                                     outf,\n"
+        "                                     energyOutput,\n"
+        "                                     bGStat ? ekind_ : nullptr,\n"
+        "                                     f.view().force(),\n"
+        "                                     virtualSites_,\n"
+        "                                     isCheckpointingStep,\n"
+        "                                     bRerunMD,\n"
+        "                                     bLastStep,\n"
+        "                                     mdrunOptions_.writeConfout);\n"
+        "            mdModulesNotifiers_.simulationRunNotifier_.notify(\n"
+        "                    MDModulesCoordinatesReadySignal{ step,\n"
+        "                                                     t,\n"
+        "                                                     static_cast<bool>(bLastStep),\n"
+        "                                                     state_->box,\n"
+        "                                                     makeConstArrayRef(state_->x),\n"
+        "                                                     *mdAtoms_,\n"
+        "                                                     cr_ });\n",
+        "md.cpp:do_md_trajectory_writing",
+    )
+
+    s = replace_once(
+        s,
+        "        if (bDoExpanded)\n"
+        "        {\n"
+        "            /* Have to do this part _after_ outputting the logfile and the edr file */\n",
+        "        mdModulesNotifiers_.simulationRunNotifier_.notify(\n"
+        "                MDModulesEndOfStepSignal{ step,\n"
+        "                                          t,\n"
+        "                                          static_cast<bool>(bLastStep),\n"
+        "                                          lastbox,\n"
+        "                                          pres,\n"
+        "                                          total_vir,\n"
+        "                                          makeConstArrayRef(state_->x),\n"
+        "                                          *mdAtoms_,\n"
+        "                                          cr_ });\n"
+        "        if (bDoExpanded)\n"
+        "        {\n"
+        "            /* Have to do this part _after_ outputting the logfile and the edr file */\n",
+        "md.cpp:MDModulesEndOfStepSignal",
+    )
+    return s
+
+hooked = [
+    patch_from_backup("src/gromacs/applied_forces/CMakeLists.txt", hook_applied_forces_cmake),
+    patch_from_backup("src/gromacs/mdrunutility/mdmodulesnotifiers.h", hook_notifiers_h),
+    patch_from_backup("src/gromacs/mdrun/mdmodules.cpp", hook_mdmodules_cpp),
+    patch_from_backup("src/gromacs/mdrun/md.cpp", hook_md_cpp),
+]
+
+special_rst = root / "docs/reference-manual/special/special.rst"
+if special_rst.is_file():
+    patch_from_backup(
+        "docs/reference-manual/special/special.rst",
+        lambda s: replace_once(s, "   fmm\n", "   fmm\n   ordern\n", "special.rst:toctree"),
+    )
+
+mdp_rst = root / "docs/user-guide/mdp-options.rst"
+mdp_frag = octp_dir / "doc/mdp-options-ordern.rst"
+if mdp_rst.is_file() and mdp_frag.is_file():
+    frag_text = mdp_frag.read_text(encoding="utf-8").rstrip() + "\n\n\n"
+    patch_from_backup(
+        "docs/user-guide/mdp-options.rst",
+        lambda s: replace_once(
+            s,
+            "User defined thingies\n^^^^^^^^^^^^^^^^^^^^^\n",
+            frag_text + "User defined thingies\n^^^^^^^^^^^^^^^^^^^^^\n",
+            "mdp-options.rst:mdp-ordern",
+        ),
+    )
+PY
+
+    {
+        printf '%s\n' "${new[@]}"
+        printf 'hooked:%s\n' \
+            "src/gromacs/applied_forces/CMakeLists.txt" \
+            "src/gromacs/mdrunutility/mdmodulesnotifiers.h" \
+            "src/gromacs/mdrun/mdmodules.cpp" \
+            "src/gromacs/mdrun/md.cpp" \
+            "docs/reference-manual/special/special.rst" \
+            "docs/user-guide/mdp-options.rst"
+    } > "$manifest"
+}
+
+octp_unsync() {
+    local octp_default
+    octp_default=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    local root_default
+    root_default=$(cd "$octp_default/../.." && pwd)/gromacs
+    local root=${1:-${GROMACS_DIR:-$root_default}}
+
+    for rel in \
+        "src/gromacs/applied_forces/CMakeLists.txt" \
+        "src/gromacs/mdrunutility/mdmodulesnotifiers.h" \
+        "src/gromacs/mdrun/mdmodules.cpp" \
+        "src/gromacs/mdrun/md.cpp" \
+        "docs/reference-manual/special/special.rst" \
+        "docs/user-guide/mdp-options.rst"; do
+        if [[ -f "$root/$rel.octp_orig" ]]; then
+            mv -f "$root/$rel.octp_orig" "$root/$rel"
+            echo "  restored $rel"
+        fi
+    done
+    rm -rf "$root/src/gromacs/applied_forces/ordern" \
+           "$root/docs/reference-manual/special/ordern.rst" \
+           "$root/.octp_synced"
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    set -euo pipefail
+    if [[ "${1:-}" == "--unsync" ]]; then
+        shift
+        octp_unsync "$@"
+    else
+        octp_sync "$@"
+    fi
+fi
