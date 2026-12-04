@@ -1,0 +1,44 @@
+integrator               = md
+dt                       = 0.002
+nsteps                   = 5000
+
+cutoff-scheme            = Verlet
+nstlist                  = 20
+pbc                      = xyz
+rlist                    = 0.85
+
+coulombtype              = PME
+rcoulomb                 = 0.85
+vdwtype                  = Cut-off
+rvdw                     = 0.85
+DispCorr                 = EnerPres
+
+tcoupl                   = V-rescale
+tc-grps                  = System
+tau_t                    = 0.5
+ref_t                    = 298.15
+
+pcoupl                   = no
+gen-vel                  = yes
+gen-temp                 = 298.15
+gen-seed                 = 42
+
+nstenergy                = 100
+nstlog                   = 500
+nstxout-compressed       = 0
+
+; OCTP on-the-fly Order-n transport properties
+ordern-diffusivity       = yes
+ordern-onsager           = yes
+ordern-elec-cond         = yes
+ordern-viscosity         = yes
+ordern-dxyz              = no
+ordern-nb                = 10
+ordern-nbe               = 10
+ordern-nstpos            = 20
+ordern-nstvisc           = 2
+ordern-nstout            = 1000
+ordern-diff-file         = selfdiffusivity.dat
+ordern-onsager-file      = onsagercoefficient.dat
+ordern-elec-file         = electricalconductivity.dat
+ordern-visc-file         = viscosity.dat
