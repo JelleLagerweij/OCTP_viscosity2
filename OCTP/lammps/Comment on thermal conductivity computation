@@ -1,0 +1,13 @@
+For molecular fluids with angles, dihedrals, impropers, or SHAKE/rigid constraints, standard LAMMPS `compute stress/atom`
+distributes cluster virials equally across participating atoms, producing erroneous heat-flux and thermal-conductivity
+results (Surblys et al., Phys. Rev. E 99, 051301(R), 2019; Boone et al., J. Chem. Theory Comput. 15, 5579-5587, 2019;
+Surblys et al., J. Appl. Phys. 130, 215104, 2021).
+
+OCTP provides `compute centroid/stress/kspace/atom` for use with `compute heat/flux`, `fix ordern/thermal/conductivity`,
+and `fix ordern/soret`:
+- Full 9-component centroid atomic stress is applied to short-range pairwise (`pair`), bonded (`bond`, `angle`,
+  `dihedral`, `improper`), and molecular constraint (`fix shake`, `fix rigid/small`) interactions.
+- WARNING: Full centroid stress is NOT applied to long-range KSpace (PPPM/Ewald) electrostatics, which uses LAMMPS's
+  standard non-centroid per-atom virial (Sirk et al., J. Chem. Phys. 138, 064505, 2013) and writes a `#WARNING:` header
+  into `thermconductivity.dat` and `soret.dat`. Non-bonded many-body `pair` styles (e.g., Tersoff, SW, AIREBO, ReaxFF,
+  ML potentials) remain unsupported.
