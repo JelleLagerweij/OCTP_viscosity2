@@ -6,11 +6,17 @@
  * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
  * directory.
  */
+/*! \internal \file
+ * \brief Implements the GROMACS Order-n IMDModule.
+ *
+ * \ingroup module_applied_forces
+ */
 #include "gmxpre.h"
 
 #include "ordern_mdmodule.h"
 
 #include <cinttypes>
+#include <cstdint>
 #include <cmath>
 #include <cstdio>
 
@@ -20,6 +26,7 @@
 #include <vector>
 
 #include "gromacs/domdec/domdec.h"
+#include "gromacs/fileio/warninp.h"
 #include "gromacs/mdrunutility/mdmodulesnotifiers.h"
 #include "gromacs/mdtypes/commrec.h"
 #include "gromacs/mdtypes/imdmodule.h"
@@ -58,16 +65,21 @@ struct OrderNMdpSettings
     bool        elecCond    = false;
     bool        viscosity   = false;
     bool        dxyz        = false;
-    int         nb          = 15;
-    int         nbe         = 20;
+    // Order-n blocks and elements per block: fixed, as in the OCTP LAMMPS plugin
+    // (FixOrderN::ORDERN_NB, ORDERN_NBE), so both engines write the same lag grid.
+    static constexpr int nb  = 15;
+    static constexpr int nbe = 20;
+    int64_t     start       = 0; // First MD step that is sampled, as start in LAMMPS fix ordern
     int         nstpos      = 100;
     int         nstvisc     = 2;
     int         nstout      = 10000;
     std::string diffFile    = "selfdiffusivity.dat";
     std::string onsagerFile = "onsagercoefficient.dat";
     std::string elecFile    = "electricalconductivity.dat";
+    std::string elecCharges = "";
     std::string viscFile    = "viscosity.dat";
     std::string format      = "%g";
+    std::string title       = ""; // Written as "#TITLE:" in the output headers when not empty
 
     bool isActive() const { return diffusivity || onsager || elecCond || viscosity; }
 };
@@ -89,7 +101,7 @@ std::vector<std::unique_ptr<IOrderNObservable>> createConfiguredObservables(cons
     if (cfg.elecCond)
     {
         list.push_back(std::make_unique<ElectricalConductivityObservable>(
-                cfg.nstpos, cfg.nstout, cfg.elecFile));
+                cfg.nstpos, cfg.nstout, cfg.elecFile, cfg.elecCharges));
     }
     if (cfg.viscosity)
     {
@@ -116,16 +128,17 @@ public:
         addMdpTransformFromString<bool>(rules, &fromStdString<bool>, mod, "elec-cond");
         addMdpTransformFromString<bool>(rules, &fromStdString<bool>, mod, "viscosity");
         addMdpTransformFromString<bool>(rules, &fromStdString<bool>, mod, "dxyz");
-        addMdpTransformFromString<int>(rules, &fromStdString<int>, mod, "nb");
-        addMdpTransformFromString<int>(rules, &fromStdString<int>, mod, "nbe");
+        addMdpTransformFromString<std::int64_t>(rules, &fromStdString<std::int64_t>, mod, "start");
         addMdpTransformFromString<int>(rules, &fromStdString<int>, mod, "nstpos");
         addMdpTransformFromString<int>(rules, &fromStdString<int>, mod, "nstvisc");
         addMdpTransformFromString<int>(rules, &fromStdString<int>, mod, "nstout");
         addMdpTransformFromString<std::string>(rules, strId, mod, "diff-file");
         addMdpTransformFromString<std::string>(rules, strId, mod, "onsager-file");
         addMdpTransformFromString<std::string>(rules, strId, mod, "elec-file");
+        addMdpTransformFromString<std::string>(rules, strId, mod, "elec-charges");
         addMdpTransformFromString<std::string>(rules, strId, mod, "visc-file");
         addMdpTransformFromString<std::string>(rules, strId, mod, "format");
+        addMdpTransformFromString<std::string>(rules, strId, mod, "title");
     }
 
     void initMdpOptions(IOptionsContainerWithSections* options) override
@@ -136,16 +149,17 @@ public:
         sec.addOption(BooleanOption("elec-cond").store(&cfg_.elecCond));
         sec.addOption(BooleanOption("viscosity").store(&cfg_.viscosity));
         sec.addOption(BooleanOption("dxyz").store(&cfg_.dxyz));
-        sec.addOption(IntegerOption("nb").store(&cfg_.nb));
-        sec.addOption(IntegerOption("nbe").store(&cfg_.nbe));
+        sec.addOption(Int64Option("start").store(&cfg_.start));
         sec.addOption(IntegerOption("nstpos").store(&cfg_.nstpos));
         sec.addOption(IntegerOption("nstvisc").store(&cfg_.nstvisc));
         sec.addOption(IntegerOption("nstout").store(&cfg_.nstout));
         sec.addOption(StringOption("diff-file").store(&cfg_.diffFile));
         sec.addOption(StringOption("onsager-file").store(&cfg_.onsagerFile));
         sec.addOption(StringOption("elec-file").store(&cfg_.elecFile));
+        sec.addOption(StringOption("elec-charges").store(&cfg_.elecCharges));
         sec.addOption(StringOption("visc-file").store(&cfg_.viscFile));
         sec.addOption(StringOption("format").store(&cfg_.format));
+        sec.addOption(StringOption("title").store(&cfg_.title));
     }
 
     void buildMdpOutput(KeyValueTreeObjectBuilder* builder) const override
@@ -160,16 +174,17 @@ public:
         if (cfg_.isActive())
         {
             addMdpOutputValue(builder, mod, "dxyz", cfg_.dxyz);
-            addMdpOutputValue(builder, mod, "nb", cfg_.nb);
-            addMdpOutputValue(builder, mod, "nbe", cfg_.nbe);
+            addMdpOutputValue(builder, mod, "start", cfg_.start);
             addMdpOutputValue(builder, mod, "nstpos", cfg_.nstpos);
             addMdpOutputValue(builder, mod, "nstvisc", cfg_.nstvisc);
             addMdpOutputValue(builder, mod, "nstout", cfg_.nstout);
             addMdpOutputValue(builder, mod, "diff-file", cfg_.diffFile);
             addMdpOutputValue(builder, mod, "onsager-file", cfg_.onsagerFile);
             addMdpOutputValue(builder, mod, "elec-file", cfg_.elecFile);
+            addMdpOutputValue(builder, mod, "elec-charges", cfg_.elecCharges);
             addMdpOutputValue(builder, mod, "visc-file", cfg_.viscFile);
             addMdpOutputValue(builder, mod, "format", cfg_.format);
+            addMdpOutputValue(builder, mod, "title", cfg_.title);
         }
     }
 
@@ -182,19 +197,44 @@ public:
         notifiers->preProcessingNotifier_.subscribe(
                 [this](EnergyCalculationFrequencyErrors* freqErrors)
                 {
-                    if (cfg_.nb < 1 || cfg_.nbe < 2)
-                    {
-                        freqErrors->addError("ordern-nb must be >= 1 and ordern-nbe must be >= 2.");
-                    }
                     if (cfg_.nstout <= 0)
                     {
                         freqErrors->addError("ordern-nstout must be > 0.");
+                    }
+                    if (cfg_.start < 0)
+                    {
+                        freqErrors->addError("ordern-start must be >= 0.");
+                    }
+                    if ((cfg_.diffusivity || cfg_.onsager || cfg_.elecCond) && cfg_.nstpos > 0
+                        && cfg_.start % cfg_.nstpos != 0)
+                    {
+                        freqErrors->addError("ordern-nstpos must divide ordern-start.");
+                    }
+                    if (!isValidFloatFormat(cfg_.format))
+                    {
+                        freqErrors->addError(
+                                "ordern-format must be a single C printf floating-point specifier "
+                                "(e.g. %g, %.10g, %.6e).");
+                    }
+                    if (cfg_.viscosity && cfg_.nstvisc > 0 && cfg_.start % (2 * cfg_.nstvisc) != 0)
+                    {
+                        freqErrors->addError(
+                                "2 * ordern-nstvisc must divide ordern-start (Simpson 1/3 rule).");
                     }
                     if ((cfg_.diffusivity || cfg_.onsager || cfg_.elecCond)
                         && (cfg_.nstpos <= 0 || cfg_.nstout % cfg_.nstpos != 0))
                     {
                         freqErrors->addError(
                                 "ordern-nstpos must be > 0 and must divide ordern-nstout.");
+                    }
+                    if (cfg_.elecCond)
+                    {
+                        std::vector<ElecChargeOverride> overrides;
+                        const std::string err = parseElecChargeOverrides(cfg_.elecCharges, &overrides);
+                        if (!err.empty())
+                        {
+                            freqErrors->addError(err);
+                        }
                     }
                     if (cfg_.viscosity)
                     {
@@ -206,6 +246,29 @@ public:
                         }
                     }
                 });
+        if (cfg_.elecCond)
+        {
+            notifiers->preProcessingNotifier_.subscribe(
+                    [this](WarningHandler* wi) { preprocWarn_ = wi; });
+            notifiers->preProcessingNotifier_.subscribe(
+                    [this](gmx_mtop_t* mtop)
+                    {
+                        if (mtop == nullptr || preprocWarn_ == nullptr)
+                        {
+                            return;
+                        }
+                        std::vector<ElecChargeOverride> overrides;
+                        if (!parseElecChargeOverrides(cfg_.elecCharges, &overrides).empty())
+                        {
+                            return; // Syntax error already reported via freqErrors
+                        }
+                        const std::string err = validateElecChargesForTopology(*mtop, overrides);
+                        if (!err.empty())
+                        {
+                            preprocWarn_->addError(err);
+                        }
+                    });
+        }
     }
 
     void subscribeToSimulationSetupNotifications(MDModulesNotifiers* notifiers) override
@@ -222,16 +285,6 @@ public:
                                                       { pbcType_ = pbc; });
         notifiers->simulationSetupNotifier_.subscribe([this](const SimulationTimeStep& ts)
                                                       { dt_ = ts.delta_t; });
-        notifiers->simulationSetupNotifier_.subscribe(
-                [this](const EnsembleTemperature& temp)
-                {
-                    if (temp.constantEnsembleTemperature_.has_value())
-                    {
-                        ensembleTemp_ = temp.constantEnsembleTemperature_.value();
-                    }
-                });
-        notifiers->simulationSetupNotifier_.subscribe([this](const MpiComm& comm)
-                                                      { simComm_ = &comm; });
 
         notifiers->checkpointingNotifier_.subscribe(
                 [this](MDModulesWriteCheckpointData ckpt)
@@ -283,8 +336,7 @@ public:
                 {
                     for (const auto& obs : observables_)
                     {
-                        if (req.step >= obs->startStep()
-                            && ((req.step - obs->startStep()) % obs->sampleEverySteps() == 0))
+                        if (isSampleStep(*obs, req.step))
                         {
                             if (obs->needsVirial() && req.needVirial != nullptr)
                             {
@@ -322,8 +374,7 @@ public:
                     bool anyCoordObsThisStep = false;
                     for (const auto& obs : observables_)
                     {
-                        if (!obs->needsVirial() && sig.step >= obs->startStep()
-                            && ((sig.step - obs->startStep()) % obs->sampleEverySteps() == 0))
+                        if (!obs->needsVirial() && isSampleStep(*obs, sig.step))
                         {
                             anyCoordObsThisStep = true;
                             break;
@@ -358,12 +409,11 @@ public:
                         {
                             continue;
                         }
-                        if (sig.step >= obs->startStep()
-                            && ((sig.step - obs->startStep()) % obs->sampleEverySteps() == 0))
+                        if (isSampleStep(*obs, sig.step))
                         {
                             obs->sample(stepCtx);
                         }
-                        if (sig.step > obs->startStep()
+                        if (sig.step > cfg_.start
                             && ((sig.step % obs->outputEverySteps() == 0) || sig.isLastStep))
                         {
                             obs->writeOutput(&stepCtx);
@@ -394,12 +444,11 @@ public:
                         {
                             continue;
                         }
-                        if (sig.step >= obs->startStep()
-                            && ((sig.step - obs->startStep()) % obs->sampleEverySteps() == 0))
+                        if (isSampleStep(*obs, sig.step))
                         {
                             obs->sample(stepCtx);
                         }
-                        if (sig.step > obs->startStep()
+                        if (sig.step > cfg_.start
                             && ((sig.step % obs->outputEverySteps() == 0) || sig.isLastStep))
                         {
                             obs->writeOutput(&stepCtx);
@@ -424,6 +473,12 @@ public:
     void finishOutput() override {}
 
 private:
+    //! Sample steps are ordern-start and every sampleEverySteps() after it (start in LAMMPS fix ordern).
+    bool isSampleStep(const IOrderNObservable& obs, int64_t step) const
+    {
+        return step >= cfg_.start && (step - cfg_.start) % obs.sampleEverySteps() == 0;
+    }
+
     /*! \brief Stops the run if the box volume changes (pressure coupling or deform).
      *
      * The Einstein-Helfand MSDs of the order-n correlator assume a fixed box, so only NVE or
@@ -483,7 +538,7 @@ private:
         }
 
         OrderNSetupContext setupCtx{
-            *mtop_, pbcType_, dt_, ensembleTemp_, cfg_.nb, cfg_.nbe, cfg_.format, ppComm, tracker_.get()
+            *mtop_, pbcType_, dt_, cfg_.nb, cfg_.nbe, cfg_.format, cfg_.title, ppComm, tracker_.get()
         };
         for (auto& obs : observables_)
         {
@@ -498,11 +553,10 @@ private:
     std::vector<std::unique_ptr<IOrderNObservable>> observables_;
     std::unique_ptr<MoleculeTracker>                tracker_;
 
-    const gmx_mtop_t* mtop_         = nullptr;
-    PbcType           pbcType_      = PbcType::Xyz;
-    double            dt_           = 0.002;
-    real              ensembleTemp_ = 0.0;
-    const MpiComm*    simComm_      = nullptr;
+    const gmx_mtop_t* mtop_        = nullptr;
+    PbcType           pbcType_     = PbcType::Xyz;
+    double            dt_          = 0.002;
+    WarningHandler*   preprocWarn_ = nullptr;
     //! Box volume (nm^3) at the first sample of this run; must stay constant.
     double referenceVolume_ = 0.0;
 
@@ -512,6 +566,33 @@ private:
 };
 
 } // namespace
+
+bool orderNModuleIsActive(const KeyValueTreeObject* params)
+{
+    if (params == nullptr)
+    {
+        return false;
+    }
+    const KeyValueTreeObject* root = params;
+    if (root->keyExists("applied-forces"))
+    {
+        root = &(*root)["applied-forces"].asObject();
+    }
+    const std::string mod(OrderNModuleInfo::sc_name);
+    if (!root->keyExists(mod))
+    {
+        return false;
+    }
+    const auto& sec = (*root)[mod].asObject();
+    for (const char* key : { "diffusivity", "onsager", "elec-cond", "viscosity" })
+    {
+        if (sec.keyExists(key) && sec[key].cast<bool>())
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 std::unique_ptr<IMDModule> OrderNModuleInfo::create()
 {

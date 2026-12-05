@@ -6,6 +6,13 @@
  * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
  * directory.
  */
+/*! \internal \file
+ * \brief Implements MoleculeTracker.
+ *
+ * \ingroup module_applied_forces
+ */
+#include "gmxpre.h"
+
 #include "molecule_tracker.h"
 
 #include <algorithm>
@@ -164,8 +171,6 @@ void MoleculeTracker::init(const gmx_mtop_t&   mtop,
 
     atomToMol_.assign(mtop.natoms, -1);
     atomInMol_.assign(mtop.natoms, -1);
-    atomMassTop_.assign(mtop.natoms, 0.0);
-    atomChargeTop_.assign(mtop.natoms, 0.0);
 
     totalSystemMass_   = 0.0;
     totalSystemCharge_ = 0.0;
@@ -199,11 +204,9 @@ void MoleculeTracker::init(const gmx_mtop_t&   mtop,
 
             for (int a = 0; a < nAtm; ++a)
             {
-                const int gAtom        = globalAtomCursor++;
-                atomToMol_[gAtom]      = molId;
-                atomInMol_[gAtom]      = a;
-                atomMassTop_[gAtom]    = static_cast<double>(mt.atoms.atom[a].m);
-                atomChargeTop_[gAtom]  = static_cast<double>(mt.atoms.atom[a].q);
+                const int gAtom   = globalAtomCursor++;
+                atomToMol_[gAtom] = molId;
+                atomInMol_[gAtom] = a;
             }
         }
     }
@@ -223,6 +226,7 @@ void MoleculeTracker::init(const gmx_mtop_t&   mtop,
     if (trackDipoles_)
     {
         sendDipBuf_.assign(static_cast<std::size_t>(3) * totalMolecules_, 0.0);
+        sendChargeBuf_.assign(totalMolecules_, 0.0);
     }
 }
 
@@ -233,6 +237,7 @@ void MoleculeTracker::partitionMolecules(int rank, int numRanks)
     myMolStart_.assign(nspec, 0);
     mySpeciesOffset_.assign(nspec, 0);
     recvCounts3_.assign(nspec, std::vector<int>(numRanks, 0));
+    recvCounts1_.assign(nspec, std::vector<int>(numRanks, 0));
 
     myTotalMolecules_ = 0;
     int maxSpeciesSlice = 0;
@@ -245,6 +250,7 @@ void MoleculeTracker::partitionMolecules(int rank, int numRanks)
         {
             const int cnt       = base + (p < rem ? 1 : 0);
             recvCounts3_[s][p] = 3 * cnt;
+            recvCounts1_[s][p] = cnt;
         }
         myMolCount_[s]      = base + (rank < rem ? 1 : 0);
         myMolStart_[s]      = rank * base + std::min(rank, rem);
@@ -260,6 +266,7 @@ void MoleculeTracker::partitionMolecules(int rank, int numRanks)
     if (trackDipoles_)
     {
         shardIntraDipole_.assign(shardSize3, 0.0);
+        shardCharge_.assign(std::max(1, myTotalMolecules_), 0.0);
     }
     recvComStage_.assign(static_cast<std::size_t>(3) * std::max(1, maxSpeciesSlice), 0.0);
     sysComDisp_[0] = sysComDisp_[1] = sysComDisp_[2] = 0.0;
@@ -285,6 +292,7 @@ void MoleculeTracker::updateAtStep(int64_t                        step,
     if (trackDipoles_)
     {
         std::fill(sendDipBuf_.begin(), sendDipBuf_.end(), 0.0);
+        std::fill(sendChargeBuf_.begin(), sendChargeBuf_.end(), 0.0);
     }
 
     const bool       haveDD   = (cr != nullptr && haveDDAtomOrdering(*cr));
@@ -331,6 +339,10 @@ void MoleculeTracker::updateAtStep(int64_t                        step,
             com[YY]          = static_cast<double>(xLocal[i0][YY]);
             com[ZZ]          = static_cast<double>(xLocal[i0][ZZ]);
             wrapIntoTriclinicCell(box, com);
+            if (trackDipoles_)
+            {
+                sendChargeBuf_[molId] = static_cast<double>(mdAtoms.chargeA[i0]);
+            }
         }
         else
         {
@@ -388,6 +400,7 @@ void MoleculeTracker::updateAtStep(int64_t                        step,
                 dip[XX]     = qx - qTot * comWhole[XX];
                 dip[YY]     = qy - qTot * comWhole[YY];
                 dip[ZZ]     = qz - qTot * comWhole[ZZ];
+                sendChargeBuf_[molId] = qTot;
             }
             wrapIntoTriclinicCell(box, comWhole);
             double* com = sendComBuf_.data() + static_cast<std::size_t>(3) * molId;
@@ -506,6 +519,7 @@ void MoleculeTracker::updateAtStep(int64_t                        step,
                         dip[XX]     = qx - qTot * comWhole[XX];
                         dip[YY]     = qy - qTot * comWhole[YY];
                         dip[ZZ]     = qz - qTot * comWhole[ZZ];
+                        sendChargeBuf_[molId] = qTot;
                     }
                     wrapIntoTriclinicCell(box, comWhole);
                     double* com = sendComBuf_.data() + static_cast<std::size_t>(3) * molId;
@@ -544,6 +558,10 @@ void MoleculeTracker::updateAtStep(int64_t                        step,
             {
                 const double* srcDip = sendDipBuf_.data() + static_cast<std::size_t>(3) * speciesMolOffset_[s];
                 reduceScatterDouble(srcDip, shardIntraDipole_.data() + myOff3, recvCounts3_[s].data(), ppComm);
+                reduceScatterDouble(sendChargeBuf_.data() + speciesMolOffset_[s],
+                                    shardCharge_.data() + mySpeciesOffset_[s],
+                                    recvCounts1_[s].data(),
+                                    ppComm);
             }
         }
         else
@@ -554,6 +572,9 @@ void MoleculeTracker::updateAtStep(int64_t                        step,
             {
                 const double* srcDip = sendDipBuf_.data() + static_cast<std::size_t>(3) * speciesMolOffset_[s];
                 std::copy_n(srcDip, myCnt3, shardIntraDipole_.data() + myOff3);
+                std::copy_n(sendChargeBuf_.data() + speciesMolOffset_[s],
+                            myMolCount_[s],
+                            shardCharge_.data() + mySpeciesOffset_[s]);
             }
         }
 

@@ -6,61 +6,52 @@
  * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
  * directory.
  */
-/*
- * Standalone Order-n and multi-tau correlation sampler.
+/*! \internal \file
+ * \brief Declares the multi-block Order-n correlation sampler.
  *
- * Completely independent of GROMACS and LAMMPS data structures so new
- * observables (transport properties, elastic moduli, vector correlations)
- * only need to push sample vectors into an OrderNSampler instance.
+ * \ingroup module_applied_forces
  */
-#ifndef OCTP_GROMACS_ORDERN_SAMPLER_H
-#define OCTP_GROMACS_ORDERN_SAMPLER_H
+#ifndef GMX_APPLIED_FORCES_ORDERN_ORDERN_SAMPLER_H
+#define GMX_APPLIED_FORCES_ORDERN_ORDERN_SAMPLER_H
 
 #include <cstddef>
 #include <cstdint>
-#include <string>
 #include <vector>
 
 namespace gmx
 {
 
+//! Correlation mode for OrderNSampler.
 enum class OrderNCorrelationMode : int
 {
-    // < (X_k(t + tau) - X_k(t))^2 > for k in [0, numChannels).
-    // Uses exact decimation across block strides (blockElements^b).
+    //! < (X_k(t + tau) - X_k(t))^2 > for k in [0, numChannels), with optional linear drift.
     AutoMSD = 0,
 
-    // < (X_{a,d}(t + tau) - X_{a,d}(t)) * (X_{b,d}(t + tau) - X_{b,d}(t)) >
-    // for upper-triangular vector pairs 0 <= a <= b < numVectors and component d in [0, vecDim).
-    SymmetricCrossMSD = 1,
-
-    // < Y_{a,d}(t + tau) * Y_{b,d}(t) > with Ramirez block-averaging across levels,
-    // plus exact zero-lag mean <Y_{a,d}> and zero-lag covariance <Y_{a,d} * Y_{b,d}>
-    // (for elastic moduli, box/strain fluctuations, and stress/orientation relaxation).
-    DirectCorrelation = 2
+    //! < (X_{a,d}(t + tau) - X_{a,d}(t)) * (X_{b,d}(t + tau) - X_{b,d}(t)) > for 0 <= a <= b.
+    SymmetricCrossMSD = 1
 };
 
+//! One lag row extracted from OrderNSampler (strictly increasing lag times).
 struct OrderNLagRow
 {
-    int                block    = 0;
-    int                lagIndex = 0;
-    double             time     = 0.0;
-    double             nsamp    = 0.0;
-    // Normalized by 1 / nsamp:
-    // - AutoMSD: size = numChannels (mean squared differences)
-    // - SymmetricCrossMSD / DirectCorrelation: size = numPairs * vecDim,
-    //   indexed by (pairIndex(a, b) * vecDim + d)
-    std::vector<double> values;
-    // Populated when trackLinearDrift == true in AutoMSD mode: < X_k(t + tau) - X_k(t) >
-    std::vector<double> linearDrift;
+    int                 block    = 0;
+    int                 lagIndex = 0;
+    double              time     = 0.0;
+    double              nsamp    = 0.0;
+    std::vector<double> values;      //!< Mean squared differences normalized by 1 / nsamp
+    std::vector<double> linearDrift; //!< < X_k(t + tau) - X_k(t) > when trackLinearDrift is true
 };
 
+//! Serialized checkpoint state of an OrderNSampler.
 struct OrderNSamplerState
 {
     std::vector<int64_t> ints;
     std::vector<double>  reals;
 };
 
+/*! \internal
+ * \brief Hierarchical multi-block Order-n MSD correlator with optional Simpson 1/3 integration.
+ */
 class OrderNSampler
 {
 public:
@@ -73,47 +64,42 @@ public:
                   int                   simpsonChannels  = 0,
                   bool                  trackLinearDrift = false);
 
+    //! Resets all shift registers and accumulators.
     void reset();
 
-    // Push one raw sample of size numChannels() = numVectors * vecDim.
-    // When simpsonChannels > 0, odd calls store the Simpson midpoint and even calls
-    // complete a 2 * rawSampleDt panel and advance the Order-n hierarchy.
-    // Returns true whenever the Order-n hierarchy advanced by one base sample.
+    //! Pushes one raw sample of size numChannels(); returns true when the Order-n hierarchy advances.
     bool push(const double* sample, std::size_t len);
     bool push(const std::vector<double>& sample) { return push(sample.data(), sample.size()); }
 
-    int                   numBlocks() const { return tnb_; }
-    int                   blockElements() const { return tnbe_; }
-    int                   numVectors() const { return numVectors_; }
-    int                   vecDim() const { return vecDim_; }
-    int                   numChannels() const { return numChannels_; }
-    int                   numPairs() const { return numPairs_; }
-    int                   corrStride() const { return corrStride_; }
-    double                baseLagDt() const { return deltat_; }
-    int64_t               sampleCount() const { return count_; }
-    int64_t               rawSampleCount() const { return icount_; }
-    OrderNCorrelationMode mode() const { return mode_; }
+    int    numBlocks() const { return tnb_; }
+    int    blockElements() const { return tnbe_; }
+    int    numChannels() const { return numChannels_; }
+    double baseLagDt() const { return deltat_; }
 
-    // Upper-triangular pair index for 0 <= a <= b < numVectors.
-    int pairIndex(int a, int b) const;
-
-    // Extract strictly increasing lag rows (omitting duplicate block boundaries).
+    //! Extracts strictly increasing lag rows (omitting duplicate block boundaries).
     std::vector<OrderNLagRow> collectRows() const;
 
-    // Raw accumulator access for MPI reductions across molecule-sharded ranks.
+    //! Raw accumulator accessors for MPI-sharded reductions and rank-portable checkpointing.
     int                        activeBlockLimit() const;
     int                        activeElementsInBlock(int block) const;
     int64_t                    blockStride(int block) const { return blockStride_[block]; }
     double                     sampleWeight(int block, int slot) const { return nsamp_[block * tnbe_ + slot]; }
+    const std::vector<double>& rawNsamp() const { return nsamp_; }
+    const std::vector<double>& rawOldint() const { return oldint_; }
+    const std::vector<double>& rawRint() const { return rint_; }
     const std::vector<double>& rawCorrelationSums() const { return samp_; }
-    const std::vector<double>& rawLinearDriftSums() const { return driftSamp_; }
 
-    // Zero-lag statistics tracked for DirectCorrelation (and available for all modes):
-    int64_t                    zeroLagCount() const { return zeroLagCount_; }
-    const std::vector<double>& zeroLagMeanSum() const { return zeroLagSum_; }
-    const std::vector<double>& zeroLagPairProductSum() const { return zeroLagProdSum_; }
+    //! Packs integer metadata (config + counters + nbe_) for sharded checkpointing.
+    std::vector<int64_t> packMetaInts() const;
 
-    // Checkpoint serialization.
+    //! Restores an AutoMSD shard directly from unpacked metadata and sharded buffers.
+    void unpackShardedAutoMsd(const std::vector<int64_t>& metaInts,
+                              const std::vector<double>&  nsamp,
+                              const std::vector<double>&  oldint,
+                              const std::vector<double>&  rint,
+                              const std::vector<double>&  samp);
+
+    //! Full checkpoint serialization for single-rank (non-sharded) samplers.
     OrderNSamplerState packState() const;
     void               unpackState(const OrderNSamplerState& state);
 
@@ -147,17 +133,8 @@ private:
     std::vector<double>  simpf1_;
     std::vector<double>  samp_;
     std::vector<double>  driftSamp_;
-
-    // Block-averaging staging buffers for DirectCorrelation mode.
-    std::vector<double>  blockAccum_;
-    std::vector<int64_t> blockAccumCount_;
-
-    // Exact zero-lag accumulators over raw samples.
-    int64_t             zeroLagCount_ = 0;
-    std::vector<double> zeroLagSum_;
-    std::vector<double> zeroLagProdSum_;
 };
 
 } // namespace gmx
 
-#endif // OCTP_GROMACS_ORDERN_SAMPLER_H
+#endif // GMX_APPLIED_FORCES_ORDERN_ORDERN_SAMPLER_H

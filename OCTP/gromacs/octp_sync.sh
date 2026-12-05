@@ -206,10 +206,11 @@ def hook_md_cpp(s: str) -> str:
         "                return ir->pressureCouplingOptions.epc != PressureCoupling::No\n"
         "                       && do_per_step(s, ir->pressureCouplingOptions.nstpcouple);\n"
         "            };\n"
-        "            if (EI_VV(ir->eI) && (!bInitStep))\n"
+        "            if (EI_VV(ir->eI))\n"
         "            {\n"
         "                return bCalcEnerStep || needEnergyAndVirial || mdModuleNeedVirial\n"
-        "                       || doPressureCoupling(step) || doPressureCoupling(step - 1);\n"
+        "                       || mdModuleNeedVirialNext || doPressureCoupling(step)\n"
+        "                       || (!bInitStep && doPressureCoupling(step - 1));\n"
         "            }\n"
         "            else\n"
         "            {\n"
@@ -338,11 +339,33 @@ def hook_md_cpp(s: str) -> str:
     )
     return s
 
+def hook_modularsimulator_cpp(s: str) -> str:
+    s = replace_once(
+        s,
+        '#include "gromacs/commandline/filenm.h"\n',
+        '#include "gromacs/applied_forces/ordern/ordern_mdmodule.h"\n'
+        '#include "gromacs/commandline/filenm.h"\n',
+        "modularsimulator.cpp:include",
+    )
+    s = replace_once(
+        s,
+        "    reasonsForIncompatibility.appendIf(GMX_FAHCORE,\n"
+        '                                       "GMX_FAHCORE not supported by the modular simulator.");\n',
+        "    reasonsForIncompatibility.appendIf(GMX_FAHCORE,\n"
+        '                                       "GMX_FAHCORE not supported by the modular simulator.");\n'
+        "    reasonsForIncompatibility.appendIf(\n"
+        "            orderNModuleIsActive(inputrec->params),\n"
+        '            "OCTP Order-n sampling is not supported by the modular simulator.");\n',
+        "modularsimulator.cpp:isInputCompatible",
+    )
+    return s
+
 hooked = [
     patch_from_backup("src/gromacs/applied_forces/CMakeLists.txt", hook_applied_forces_cmake),
     patch_from_backup("src/gromacs/mdrunutility/mdmodulesnotifiers.h", hook_notifiers_h),
     patch_from_backup("src/gromacs/mdrun/mdmodules.cpp", hook_mdmodules_cpp),
     patch_from_backup("src/gromacs/mdrun/md.cpp", hook_md_cpp),
+    patch_from_backup("src/gromacs/modularsimulator/modularsimulator.cpp", hook_modularsimulator_cpp),
 ]
 
 special_rst = root / "docs/reference-manual/special/special.rst"
@@ -374,6 +397,7 @@ PY
             "src/gromacs/mdrunutility/mdmodulesnotifiers.h" \
             "src/gromacs/mdrun/mdmodules.cpp" \
             "src/gromacs/mdrun/md.cpp" \
+            "src/gromacs/modularsimulator/modularsimulator.cpp" \
             "docs/reference-manual/special/special.rst" \
             "docs/user-guide/mdp-options.rst"
     } > "$manifest"
@@ -391,6 +415,7 @@ octp_unsync() {
         "src/gromacs/mdrunutility/mdmodulesnotifiers.h" \
         "src/gromacs/mdrun/mdmodules.cpp" \
         "src/gromacs/mdrun/md.cpp" \
+        "src/gromacs/modularsimulator/modularsimulator.cpp" \
         "docs/reference-manual/special/special.rst" \
         "docs/user-guide/mdp-options.rst"; do
         if [[ -f "$root/$rel.octp_orig" ]]; then

@@ -8,13 +8,12 @@ On-the-fly Equilibrium Molecular Dynamics (EMD) calculation of transport propert
 
 The GROMACS implementation in `OCTP/gromacs/src/` separates the hierarchical correlator from the physical observables so new properties can be added without modifying the correlation engine or `mdrun` integration hooks:
 
-1. **`octp::OrderNSampler`** (`ordern_sampler.h` / `ordern_sampler.cpp`): Standalone C++17 multi-block correlator with zero GROMACS dependencies. Supports:
+1. **`gmx::OrderNSampler`** (`ordern_sampler.h` / `ordern_sampler.cpp`): Multi-block Order-$n$ correlator supporting:
    - `AutoMSD`: exact OCTP decimation for $\langle [X_k(t+\tau) - X_k(t)]^2 \rangle$ (with optional linear drift $\langle X_k(t+\tau) - X_k(t) \rangle$ for mean-subtracted bulk viscosity).
    - `SymmetricCrossMSD`: upper-triangular cross-MSDs $\langle \Delta \mathbf{X}_a(\tau) \cdot \Delta \mathbf{X}_b(\tau) \rangle$ across vector sets.
-   - `DirectCorrelation`: Ramírez block-averaged time correlations $\langle \mathbf{Y}_a(t+\tau) \cdot \mathbf{Y}_b(t) \rangle$ plus exact zero-lag means and covariances (designed for colleagues adding fluctuation/relaxation properties such as Bulk/Young's modulus box-strain correlations).
    - Optional composite Simpson 1/3 pre-integration and rank-portable `.cpt` checkpoint serialization.
-2. **`octp::IOrderNObservable`** (`ordern_observable.h`): Lightweight interface declaring sampling/output cadences, step-workload flags (`needsVirial()`, `needsHostCoordinates()`, `needsMoleculeTracker()`, `needsMolecularDipoles()`), `sample()`, `writeOutput()`, and checkpoint hooks.
-3. **`octp::MoleculeTracker`** (`molecule_tracker.h` / `molecule_tracker.cpp`): Groups `.tpr` `molblock`s by `moltype`, reconstructs whole molecules across periodic boundaries (including virtual sites and DD-split macromolecules), shards molecules across PP ranks via `MPI_Reduce_scatter`, unwraps molecular COMs incrementally using the live triclinic `box(t)` (avoiding GROMACS's post-hoc $NPT$ unwrapping error), and tracks barycentric system COM drift and intramolecular dipoles.
+2. **`gmx::IOrderNObservable`** (`ordern_observable.h`): Lightweight interface declaring sampling/output cadences, step-workload flags (`needsVirial()`, `needsHostCoordinates()`, `needsMoleculeTracker()`, `needsMolecularDipoles()`), `sample()`, `writeOutput()`, and checkpoint hooks.
+3. **`gmx::MoleculeTracker`** (`molecule_tracker.h` / `molecule_tracker.cpp`): Groups `.tpr` `molblock`s by `moltype`, reconstructs whole molecules across periodic boundaries (including virtual sites and DD-split macromolecules), shards molecules across PP ranks via `MPI_Reduce_scatter`, unwraps molecular COMs incrementally using the triclinic box, and tracks barycentric system COM drift and intramolecular dipoles.
 4. **Built-in Transport Observables** (`observables_transport.h` / `observables_transport.cpp`):
    - `DiffusivityObservable` (`ordern-diffusivity = yes` $\rightarrow$ `selfdiffusivity.dat`)
    - `OnsagerObservable` (`ordern-onsager = yes` $\rightarrow$ `onsagercoefficient.dat`)
@@ -46,16 +45,17 @@ ordern-onsager           = yes
 ordern-elec-cond         = yes
 ordern-viscosity         = yes
 ordern-dxyz              = no
-ordern-nb                = 15
-ordern-nbe               = 20
+ordern-start             = 0
 ordern-nstpos            = 100
 ordern-nstvisc           = 2
 ordern-nstout            = 10000
 ordern-diff-file         = selfdiffusivity.dat
 ordern-onsager-file      = onsagercoefficient.dat
 ordern-elec-file         = electricalconductivity.dat
+ordern-elec-charges      =
 ordern-visc-file         = viscosity.dat
 ordern-format            = %g
+ordern-title             =
 ```
 
 See Sphinx documentation pages in [doc/ordern.rst](doc/ordern.rst) and [doc/mdp-options-ordern.rst](doc/mdp-options-ordern.rst) (automatically synced into `gromacs/docs/` by `octp_sync.sh`) for full equations, unit conversions, GPU execution behavior, and adding custom `IOrderNObservable` properties (such as Bulk and Young's modulus box-vector correlations). Example input decks and Python postprocessing scripts are provided in [examples/Basic inputs/](examples/Basic%20inputs/) and [examples/Complete example with postprocessing in python/](examples/Complete%20example%20with%20postprocessing%20in%20python/).

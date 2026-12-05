@@ -13,8 +13,8 @@ Unlike post-processing trajectory tools (`gmx msd`, `gmx current`, `gmx energy -
 on-the-fly Order-:math:`n` sampling avoids storing multi-gigabyte coordinate or pressure
 trajectories, spans logarithmic lag times up to :math:`\text{nbe}^{\text{nb}}` steps in
 constant memory per block, and unwraps molecular centers of mass incrementally against
-the live triclinic box :math:`\mathbf{B}(t)` on every sampling step (eliminating post-hoc
-:math:`NPT` box-scaling unwrapping artifacts).
+the triclinic box :math:`\mathbf{B}` on every sampling step (compatible with both Leap-Frog
+``md`` and velocity-Verlet ``md-vv`` integrators).
 
 .. note::
 
@@ -38,8 +38,7 @@ Order-:math:`n` sampling is controlled directly through :ref:`mdp` parameters in
    ordern-elec-cond         = yes
    ordern-viscosity         = yes
    ordern-dxyz              = no
-   ordern-nb                = 15
-   ordern-nbe               = 20
+   ordern-start             = 0
    ordern-nstpos            = 100
    ordern-nstvisc           = 2
    ordern-nstout            = 10000
@@ -58,8 +57,12 @@ Duplicate lag times at block boundaries are omitted so the ``#Time`` column (in 
 strictly increasing. Each output file documents its units, species molecule counts, mean
 box volume, and slope divisor in ``#NOTE:`` header lines.
 
-Every output file starts with ``#OCTP_VERSION: 2.0.0``, the OCTP output format version
-(shared with the OCTP LAMMPS plugin), so post-processing tools can recognise the file layout.
+Every output file begins with a machine-readable metadata header shared with the OCTP LAMMPS
+plugin (``#TITLE:`` when set, ``#OCTP_VERSION: 2.0.0``, ``#ENGINE: gromacs``, ``#PROPERTY:``,
+``#UNITS: gromacs``, ``#TIME_UNIT: ps``, ``#MSD_UNIT:``, ``#MEAN_VOLUME_NM3:``, and
+property-specific keys such as ``#SPECIES_MOLECULES:``, ``#MSD_DIVIDED_BY:``,
+``#MEAN_PRESSURE_BAR:``, and ``#ELEC_CHARGES:``), followed by ``#NOTE:`` lines and ``#Time``.
+With :mdp:`ordern-title` set, a ``#TITLE:`` line comes before it, as in LAMMPS.
 
 Self-diffusivity (``selfdiffusivity.dat``)
 """"""""""""""""""""""""""""""""""""""""""
@@ -97,9 +100,14 @@ intramolecular dipole moment (including massless virtual sites such as TIP4P ``M
 .. math::
 
    \mathbf{M}(t) = \sum_{m=1}^{N_{\text{mol}}}
-   \left[ Q_m \mathbf{R}_m^{\text{unwrap}}(t)
-   + \sum_{k \in m} q_k \left(\mathbf{r}_k^{\text{whole}}(t) - \mathbf{R}_m^{\text{whole}}(t)\right) \right]
-   \qquad [e\cdot\mathrm{nm}].
+   \left[ Q_m(t) \mathbf{R}_m^{\text{unwrap}}(t)
+   + \sum_{k \in m} q_k(t) \left(\mathbf{r}_k^{\text{whole}}(t) - \mathbf{R}_m^{\text{whole}}(t)\right) \right]
+   \qquad [e\cdot\mathrm{nm}],
+
+with the current atom charges :math:`q_k(t)` and molecular charges :math:`Q_m(t) = \sum_{k \in m} q_k(t)`.
+A molecule type listed in :mdp:`ordern-elec-charges` instead contributes
+:math:`Q_m^{\text{fixed}} \mathbf{R}_m^{\text{unwrap}}(t)` (a fixed, non-polarizable point charge at its center of
+mass), or nothing when its fixed charge is 0.
 
 With factors :math:`6` (``MSD_all``) and :math:`2` (``MSD_x``, ``MSD_y``, ``MSD_z``) applied,
 the static ionic/electrical conductivity in SI :math:`\mathrm{S\,m^{-1}}` is:
@@ -145,17 +153,12 @@ CPU, MPI domain decomposition, and GPU execution
 Extending Order-n with custom observables
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The correlation engine (`octp::OrderNSampler` in ``src/gromacs/applied_forces/ordern/ordern_sampler.h``)
-is completely decoupled from |Gromacs| data structures and supports three correlation modes:
+The correlation engine (``gmx::OrderNSampler`` in ``src/gromacs/applied_forces/ordern/ordern_sampler.h``)
+supports two correlation modes:
 
 1. ``OrderNCorrelationMode::AutoMSD``: :math:`\langle [X_k(t+\tau) - X_k(t)]^2 \rangle` (plus optional linear drift).
 2. ``OrderNCorrelationMode::SymmetricCrossMSD``: :math:`\langle \Delta\mathbf{X}_a(\tau)\cdot\Delta\mathbf{X}_b(\tau) \rangle` for :math:`a \le b`.
-3. ``OrderNCorrelationMode::DirectCorrelation``: Ramírez block-averaged :math:`\langle \mathbf{Y}_a(t+\tau)\cdot\mathbf{Y}_b(t) \rangle`
-   together with exact zero-lag means :math:`\langle \mathbf{Y}_a \rangle` and zero-lag cross-products
-   :math:`\langle \mathbf{Y}_a \cdot \mathbf{Y}_b \rangle`.
 
-Researchers computing fluctuation or relaxation properties—such as isothermal bulk modulus
-:math:`K_T` and directional Young's moduli :math:`E_\alpha` from :math:`NPT` box/strain
-tensor correlations—implement ``octp::IOrderNObservable`` (``ordern_observable.h``), push
-their vector into an ``octp::OrderNSampler`` configured with ``DirectCorrelation``, and
-register the observable in ``createConfiguredObservables()`` inside ``ordern_mdmodule.cpp``.
+To add a new observable, implement ``gmx::IOrderNObservable`` (``ordern_observable.h``), push
+samples into a ``gmx::OrderNSampler``, and register it in ``createConfiguredObservables()`` inside
+``ordern_mdmodule.cpp``.

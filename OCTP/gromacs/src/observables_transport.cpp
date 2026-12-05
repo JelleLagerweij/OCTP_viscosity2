@@ -6,19 +6,31 @@
  * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
  * directory.
  */
+/*! \internal \file
+ * \brief Implements built-in GROMACS Order-n transport observables.
+ *
+ * \ingroup module_applied_forces
+ */
+#include "gmxpre.h"
+
 #include "observables_transport.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
+#include <map>
+#include <sstream>
 
 #include "gromacs/math/boxmatrix.h"
 #include "gromacs/math/units.h"
+#include "gromacs/topology/topology.h"
 #include "gromacs/utility/exceptions.h"
 #include "gromacs/utility/gmxmpi.h"
 #include "gromacs/utility/keyvaluetree.h"
 #include "gromacs/utility/keyvaluetreebuilder.h"
+#include "gromacs/utility/stringutil.h"
 
 #include "molecule_tracker.h"
 
@@ -90,12 +102,126 @@ void commitAtomicTempFile(FILE* fp, const std::string& tmpPath, const std::strin
     std::filesystem::rename(tmpPath, targetPath);
 }
 
+// Machine-readable header shared with LAMMPS fix ordern:
+// #TITLE: (when set), #OCTP_VERSION:, #ENGINE:, #PROPERTY:, #UNITS:, #TIME_UNIT:, #MSD_UNIT:, #MEAN_VOLUME_NM3:
+void writeCommonHeader(FILE*              fp,
+                       const std::string& title,
+                       const char*        property,
+                       const char*        msdUnit,
+                       double             meanVolumeNm3)
+{
+    if (!title.empty())
+    {
+        std::fprintf(fp, "#TITLE: %s\n", title.c_str());
+    }
+    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
+    std::fprintf(fp, "#ENGINE: gromacs\n");
+    std::fprintf(fp, "#PROPERTY: %s\n", property);
+    std::fprintf(fp, "#UNITS: gromacs\n");
+    std::fprintf(fp, "#TIME_UNIT: ps\n");
+    std::fprintf(fp, "#MSD_UNIT: %s\n", msdUnit);
+    std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\n", meanVolumeNm3);
+}
+
 double boxVolumeNm3(const matrix box)
 {
     return static_cast<double>(det(box));
 }
 
 } // namespace
+
+bool isValidFloatFormat(const std::string& fmt)
+{
+    if (fmt.size() < 2 || fmt[0] != '%')
+    {
+        return false;
+    }
+    std::size_t i = 1;
+    while (i < fmt.size() && std::strchr("-+ #0", fmt[i]) != nullptr)
+    {
+        ++i;
+    }
+    while (i < fmt.size() && fmt[i] >= '0' && fmt[i] <= '9')
+    {
+        ++i;
+    }
+    if (i < fmt.size() && fmt[i] == '.')
+    {
+        ++i;
+        while (i < fmt.size() && fmt[i] >= '0' && fmt[i] <= '9')
+        {
+            ++i;
+        }
+    }
+    return (i + 1 == fmt.size() && std::strchr("eEfFgGaA", fmt[i]) != nullptr);
+}
+
+std::string validateElecChargesForTopology(const gmx_mtop_t&                      mtop,
+                                           const std::vector<ElecChargeOverride>& overrides)
+{
+    struct MolSummary
+    {
+        int    numMolecules = 0;
+        double molCharge    = 0.0;
+    };
+    std::map<std::string, MolSummary> species;
+    for (const gmx_molblock_t& mb : mtop.molblock)
+    {
+        if (mb.nmol <= 0)
+        {
+            continue;
+        }
+        const gmx_moltype_t& mt   = mtop.moltype[mb.type];
+        double               mSum = 0.0;
+        double               qSum = 0.0;
+        for (int a = 0; a < mt.atoms.nr; ++a)
+        {
+            mSum += static_cast<double>(mt.atoms.atom[a].m);
+            qSum += static_cast<double>(mt.atoms.atom[a].q);
+        }
+        if (mSum <= 0.0)
+        {
+            continue;
+        }
+        std::string name = (mt.name && (*mt.name)[0] != '\0') ? *mt.name : "";
+        for (char& c : name)
+        {
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r')
+            {
+                c = '_';
+            }
+        }
+        auto& entry = species[name];
+        entry.numMolecules += mb.nmol;
+        entry.molCharge = qSum;
+    }
+
+    std::map<std::string, double> fixedMap;
+    for (const auto& ov : overrides)
+    {
+        if (species.find(ov.name) == species.end())
+        {
+            return "ordern-elec-charges: molecule type " + ov.name + " is not in the topology.";
+        }
+        fixedMap[ov.name] = ov.charge;
+    }
+
+    double netCharge = 0.0;
+    for (const auto& [name, info] : species)
+    {
+        auto         it = fixedMap.find(name);
+        const double q  = (it != fixedMap.end()) ? it->second : info.molCharge;
+        netCharge += info.numMolecules * q;
+    }
+    if (std::abs(netCharge) > 1e-3)
+    {
+        return gmx::formatString(
+                "Order-n electrical conductivity requires an overall charge-neutral system "
+                "(net charge %g e with the topology charges and ordern-elec-charges).",
+                netCharge);
+    }
+    return "";
+}
 
 // ============================================================================
 // DiffusivityObservable
@@ -116,6 +242,7 @@ void DiffusivityObservable::setup(const OrderNSetupContext& ctx)
 {
     tracker_   = ctx.moleculeTracker;
     numFormat_ = " " + ctx.numberFormat;
+    title_     = ctx.title;
     sampler_   = std::make_unique<OrderNSampler>(ctx.numBlocks,
                                                ctx.blockElements,
                                                static_cast<double>(sampleEvery_) * ctx.dt,
@@ -248,18 +375,18 @@ void DiffusivityObservable::writeOutput(const OrderNStepContext* ctx)
     std::string tmpPath;
     FILE*       fp = openAtomicTempFile(filename_, &tmpPath);
 
-    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
-    std::fprintf(fp, "#NOTE: Time is in ps and MSDs are in nm^2 (1 nm^2/ps = 1e-6 m^2/s).\n");
-    std::fprintf(fp,
-                 "#NOTE: MSDs are per molecule: divided by N_i (molecules of species i, see "
-                 "#SPECIES_MOLECULES) and by 6 (all) or 2 (x, y, z); the slope d(MSD)/dt is the "
-                 "self-diffusivity D_i.\n");
+    writeCommonHeader(fp, title_, "diffusivity", "nm^2", boxVolumeNm3(ctx->box));
     std::fprintf(fp, "#SPECIES_MOLECULES:");
     for (const auto& sp : tracker_->species())
     {
         std::fprintf(fp, " %s=%d", sp.name.c_str(), sp.numMolecules);
     }
-    std::fprintf(fp, "\n#MSD_DIVIDED_BY: N_i\n#Time\t");
+    std::fprintf(fp, "\n#MSD_DIVIDED_BY: N_i\n");
+    std::fprintf(fp, "#NOTE: Time is in ps and MSDs are in nm^2 (1 nm^2/ps = 1e-6 m^2/s).\n");
+    std::fprintf(fp,
+                 "#NOTE: MSDs are per molecule: divided by N_i (molecules of species i, see "
+                 "#SPECIES_MOLECULES) and by 6 (all) or 2 (x, y, z); the slope d(MSD)/dt is the "
+                 "self-diffusivity D_i.\n#Time\t");
     for (const auto& sp : tracker_->species())
     {
         if (writeXyz_)
@@ -311,34 +438,26 @@ void DiffusivityObservable::prepareCheckpoint(const gmx::MpiComm& ppComm)
 {
     // Gather per-molecule sampler arrays onto Rank 0 in global molecule order
     // so restarts remain valid even if the MPI PP rank count changes.
-    const OrderNSamplerState localState = sampler_->packState();
-    const int                tnb        = sampler_->numBlocks();
-    const int                tnbe       = sampler_->blockElements();
-    const std::size_t        nSlots     = static_cast<std::size_t>(tnb) * tnbe;
-    const int                nspec      = tracker_->numSpecies();
-    const int                totMol     = tracker_->totalMolecules();
-    const int                myMol      = tracker_->totalShardMolecules();
-    const int                myCh       = std::max(1, 3 * myMol);
+    const int         tnb    = sampler_->numBlocks();
+    const int         tnbe   = sampler_->blockElements();
+    const std::size_t nSlots = static_cast<std::size_t>(tnb) * tnbe;
+    const int         nspec  = tracker_->numSpecies();
+    const int         totMol = tracker_->totalMolecules();
+    const int         myMol  = tracker_->totalShardMolecules();
+    const int         myCh   = std::max(1, 3 * myMol);
 
-    std::size_t pos = 2;
-    stagedNsamp_.assign(localState.reals.begin() + pos, localState.reals.begin() + pos + nSlots);
-    pos += nSlots;
-    const double* localOldint = localState.reals.data() + pos;
-    pos += nSlots * myCh;
-    const double* localRint = localState.reals.data() + pos;
-    pos += myCh;
-    const double* localSamp = localState.reals.data() + pos;
-    pos += nSlots * myCh;
-    const double* localZeroSum = localState.reals.data() + pos;
+    stagedNsamp_              = sampler_->rawNsamp();
+    const double* localOldint = sampler_->rawOldint().data();
+    const double* localRint   = sampler_->rawRint().data();
+    const double* localSamp   = sampler_->rawCorrelationSums().data();
 
     const int perMolStride = static_cast<int>(nSlots * 3);
     if (ppComm.isMainRank())
     {
-        stagedInts_          = localState.ints;
+        stagedInts_ = sampler_->packMetaInts();
         stagedGlobalOldint_.assign(static_cast<std::size_t>(totMol) * perMolStride, 0.0);
         stagedGlobalSamp_.assign(static_cast<std::size_t>(totMol) * perMolStride, 0.0);
         stagedGlobalRint_.assign(static_cast<std::size_t>(totMol) * 3, 0.0);
-        stagedGlobalZeroSum_.assign(static_cast<std::size_t>(totMol) * 3, 0.0);
     }
 
     int globalMolOffset = 0;
@@ -350,7 +469,6 @@ void DiffusivityObservable::prepareCheckpoint(const gmx::MpiComm& ppComm)
         std::vector<double> sendOld(static_cast<std::size_t>(std::max(1, myCnt)) * perMolStride, 0.0);
         std::vector<double> sendSmp(static_cast<std::size_t>(std::max(1, myCnt)) * perMolStride, 0.0);
         std::vector<double> sendR(static_cast<std::size_t>(std::max(1, myCnt)) * 3, 0.0);
-        std::vector<double> sendZ(static_cast<std::size_t>(std::max(1, myCnt)) * 3, 0.0);
 
         for (int m = 0; m < myCnt; ++m)
         {
@@ -358,7 +476,6 @@ void DiffusivityObservable::prepareCheckpoint(const gmx::MpiComm& ppComm)
             for (int d = 0; d < 3; ++d)
             {
                 sendR[3 * m + d] = localRint[chBase + d];
-                sendZ[3 * m + d] = localZeroSum[chBase + d];
             }
             for (std::size_t sl = 0; sl < nSlots; ++sl)
             {
@@ -421,16 +538,6 @@ void DiffusivityObservable::prepareCheckpoint(const gmx::MpiComm& ppComm)
                         MPI_DOUBLE,
                         0,
                         ppComm.comm());
-            MPI_Gatherv(sendZ.data(),
-                        myCnt * 3,
-                        MPI_DOUBLE,
-                        ppComm.isMainRank() ? stagedGlobalZeroSum_.data() + static_cast<std::size_t>(globalMolOffset) * 3
-                                            : nullptr,
-                        counts3.data(),
-                        displs3.data(),
-                        MPI_DOUBLE,
-                        0,
-                        ppComm.comm());
         }
         else
 #endif
@@ -444,9 +551,6 @@ void DiffusivityObservable::prepareCheckpoint(const gmx::MpiComm& ppComm)
             std::copy_n(sendR.data(),
                         static_cast<std::size_t>(myCnt) * 3,
                         stagedGlobalRint_.data() + static_cast<std::size_t>(globalMolOffset) * 3);
-            std::copy_n(sendZ.data(),
-                        static_cast<std::size_t>(myCnt) * 3,
-                        stagedGlobalZeroSum_.data() + static_cast<std::size_t>(globalMolOffset) * 3);
         }
         globalMolOffset += sMol;
     }
@@ -459,7 +563,6 @@ void DiffusivityObservable::writeCheckpoint(gmx::KeyValueTreeObjectBuilder build
     writeDoubleVec(builder, "oldint", stagedGlobalOldint_);
     writeDoubleVec(builder, "rint", stagedGlobalRint_);
     writeDoubleVec(builder, "samp", stagedGlobalSamp_);
-    writeDoubleVec(builder, "zeroSum", stagedGlobalZeroSum_);
 }
 
 void DiffusivityObservable::readCheckpointOnMain(const gmx::KeyValueTreeObject& tree)
@@ -468,13 +571,12 @@ void DiffusivityObservable::readCheckpointOnMain(const gmx::KeyValueTreeObject& 
     {
         return;
     }
-    hasPendingCkpt_       = true;
-    pendingBaseCkpt_.ints = readInt64Vec(tree, "ints");
+    hasPendingCkpt_        = true;
+    pendingBaseCkpt_.ints  = readInt64Vec(tree, "ints");
     pendingBaseCkpt_.reals = readDoubleVec(tree, "nsamp");
-    pendingGlobalOldint_  = readDoubleVec(tree, "oldint");
-    pendingGlobalRint_    = readDoubleVec(tree, "rint");
-    pendingGlobalSamp_    = readDoubleVec(tree, "samp");
-    pendingGlobalZeroSum_ = readDoubleVec(tree, "zeroSum");
+    pendingGlobalOldint_   = readDoubleVec(tree, "oldint");
+    pendingGlobalRint_     = readDoubleVec(tree, "rint");
+    pendingGlobalSamp_     = readDoubleVec(tree, "samp");
 }
 
 void DiffusivityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
@@ -519,7 +621,6 @@ void DiffusivityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
     std::vector<double> localOldint(nSlots * myCh, 0.0);
     std::vector<double> localSamp(nSlots * myCh, 0.0);
     std::vector<double> localRint(myCh, 0.0);
-    std::vector<double> localZeroSum(myCh, 0.0);
 
     int globalMolOffset = 0;
     for (int s = 0; s < nspec; ++s)
@@ -530,7 +631,6 @@ void DiffusivityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
         std::vector<double> recvOld(static_cast<std::size_t>(std::max(1, myCnt)) * perMolStride, 0.0);
         std::vector<double> recvSmp(static_cast<std::size_t>(std::max(1, myCnt)) * perMolStride, 0.0);
         std::vector<double> recvR(static_cast<std::size_t>(std::max(1, myCnt)) * 3, 0.0);
-        std::vector<double> recvZ(static_cast<std::size_t>(std::max(1, myCnt)) * 3, 0.0);
 
 #if GMX_MPI
         if (ppComm.size() > 1)
@@ -583,16 +683,6 @@ void DiffusivityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
                          MPI_DOUBLE,
                          0,
                          ppComm.comm());
-            MPI_Scatterv(ppComm.isMainRank() ? pendingGlobalZeroSum_.data() + static_cast<std::size_t>(globalMolOffset) * 3
-                                             : nullptr,
-                         counts3.data(),
-                         displs3.data(),
-                         MPI_DOUBLE,
-                         recvZ.data(),
-                         myCnt * 3,
-                         MPI_DOUBLE,
-                         0,
-                         ppComm.comm());
         }
         else
 #endif
@@ -606,9 +696,6 @@ void DiffusivityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
             std::copy_n(pendingGlobalRint_.data() + static_cast<std::size_t>(globalMolOffset) * 3,
                         static_cast<std::size_t>(myCnt) * 3,
                         recvR.data());
-            std::copy_n(pendingGlobalZeroSum_.data() + static_cast<std::size_t>(globalMolOffset) * 3,
-                        static_cast<std::size_t>(myCnt) * 3,
-                        recvZ.data());
         }
 
         for (int m = 0; m < myCnt; ++m)
@@ -616,8 +703,7 @@ void DiffusivityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
             const int chBase = 3 * (myOff + m);
             for (int d = 0; d < 3; ++d)
             {
-                localRint[chBase + d]    = recvR[3 * m + d];
-                localZeroSum[chBase + d] = recvZ[3 * m + d];
+                localRint[chBase + d] = recvR[3 * m + d];
             }
             for (std::size_t sl = 0; sl < nSlots; ++sl)
             {
@@ -633,22 +719,12 @@ void DiffusivityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
         globalMolOffset += sMol;
     }
 
-    OrderNSamplerState full;
-    full.ints    = pendingBaseCkpt_.ints;
-    full.ints[3] = myMol; // Update numVectors to this rank's shard size
-    full.reals.push_back(0.0);
-    full.reals.push_back(0.0);
-    full.reals.insert(full.reals.end(), pendingBaseCkpt_.reals.begin(), pendingBaseCkpt_.reals.end());
-    full.reals.insert(full.reals.end(), localOldint.begin(), localOldint.end());
-    full.reals.insert(full.reals.end(), localRint.begin(), localRint.end());
-    full.reals.insert(full.reals.end(), localSamp.begin(), localSamp.end());
-    full.reals.insert(full.reals.end(), localZeroSum.begin(), localZeroSum.end());
-    sampler_->unpackState(full);
+    sampler_->unpackShardedAutoMsd(
+            pendingBaseCkpt_.ints, pendingBaseCkpt_.reals, localOldint, localRint, localSamp);
 
     pendingGlobalOldint_.clear();
     pendingGlobalRint_.clear();
     pendingGlobalSamp_.clear();
-    pendingGlobalZeroSum_.clear();
     hasPendingCkpt_ = false;
 }
 
@@ -671,6 +747,7 @@ void OnsagerObservable::setup(const OrderNSetupContext& ctx)
 {
     tracker_   = ctx.moleculeTracker;
     numFormat_ = " " + ctx.numberFormat;
+    title_     = ctx.title;
     sumVolume_ = 0.0;
     numVolume_ = 0;
 
@@ -748,21 +825,20 @@ void OnsagerObservable::writeOutput(const OrderNStepContext* ctx)
     FILE*       fp = openAtomicTempFile(filename_, &tmpPath);
 
     const double meanV = (numVolume_ > 0) ? (sumVolume_ / static_cast<double>(numVolume_)) : 0.0;
-    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
-    std::fprintf(fp, "#NOTE: Time is in ps and Onsager MSDs are in nm^2.\n");
-    std::fprintf(fp,
-                 "#NOTE: MSDs have been divided by N_total (%d, sum of #SPECIES_MOLECULES) and by 6 "
-                 "(all) or 2 (x, y, z); the slope d(MSD)/dt is Lambda_ij (nm^2/ps). Multiply "
-                 "Lambda_ij by N_total / (V * k_B) for number-flux L_ij (forces -grad(mu_j/T), as in the "
-                 "OCTP LAMMPS plugin).\n",
-                 tracker_->totalMolecules());
-    std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\n", meanV);
+    writeCommonHeader(fp, title_, "onsager", "nm^2", meanV);
     std::fprintf(fp, "#SPECIES_MOLECULES:");
     for (const auto& sp : tracker_->species())
     {
         std::fprintf(fp, " %s=%d", sp.name.c_str(), sp.numMolecules);
     }
-    std::fprintf(fp, "\n#MSD_DIVIDED_BY: N_total\n#Time\t");
+    std::fprintf(fp, "\n#MSD_DIVIDED_BY: N_total\n");
+    std::fprintf(fp, "#NOTE: Time is in ps and Onsager MSDs are in nm^2.\n");
+    std::fprintf(fp,
+                 "#NOTE: MSDs have been divided by N_total (%d, sum of #SPECIES_MOLECULES) and by 6 "
+                 "(all) or 2 (x, y, z); the slope d(MSD)/dt is Lambda_ij (nm^2/ps). Multiply "
+                 "Lambda_ij by N_total / (V * k_B) for number-flux L_ij (forces -grad(mu_j/T), as in the "
+                 "OCTP LAMMPS plugin).\n#Time\t",
+                 tracker_->totalMolecules());
 
     const int   nspec = tracker_->numSpecies();
     const auto& specs = tracker_->species();
@@ -857,24 +933,110 @@ void OnsagerObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
 // ElectricalConductivityObservable
 // ============================================================================
 
+std::string parseElecChargeOverrides(const std::string& text, std::vector<ElecChargeOverride>* out)
+{
+    out->clear();
+    std::istringstream       in(text);
+    std::vector<std::string> tokens;
+    for (std::string tok; in >> tok;)
+    {
+        tokens.push_back(tok);
+    }
+    if (tokens.size() % 2 != 0)
+    {
+        return "ordern-elec-charges must be pairs of a molecule type and its net charge, e.g. "
+               "'SOL 0 NA 1 CL -1'.";
+    }
+    for (size_t i = 0; i < tokens.size(); i += 2)
+    {
+        ElecChargeOverride entry;
+        entry.name = tokens[i];
+        size_t used = 0;
+        try
+        {
+            entry.charge = std::stod(tokens[i + 1], &used);
+        }
+        catch (const std::exception&)
+        {
+            used = 0;
+        }
+        if (used != tokens[i + 1].size() || !std::isfinite(entry.charge))
+        {
+            return "ordern-elec-charges: '" + tokens[i + 1] + "' (charge of " + entry.name
+                   + ") is not a number.";
+        }
+        for (const auto& prev : *out)
+        {
+            if (prev.name == entry.name)
+            {
+                return "ordern-elec-charges: molecule type " + entry.name + " is given twice.";
+            }
+        }
+        out->push_back(entry);
+    }
+    return "";
+}
+
 ElectricalConductivityObservable::ElectricalConductivityObservable(int64_t     sampleEvery,
                                                                    int64_t     outputEvery,
-                                                                   std::string filename) :
+                                                                   std::string filename,
+                                                                   std::string chargeOverrides) :
     sampleEvery_(sampleEvery), outputEvery_(outputEvery), filename_(std::move(filename))
 {
+    const std::string err = parseElecChargeOverrides(chargeOverrides, &chargeOverrides_);
+    if (!err.empty())
+    {
+        GMX_THROW(gmx::InconsistentInputError(err));
+    }
 }
 
 void ElectricalConductivityObservable::setup(const OrderNSetupContext& ctx)
 {
     tracker_   = ctx.moleculeTracker;
     numFormat_ = " " + ctx.numberFormat;
+    title_     = ctx.title;
     sumVolume_ = 0.0;
     numVolume_ = 0;
 
-    if (std::abs(tracker_->totalSystemCharge()) > 1e-3)
+    // Per species: the real dipole from the current atom charges (default), or, for the types in
+    // ordern-elec-charges, a fixed non-polarizable point charge at the molecular center of mass
+    // (a charge of 0 leaves the type out), as LAMMPS compute dipole/charge with fixed charges.
+    const auto& specs = tracker_->species();
+    const int   nspec = tracker_->numSpecies();
+    speciesFixed_.assign(nspec, 0);
+    speciesFixedCharge_.assign(nspec, 0.0);
+    for (const auto& entry : chargeOverrides_)
     {
-        GMX_THROW(gmx::InconsistentInputError(
-                "Order-n electrical conductivity requires an overall charge-neutral system."));
+        int s = 0;
+        while (s < nspec && specs[s].name != entry.name)
+        {
+            ++s;
+        }
+        if (s == nspec)
+        {
+            GMX_THROW(gmx::InconsistentInputError("ordern-elec-charges: molecule type " + entry.name
+                                                  + " is not in the topology."));
+        }
+        speciesFixed_[s]       = 1;
+        speciesFixedCharge_[s] = entry.charge;
+    }
+
+    double netCharge = 0.0;
+    chargesHeader_.clear();
+    for (int s = 0; s < nspec; ++s)
+    {
+        const double q = speciesFixed_[s] ? speciesFixedCharge_[s] : specs[s].moleculeCharge;
+        netCharge += specs[s].numMolecules * q;
+        chargesHeader_ += speciesFixed_[s]
+                                  ? gmx::formatString(" %s=%.10g", specs[s].name.c_str(), q)
+                                  : gmx::formatString(" %s=dynamic", specs[s].name.c_str());
+    }
+    if (std::abs(netCharge) > 1e-3)
+    {
+        GMX_THROW(gmx::InconsistentInputError(gmx::formatString(
+                "Order-n electrical conductivity requires an overall charge-neutral system "
+                "(net charge %g e with the topology charges and ordern-elec-charges).",
+                netCharge)));
     }
 
     if (ctx.simComm.isMainRank())
@@ -893,20 +1055,35 @@ void ElectricalConductivityObservable::sample(const OrderNStepContext& ctx)
     const int   nspec     = tracker_->numSpecies();
     const auto& unwrapped = tracker_->shardUnwrappedCom();
     const auto& intraDip  = tracker_->shardIntramolecularDipole();
-    const auto& specs     = tracker_->species();
 
     double localDip[3] = { 0.0, 0.0, 0.0 };
+    const auto& qNow = tracker_->shardMoleculeCharge();
     for (int s = 0; s < nspec; ++s)
     {
-        const double qMol = specs[s].moleculeCharge;
-        const int    mOff = tracker_->shardSpeciesOffset(s);
-        const int    mCnt = tracker_->shardMoleculeCount(s);
+        const bool   fixed  = speciesFixed_[s] != 0;
+        const double qFixed = speciesFixedCharge_[s];
+        if (fixed && qFixed == 0.0)
+        {
+            continue;
+        }
+        const int mOff = tracker_->shardSpeciesOffset(s);
+        const int mCnt = tracker_->shardMoleculeCount(s);
         for (int m = 0; m < mCnt; ++m)
         {
             const int base = 3 * (mOff + m);
-            localDip[0] += qMol * unwrapped[base + 0] + intraDip[base + 0];
-            localDip[1] += qMol * unwrapped[base + 1] + intraDip[base + 1];
-            localDip[2] += qMol * unwrapped[base + 2] + intraDip[base + 2];
+            if (fixed)
+            {
+                localDip[0] += qFixed * unwrapped[base + 0];
+                localDip[1] += qFixed * unwrapped[base + 1];
+                localDip[2] += qFixed * unwrapped[base + 2];
+            }
+            else
+            {
+                const double q = qNow[mOff + m];
+                localDip[0] += q * unwrapped[base + 0] + intraDip[base + 0];
+                localDip[1] += q * unwrapped[base + 1] + intraDip[base + 1];
+                localDip[2] += q * unwrapped[base + 2] + intraDip[base + 2];
+            }
         }
     }
 
@@ -942,13 +1119,13 @@ void ElectricalConductivityObservable::writeOutput(const OrderNStepContext* ctx)
     const double siFactorPerVPerT =
             (gmx::c_electronCharge * gmx::c_electronCharge * 1e21) / gmx::c_boltzmann;
 
-    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
+    writeCommonHeader(fp, title_, "electrical_conductivity", "(e*nm)^2", meanV);
+    std::fprintf(fp, "#ELEC_CHARGES:%s\n", chargesHeader_.c_str());
     std::fprintf(fp, "#NOTE: Time is in ps and dipole MSDs are in (e * nm)^2.\n");
     std::fprintf(fp,
                  "#NOTE: MSDs have been divided by 6 (MSD_all) or 2 (MSD_x, MSD_y, MSD_z). "
                  "Multiply slope d(MSD)/dt by %.10g / (V_nm3 * T_K) to obtain sigma in S/m.\n",
                  siFactorPerVPerT);
-    std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\n", meanV);
     std::fprintf(fp, "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all\n");
 
     const auto rows = sampler_->collectRows();
@@ -1019,6 +1196,7 @@ ViscosityObservable::ViscosityObservable(int64_t sampleEvery, int64_t outputEver
 void ViscosityObservable::setup(const OrderNSetupContext& ctx)
 {
     numFormat_ = " " + ctx.numberFormat;
+    title_     = ctx.title;
     sumP_      = 0.0;
     sumVolume_ = 0.0;
     numP_      = 0;
@@ -1087,11 +1265,10 @@ void ViscosityObservable::writeOutput(const OrderNStepContext* ctx)
     // (1e5 Pa)^2 * (1e-12 s) * (1e-27 m^3) = 1e-29 Pa^2 * s * m^3.
     const double coef = (meanV * 1e-29) / (2.0 * gmx::c_boltzmann);
 
-    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
+    writeCommonHeader(fp, title_, "viscosity", "Pa*s*ps*K", meanV);
+    std::fprintf(fp, "#MEAN_PRESSURE_BAR: %.10g\n", avgP);
     std::fprintf(fp, "#NOTE: Time is in ps; divide slope d(MSD)/dt by temperature T (K) to obtain viscosity in Pa*s.\n");
     std::fprintf(fp, "#NOTE: MSDs have been divided by 2, 6, or 10 for direct component/isotropic averaging.\n");
-    std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\n", meanV);
-    std::fprintf(fp, "#MEAN_PRESSURE_BAR: %.10g\n", avgP);
     std::fprintf(fp,
                  "#Time\tMSD_xx\tMSD_yy\tMSD_zz\tMSD_xy\tMSD_xz\tMSD_yz\tMSD_off\tMSD_all\tMSD_all2\t"
                  "MSD_bulkvisc\n");

@@ -6,12 +6,13 @@
  * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
  * directory.
  */
-/*
- * Topology mapping, whole-molecule reconstruction, MPI_Reduce_scatter sharding,
- * and live-box incremental PBC unwrapping for position- and dipole-based Order-n observables.
+/*! \internal \file
+ * \brief Declares MoleculeTracker for whole-molecule reconstruction, MPI sharding, and PBC unwrapping.
+ *
+ * \ingroup module_applied_forces
  */
-#ifndef OCTP_GROMACS_MOLECULE_TRACKER_H
-#define OCTP_GROMACS_MOLECULE_TRACKER_H
+#ifndef GMX_APPLIED_FORCES_ORDERN_MOLECULE_TRACKER_H
+#define GMX_APPLIED_FORCES_ORDERN_MOLECULE_TRACKER_H
 
 #include <cstdint>
 #include <string>
@@ -75,6 +76,10 @@ public:
     // Owned intramolecular dipoles sum_{k in m} q_k (x_k^whole - R_m^whole): size = 3 * myTotalMolecules_ (e * nm).
     const std::vector<double>& shardIntramolecularDipole() const { return shardIntraDipole_; }
 
+    // Owned net molecular charges sum_{k in m} q_k at the current step, from the current atom
+    // charges (not the topology), so charge moving between molecules is followed: size = myTotalMolecules_ (e).
+    const std::vector<double>& shardMoleculeCharge() const { return shardCharge_; }
+
     // Total barycentric system COM displacement since first sample: size = 3 (nm).
     const double* systemComDisplacement() const { return sysComDisp_; }
 
@@ -104,11 +109,9 @@ private:
     std::vector<double> molInvMass_;
     std::vector<double> molMass_;
 
-    // Global atom [0, natoms) -> (species-ordered mol index, intra-molecule atom index, topology mass, topology charge)
-    std::vector<int>    atomToMol_;
-    std::vector<int>    atomInMol_;
-    std::vector<double> atomMassTop_;
-    std::vector<double> atomChargeTop_;
+    // Global atom [0, natoms) -> (species-ordered mol index, intra-molecule atom index)
+    std::vector<int> atomToMol_;
+    std::vector<int> atomInMol_;
 
     // MPI shard bookkeeping across PP ranks:
     int                           myTotalMolecules_ = 0;
@@ -116,20 +119,22 @@ private:
     std::vector<int>              myMolStart_;
     std::vector<int>              mySpeciesOffset_;
     std::vector<std::vector<int>> recvCounts3_;
+    std::vector<std::vector<int>> recvCounts1_;
 
     //Owned shard state:
     std::vector<double> prevWrappedCom_;
     std::vector<double> unwrappedCom_;
     std::vector<double> initUnwrappedCom_;
     std::vector<double> shardIntraDipole_;
+    std::vector<double> shardCharge_;
     double              sysComDisp_[3] = { 0.0, 0.0, 0.0 };
 
     // Scratch buffers reused across sample steps:
     std::vector<int>    localMolAtomHits_;
-    std::vector<int>    localMolFirstAtom_;
     std::vector<int>    molAtomLocalIdx_;
     std::vector<double> sendComBuf_;
     std::vector<double> sendDipBuf_;
+    std::vector<double> sendChargeBuf_;
     std::vector<double> recvComStage_;
 
     // Checkpoint staging on main rank:
@@ -145,4 +150,4 @@ private:
 
 } // namespace gmx
 
-#endif // OCTP_GROMACS_MOLECULE_TRACKER_H
+#endif // GMX_APPLIED_FORCES_ORDERN_MOLECULE_TRACKER_H

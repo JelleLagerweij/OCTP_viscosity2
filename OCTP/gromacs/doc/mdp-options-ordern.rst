@@ -13,6 +13,9 @@ thermostat). mdrun stops with an error as soon as the box volume changes, e.g. w
 preceding NPT run and enable the ``ordern-*`` observables only for the constant-volume
 production run.
 
+The Order-:math:`n` hierarchy is fixed at 15 blocks of 20 lag elements (block :math:`b` samples lag
+multiples of :math:`20^b`), as in the OCTP LAMMPS plugin, so both engines write the same lag grid.
+
 .. mdp:: ordern-diffusivity
 
    (false) Compute per-species molecular center-of-mass self-diffusion MSDs on the fly.
@@ -26,6 +29,19 @@ production run.
    (false) Compute collective translational and intramolecular dipole MSDs for electrical conductivity
    (requires a charge-neutral topology).
 
+.. mdp:: ordern-elec-charges
+
+   () Molecule types with a fixed charge in the ``ordern-elec-cond`` dipole, as pairs of a molecule
+   type name and a charge in e, e.g. ``SOL 0 NA 1 CL -1``. A listed type enters as a fixed,
+   non-polarizable point charge at its molecular center of mass (no intramolecular dipole). A charge
+   of 0 leaves the type out (e.g. a neutral solvent). Types not listed enter with their real dipole,
+   :math:`\sum_i q_i \mathbf{r}_i`, from the current atom charges at each sample step, so charge that
+   moves between atoms or molecules is followed. The fixed and topology charges together must give a
+   neutral system. The charges change only the conductivity dipole, not the dynamics, and are written
+   as ``#ELEC_CHARGES:`` (``name=charge`` or ``name=dynamic``) in ``electricalconductivity.dat``.
+   Example: ions of a scaled-charge force field (Madrid-Transport, +/-0.75 e) sampled with integer charges
+   and without water, as LAMMPS ``compute dipole/charge`` with fixed per-type charges.
+
 .. mdp:: ordern-viscosity
 
    (false) Compute shear and bulk viscosity Einstein--Helfand MSDs via composite Simpson 1/3 integration
@@ -36,14 +52,12 @@ production run.
    (false) Also output Cartesian ``x``, ``y``, ``z`` MSD components in ``selfdiffusivity.dat`` and
    ``onsagercoefficient.dat``.
 
-.. mdp:: ordern-nb
+.. mdp:: ordern-start
 
-   (15) Number of logarithmic Order-:math:`n` blocks (:math:`\ge 1`).
-
-.. mdp:: ordern-nbe
-
-   (20) Number of lag elements per block (:math:`\ge 2`). Block :math:`b` samples lag multiples of
-   :math:`\text{ordern-nbe}^b`.
+   (0) First MD step that is sampled: all observables start accumulating Order-:math:`n`
+   correlations at this step (counted as ``step`` in the log, i.e. including ``init-step``), so
+   equilibration and production can share one run. Must be a multiple of ``ordern-nstpos`` (and of
+   ``2 * ordern-nstvisc`` with ``ordern-viscosity``). As ``start`` in LAMMPS ``fix ordern``.
 
 .. mdp:: ordern-nstpos
 
@@ -79,3 +93,8 @@ production run.
 .. mdp:: ordern-format
 
    (%g) C ``printf`` floating-point format string used when writing numeric values.
+
+.. mdp:: ordern-title
+
+   () Free text written as a ``#TITLE:`` line at the top of every output file (no line when
+   empty). As ``title`` in LAMMPS ``fix ordern``.

@@ -6,15 +6,13 @@
  * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
  * directory.
  */
-/*
- * Decoupled observable interface for on-the-fly Order-n / multi-tau sampling in GROMACS.
+/*! \internal \file
+ * \brief Declares the decoupled IOrderNObservable interface and step contexts.
  *
- * Colleagues adding a new property (e.g., box-strain elastic moduli, nematic director
- * correlations, or custom collective vectors) implement IOrderNObservable and register
- * it in createBuiltinOrderNObservables() without modifying the OrderNSampler core or mdrun.
+ * \ingroup module_applied_forces
  */
-#ifndef OCTP_GROMACS_ORDERN_OBSERVABLE_H
-#define OCTP_GROMACS_ORDERN_OBSERVABLE_H
+#ifndef GMX_APPLIED_FORCES_ORDERN_ORDERN_OBSERVABLE_H
+#define GMX_APPLIED_FORCES_ORDERN_ORDERN_OBSERVABLE_H
 
 #include <cstdint>
 #include <string>
@@ -44,15 +42,15 @@ class MoleculeTracker;
 
 struct OrderNSetupContext
 {
-    const gmx_mtop_t&    mtop;
-    PbcType              pbcType;
-    double               dt; // MD integration time step (ps)
-    real                 ensembleTemp;
-    int                  numBlocks;
-    int                  blockElements;
-    const std::string&   numberFormat;
-    const gmx::MpiComm&  simComm;
-    MoleculeTracker*     moleculeTracker; // Non-null when any active observable needs unwrapped molecules
+    const gmx_mtop_t&   mtop;
+    PbcType             pbcType;
+    double              dt; //!< MD integration time step (ps)
+    int                 numBlocks;
+    int                 blockElements;
+    const std::string&  numberFormat;
+    const std::string&  title; //!< ordern-title, written as "#TITLE:" when not empty
+    const gmx::MpiComm& simComm;
+    MoleculeTracker*    moleculeTracker; //!< Non-null when any observable needs unwrapped molecules
 };
 
 struct OrderNStepContext
@@ -80,7 +78,6 @@ public:
     // Sampling period in MD steps, and output file rewrite period in MD steps.
     virtual int64_t sampleEverySteps() const = 0;
     virtual int64_t outputEverySteps() const = 0;
-    virtual int64_t startStep() const { return 0; }
 
     // Workload flags queried by mdrun before force/update execution on each step:
     // - needsVirial(): requests full pressure tensor (force + PME + constraint + kinetic virial).
@@ -104,4 +101,4 @@ public:
 
 } // namespace gmx
 
-#endif // OCTP_GROMACS_ORDERN_OBSERVABLE_H
+#endif // GMX_APPLIED_FORCES_ORDERN_ORDERN_OBSERVABLE_H

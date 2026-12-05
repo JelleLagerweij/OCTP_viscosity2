@@ -6,11 +6,13 @@
  * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
  * directory.
  */
-/*
- * GROMACS IMDModule integration and notifier signals for the decoupled Order-n framework.
+/*! \internal \file
+ * \brief Declares GROMACS IMDModule registration and step-loop notifier signals for Order-n.
+ *
+ * \ingroup module_applied_forces
  */
-#ifndef OCTP_GROMACS_ORDERN_MDMODULE_H
-#define OCTP_GROMACS_ORDERN_MDMODULE_H
+#ifndef GMX_APPLIED_FORCES_ORDERN_ORDERN_MDMODULE_H
+#define GMX_APPLIED_FORCES_ORDERN_ORDERN_MDMODULE_H
 
 #include <cstdint>
 #include <memory>
@@ -24,6 +26,7 @@ struct t_commrec;
 namespace gmx
 {
 class IMDModule;
+class KeyValueTreeObject;
 class MDAtoms;
 
 //! Pre-step workload query allowing subscribed modules to request virials or host coordinates.
@@ -67,6 +70,9 @@ struct MDModulesEndOfStepSignal
     const t_commrec*        cr = nullptr;
 };
 
+//! Returns true when any ordern-* observable is enabled in inputrec->params.
+bool orderNModuleIsActive(const KeyValueTreeObject* params);
+
 struct OrderNModuleInfo
 {
     static constexpr std::string_view sc_name = "ordern";
@@ -75,4 +81,4 @@ struct OrderNModuleInfo
 
 } // namespace gmx
 
-#endif // OCTP_GROMACS_ORDERN_MDMODULE_H
+#endif // GMX_APPLIED_FORCES_ORDERN_ORDERN_MDMODULE_H

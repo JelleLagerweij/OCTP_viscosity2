@@ -6,15 +6,13 @@
  * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
  * directory.
  */
-/*
- * Built-in GROMACS transport observables built on the decoupled OrderNSampler:
- *   - DiffusivityObservable            (selfdiffusivity.dat)
- *   - OnsagerObservable                (onsagercoefficient.dat)
- *   - ElectricalConductivityObservable (electricalconductivity.dat)
- *   - ViscosityObservable              (viscosity.dat)
+/*! \internal \file
+ * \brief Declares built-in GROMACS Order-n transport observables.
+ *
+ * \ingroup module_applied_forces
  */
-#ifndef OCTP_GROMACS_OBSERVABLES_TRANSPORT_H
-#define OCTP_GROMACS_OBSERVABLES_TRANSPORT_H
+#ifndef GMX_APPLIED_FORCES_ORDERN_OBSERVABLES_TRANSPORT_H
+#define GMX_APPLIED_FORCES_ORDERN_OBSERVABLES_TRANSPORT_H
 
 #include <cstdint>
 #include <memory>
@@ -26,6 +24,25 @@
 
 namespace gmx
 {
+
+// One entry of ordern-elec-charges: molecule type `name` enters the electrical-conductivity
+// dipole as a fixed, non-polarizable point charge `charge` at its center of mass (0 leaves the
+// type out). Types not listed enter with their real dipole from the current atom charges.
+struct ElecChargeOverride
+{
+    std::string name;
+    double      charge = 0.0;
+};
+
+//! Parses ordern-elec-charges ("SOL 0 NA 1 CL -1"); returns empty string on success, else error.
+std::string parseElecChargeOverrides(const std::string& text, std::vector<ElecChargeOverride>* out);
+
+//! Validates ordern-elec-charges against a topology (molecule names and net neutrality).
+std::string validateElecChargesForTopology(const gmx_mtop_t&                      mtop,
+                                           const std::vector<ElecChargeOverride>& overrides);
+
+//! Returns true if fmt is a single printf floating-point specifier (e.g. "%g", "%.10g", "%.6e").
+bool isValidFloatFormat(const std::string& fmt);
 
 class DiffusivityObservable final : public IOrderNObservable
 {
@@ -53,6 +70,7 @@ private:
     std::string                    filename_;
     bool                           writeXyz_    = false;
     std::string                    numFormat_   = " %g";
+    std::string                    title_;
     const MoleculeTracker*         tracker_     = nullptr;
     std::unique_ptr<OrderNSampler> sampler_;
 
@@ -61,14 +79,12 @@ private:
     std::vector<double> pendingGlobalOldint_;
     std::vector<double> pendingGlobalRint_;
     std::vector<double> pendingGlobalSamp_;
-    std::vector<double> pendingGlobalZeroSum_;
 
     std::vector<int64_t> stagedInts_;
     std::vector<double>  stagedNsamp_;
     std::vector<double>  stagedGlobalOldint_;
     std::vector<double>  stagedGlobalRint_;
     std::vector<double>  stagedGlobalSamp_;
-    std::vector<double>  stagedGlobalZeroSum_;
 };
 
 class OnsagerObservable final : public IOrderNObservable
@@ -96,6 +112,7 @@ private:
     std::string                    filename_;
     bool                           writeXyz_    = false;
     std::string                    numFormat_   = " %g";
+    std::string                    title_;
     double                         sumVolume_   = 0.0;
     int64_t                        numVolume_   = 0;
     const MoleculeTracker*         tracker_     = nullptr;
@@ -112,7 +129,10 @@ private:
 class ElectricalConductivityObservable final : public IOrderNObservable
 {
 public:
-    ElectricalConductivityObservable(int64_t sampleEvery, int64_t outputEvery, std::string filename);
+    ElectricalConductivityObservable(int64_t     sampleEvery,
+                                     int64_t     outputEvery,
+                                     std::string filename,
+                                     std::string chargeOverrides = "");
 
     std::string id() const override { return "elec-cond"; }
     int64_t     sampleEverySteps() const override { return sampleEvery_; }
@@ -134,10 +154,17 @@ private:
     int64_t                        outputEvery_ = 10000;
     std::string                    filename_;
     std::string                    numFormat_   = " %g";
+    std::string                    title_;
     double                         sumVolume_   = 0.0;
     int64_t                        numVolume_   = 0;
     const MoleculeTracker*         tracker_     = nullptr;
     std::unique_ptr<OrderNSampler> sampler_;
+
+    // ordern-elec-charges, and per species whether it has a fixed charge, and which:
+    std::vector<ElecChargeOverride> chargeOverrides_;
+    std::vector<char>               speciesFixed_;
+    std::vector<double>             speciesFixedCharge_;
+    std::string                     chargesHeader_;
 
     bool               hasPendingCkpt_ = false;
     OrderNSamplerState pendingCkpt_;
@@ -168,6 +195,7 @@ private:
     int64_t                        outputEvery_ = 10000;
     std::string                    filename_;
     std::string                    numFormat_   = " %g";
+    std::string                    title_;
     double                         sumP_        = 0.0;
     double                         sumVolume_   = 0.0;
     int64_t                        numP_        = 0;
@@ -182,4 +210,4 @@ private:
 
 } // namespace gmx
 
-#endif // OCTP_GROMACS_OBSERVABLES_TRANSPORT_H
+#endif // GMX_APPLIED_FORCES_ORDERN_OBSERVABLES_TRANSPORT_H
