@@ -248,6 +248,7 @@ void DiffusivityObservable::writeOutput(const OrderNStepContext* ctx)
     std::string tmpPath;
     FILE*       fp = openAtomicTempFile(filename_, &tmpPath);
 
+    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
     std::fprintf(fp, "#NOTE: Time is in ps and MSDs are in nm^2 (1 nm^2/ps = 1e-6 m^2/s).\n");
     std::fprintf(fp,
                  "#NOTE: MSDs are per molecule: divided by N_i (molecules of species i, see "
@@ -747,6 +748,7 @@ void OnsagerObservable::writeOutput(const OrderNStepContext* ctx)
     FILE*       fp = openAtomicTempFile(filename_, &tmpPath);
 
     const double meanV = (numVolume_ > 0) ? (sumVolume_ / static_cast<double>(numVolume_)) : 0.0;
+    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
     std::fprintf(fp, "#NOTE: Time is in ps and Onsager MSDs are in nm^2.\n");
     std::fprintf(fp,
                  "#NOTE: MSDs have been divided by N_total (%d, sum of #SPECIES_MOLECULES) and by 6 "
@@ -940,6 +942,7 @@ void ElectricalConductivityObservable::writeOutput(const OrderNStepContext* ctx)
     const double siFactorPerVPerT =
             (gmx::c_electronCharge * gmx::c_electronCharge * 1e21) / gmx::c_boltzmann;
 
+    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
     std::fprintf(fp, "#NOTE: Time is in ps and dipole MSDs are in (e * nm)^2.\n");
     std::fprintf(fp,
                  "#NOTE: MSDs have been divided by 6 (MSD_all) or 2 (MSD_x, MSD_y, MSD_z). "
@@ -1084,6 +1087,7 @@ void ViscosityObservable::writeOutput(const OrderNStepContext* ctx)
     // (1e5 Pa)^2 * (1e-12 s) * (1e-27 m^3) = 1e-29 Pa^2 * s * m^3.
     const double coef = (meanV * 1e-29) / (2.0 * gmx::c_boltzmann);
 
+    std::fprintf(fp, "#OCTP_VERSION: %s\n", c_octpVersion);
     std::fprintf(fp, "#NOTE: Time is in ps; divide slope d(MSD)/dt by temperature T (K) to obtain viscosity in Pa*s.\n");
     std::fprintf(fp, "#NOTE: MSDs have been divided by 2, 6, or 10 for direct component/isotropic averaging.\n");
     std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\n", meanV);

@@ -33,6 +33,8 @@ class FixOrderN : public Fix {
   double memory_usage() override;
 
  protected:
+  // OCTP output format version, written as "#OCTP_VERSION:" in every output file header
+  static constexpr char OCTP_VERSION[] = "2.0.0";
   static constexpr int ORDERN_NB = 15;
   static constexpr int ORDERN_NBE = 20;
 
