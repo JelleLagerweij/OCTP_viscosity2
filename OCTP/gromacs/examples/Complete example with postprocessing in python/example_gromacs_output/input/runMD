@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#SBATCH --job-name="JOB_NAME"
+#SBATCH -n 1
+#SBATCH -t 4:00:00
+# One run of the GROMACS OCTP example: NPT density equilibration, rescale to the mean
+# NPT volume, NVT production with the OCTP Order-n module, and gmx energy thermo files
+# (npt_prod.xvg, nvt_prod.xvg) for octp-pp. GMX defaults to the project build.
+set -euo pipefail
+GMX=${GMX:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../../../../gromacs/build-cpu/bin/gmx}
+NTOMP=${NTOMP:-1}
+TERMS="Temperature\nPressure\nPotential\nTotal-Energy\nConserved-En.\nVolume\nDensity\n\n"
+
+# 1) NPT: density equilibration
+"$GMX" grompp -f npt_prod.mdp -c conf.gro -p topol.top -o npt_prod.tpr
+"$GMX" mdrun -deffnm npt_prod -ntmpi 1 -ntomp "$NTOMP"
+printf "$TERMS" | "$GMX" energy -f npt_prod.edr -o npt_prod.xvg
+
+# 2) rescale the final NPT configuration to the mean NPT volume (as in the LAMMPS example)
+volume_col=$(grep '^@ s[0-9]* legend "Volume"' npt_prod.xvg | sed -E 's/^@ s([0-9]+).*/\1/')
+mean_l=$(awk -v c=$((volume_col + 2)) '!/^[#@]/ {s += $c; n++} END {printf "%.6f", (s / n)^(1/3)}' npt_prod.xvg)
+last_l=$(tail -n 1 npt_prod.gro | awk '{print $1}')
+scale=$(awk -v a="$mean_l" -v b="$last_l" 'BEGIN {printf "%.8f", a / b}')
+"$GMX" editconf -f npt_prod.gro -o nvt_start.gro -scale "$scale" "$scale" "$scale"
+
+# 3) NVT production with OCTP
+"$GMX" grompp -f nvt_prod.mdp -c nvt_start.gro -p topol.top -o nvt_prod.tpr
+"$GMX" mdrun -deffnm nvt_prod -ntmpi 1 -ntomp "$NTOMP"
+printf "$TERMS" | "$GMX" energy -f nvt_prod.edr -o nvt_prod.xvg
