@@ -452,14 +452,13 @@ void FixOrderN::begin_file_rewrite()
 }
 
 /* ----------------------------------------------------------------------
-   header layout shared with the OCTP GROMACS module: #TITLE: (optional),
-   #OCTP_VERSION:, #NOTE/#WARNING lines, #KEY: value metadata, #Time columns
+   header layout shared with the OCTP GROMACS module:
+   #TITLE: (optional), #NOTE/#WARNING lines, #KEY: value metadata, #Time columns
 ------------------------------------------------------------------------- */
 
 void FixOrderN::write_file_header(bool with_metadata)
 {
   if (title) fmt::print(fp1, "#TITLE: {}\n", title);
-  fmt::print(fp1, "#OCTP_VERSION: {}\n", OCTP_VERSION);
   fputs(header_notes.c_str(), fp1);
   fmt::print(fp1, "#LAMMPS_UNITS: {}\n", update->unit_style);
   if (with_metadata)

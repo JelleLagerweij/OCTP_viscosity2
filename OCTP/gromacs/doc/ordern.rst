@@ -58,9 +58,6 @@ Duplicate lag times at block boundaries are omitted so the ``#Time`` column (in 
 strictly increasing. Each output file documents its units, species molecule counts, mean
 box volume, and slope divisor in ``#NOTE:`` header lines.
 
-Every output file starts with ``#OCTP_VERSION: 2.0.0``, the OCTP output format version
-(shared with the OCTP LAMMPS plugin), so post-processing tools can recognise the file layout.
-
 Self-diffusivity (``selfdiffusivity.dat``)
 """"""""""""""""""""""""""""""""""""""""""
 

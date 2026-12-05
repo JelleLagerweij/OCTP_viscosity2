@@ -33,9 +33,6 @@ struct t_commrec;
 
 namespace gmx
 {
-
-//! OCTP output format version, written as "#OCTP_VERSION:" in every output file header.
-constexpr char c_octpVersion[] = "2.0.0";
 class KeyValueTreeObject;
 class KeyValueTreeObjectBuilder;
 class MDAtoms;

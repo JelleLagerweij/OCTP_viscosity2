@@ -366,8 +366,7 @@ GROMACS module, so the same post-processing code can read both: an optional
 units of the active :doc:`units <units>` style, the remaining normalization,
 and the factor that converts the slope to SI units, followed by
 ``#KEY: value`` metadata lines and the ``#Time`` column header. Metadata keys
-are ``OCTP_VERSION`` (all styles; the output format version, currently 2.0.0, so
-post-processing tools can recognise the file layout), ``LAMMPS_UNITS`` (all styles), ``MEAN_VOLUME_NM3`` (all styles; the
+are ``LAMMPS_UNITS`` (all styles), ``MEAN_VOLUME_NM3`` (all styles; the
 constant box volume in nm\ :sup:`3`), ``SPECIES_MOLECULES`` (*ordern/diffusivity*,
 *ordern/onsager*, and *ordern/soret*; ``name=count`` molecule counts
 :math:`N_i`), and ``MEAN_PRESSURE_BAR`` (*ordern/viscosity*). For

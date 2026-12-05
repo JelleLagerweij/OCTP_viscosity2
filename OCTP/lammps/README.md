@@ -95,7 +95,7 @@ fix f_elec all ordern/electrical/conductivity 100 100000 c_dip file econductivit
 
 All `ordern/*` fixes require a **constant box volume (NVE or NVT ensemble, any thermostat)**: LAMMPS stops with an error if a fix changes the box size during the run (`fix npt/nph/press/berendsen/deform/box/relax`, shrink-wrapped boundaries) or if the volume changed between runs (`change_box`). Equilibrate the density in a preceding NPT run.
 
-Output files use the same self-describing header layout as the OCTP GROMACS module: an optional `#TITLE:` line, `#NOTE:` lines with the time/MSD units of the active `units` style and the slope-to-SI conversion factor, metadata lines (`#OCTP_VERSION: 2.0.0` output format version, `#LAMMPS_UNITS:`, `#MEAN_VOLUME_NM3:`, `#SPECIES_MOLECULES: name=N ...` for diffusivity/onsager/soret, `#MEAN_PRESSURE_BAR:` for viscosity; `#MEAN_VOLUME_SIGMA3:`/`#MEAN_PRESSURE_LJ:` for `units lj`), then the `#Time` column header.
+Output files use the same self-describing header layout as the OCTP GROMACS module: an optional `#TITLE:` line, `#NOTE:` lines with the time/MSD units of the active `units` style and the slope-to-SI conversion factor, metadata lines (`#LAMMPS_UNITS:`, `#MEAN_VOLUME_NM3:`, `#SPECIES_MOLECULES: name=N ...` for diffusivity/onsager/soret, `#MEAN_PRESSURE_BAR:` for viscosity; `#MEAN_VOLUME_SIGMA3:`/`#MEAN_PRESSURE_LJ:` for `units lj`), then the `#Time` column header.
 
 Each output file documents the remaining postprocessing divisor in its `#NOTE:` header:
 - `ordern/diffusivity`: the slope is $D_i$ directly (MSDs are per molecule: already divided by $N_i$ and by $6$, or $2$ per axis; header `#MSD_DIVIDED_BY: N_i`).
