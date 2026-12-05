@@ -1,4 +1,0 @@
-[submodule "OCTP/octp-pp"]
-	path = OCTP/octp-pp
-	url = https://github.com/JelleLagerweij/octp-pp.git
-	branch = octp2.0
