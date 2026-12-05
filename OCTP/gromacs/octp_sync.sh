@@ -360,12 +360,31 @@ def hook_modularsimulator_cpp(s: str) -> str:
     )
     return s
 
+def hook_pleasecite_cpp(s: str) -> str:
+    entry = (
+        '        { "Jamali2019",\n'
+        '          "S. H. Jamali, L. Wolff, T. M. Becker, M. de Groen, M. Ramdin, R. Hartkamp, "\n'
+        '          "A. Bardow, T. J. H. Vlugt, O. A. Moultos",\n'
+        '          "OCTP: A Tool for On-the-Fly Calculation of Transport Properties of Fluids with "\n'
+        '          "the Order-n Algorithm in LAMMPS",\n'
+        '          "J. Chem. Inf. Model.",\n'
+        '          2019,\n'
+        '          "10.1021/acs.jcim.8b00939" },\n'
+    )
+    return replace_once(
+        s,
+        "    };\n#define NSTR static_cast<int>(asize(citedb))\n",
+        entry + "    };\n#define NSTR static_cast<int>(asize(citedb))\n",
+        "pleasecite.cpp:citedb",
+    )
+
 hooked = [
     patch_from_backup("src/gromacs/applied_forces/CMakeLists.txt", hook_applied_forces_cmake),
     patch_from_backup("src/gromacs/mdrunutility/mdmodulesnotifiers.h", hook_notifiers_h),
     patch_from_backup("src/gromacs/mdrun/mdmodules.cpp", hook_mdmodules_cpp),
     patch_from_backup("src/gromacs/mdrun/md.cpp", hook_md_cpp),
     patch_from_backup("src/gromacs/modularsimulator/modularsimulator.cpp", hook_modularsimulator_cpp),
+    patch_from_backup("src/gromacs/utility/pleasecite.cpp", hook_pleasecite_cpp),
 ]
 
 special_rst = root / "docs/reference-manual/special/special.rst"
@@ -398,6 +417,7 @@ PY
             "src/gromacs/mdrun/mdmodules.cpp" \
             "src/gromacs/mdrun/md.cpp" \
             "src/gromacs/modularsimulator/modularsimulator.cpp" \
+            "src/gromacs/utility/pleasecite.cpp" \
             "docs/reference-manual/special/special.rst" \
             "docs/user-guide/mdp-options.rst"
     } > "$manifest"
@@ -416,6 +436,7 @@ octp_unsync() {
         "src/gromacs/mdrun/mdmodules.cpp" \
         "src/gromacs/mdrun/md.cpp" \
         "src/gromacs/modularsimulator/modularsimulator.cpp" \
+        "src/gromacs/utility/pleasecite.cpp" \
         "docs/reference-manual/special/special.rst" \
         "docs/user-guide/mdp-options.rst"; do
         if [[ -f "$root/$rel.octp_orig" ]]; then

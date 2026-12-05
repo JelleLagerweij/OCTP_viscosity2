@@ -44,6 +44,7 @@
 #include "gromacs/utility/keyvaluetreetransform.h"
 #include "gromacs/utility/logger.h"
 #include "gromacs/utility/mpicomm.h"
+#include "gromacs/utility/pleasecite.h"
 #include "gromacs/utility/real.h"
 #include "gromacs/utility/strconvert.h"
 #include "gromacs/utility/stringutil.h"
@@ -461,12 +462,8 @@ public:
     {
         if (!observables_.empty() && fplog != nullptr)
         {
-            std::fprintf(fplog,
-                         "\nOCTP Order-n module active (nb=%d, nbe=%d). Please cite:\n"
-                         "  Jamali et al., J. Chem. Inf. Model. 2019, 59 (4), 1290-1294 "
-                         "(DOI: 10.1021/acs.jcim.8b00939)\n\n",
-                         cfg_.nb,
-                         cfg_.nbe);
+            std::fprintf(fplog, "\nOCTP Order-n module active (nb=%d, nbe=%d).\n", cfg_.nb, cfg_.nbe);
+            please_cite(fplog, "Jamali2019");
         }
     }
 
