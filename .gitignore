@@ -9,6 +9,7 @@
 .vscode/
 /.claude/
 /AGENTS.md
+/CLAUDE.md
 .DS_Store
 Thumbs.db
 *.swp
