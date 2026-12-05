@@ -1,12 +1,4 @@
 /*
- * OCTP - On-the-fly Calculation of Transport Properties
- * Order-n module for GROMACS (https://www.gromacs.org/)
- *
- * This file is distributed under the GNU Lesser General Public License,
- * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
- * directory.
- */
-/*
  * GROMACS IMDModule integration and notifier signals for the decoupled Order-n framework.
  */
 #ifndef OCTP_GROMACS_ORDERN_MDMODULE_H

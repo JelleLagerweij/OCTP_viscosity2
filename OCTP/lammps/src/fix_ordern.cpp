@@ -1,10 +1,14 @@
 /* ----------------------------------------------------------------------
-   OCTP - On-the-fly Calculation of Transport Properties
-   plugin for LAMMPS (https://www.lammps.org/)
+   LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
+   https://www.lammps.org/, Sandia National Laboratories
+   LAMMPS development team: developers@lammps.org
 
-   This file is distributed under the GNU Lesser General Public License,
-   version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
-   directory.
+   Copyright (2003) Sandia Corporation.  Under the terms of Contract
+   DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
+   certain rights in this software.  This software is distributed under
+   the GNU General Public License.
+
+   See the README file in the top-level LAMMPS directory.
 
    Contributing authors:
      Seyed Hossein Jamali, Othonas A. Moultos, Thijs J. H. Vlugt,
@@ -14,7 +18,6 @@
 #include "fix_ordern.h"
 
 #include "citeme.h"
-#include "domain.h"
 #include "error.h"
 #include "force.h"
 #include "memory.h"
@@ -22,16 +25,12 @@
 #include "platform.h"
 #include "update.h"
 
-#include <cmath>
 #include <cstring>
 
 using namespace LAMMPS_NS;
 using namespace FixConst;
 
 static constexpr bigint RESTART_BYTE_LIMIT = (static_cast<bigint>(1) << 30);
-static constexpr double KB_SI = 1.380649e-23;       // J/K (exact, SI 2019)
-static constexpr double QE_SI = 1.602176634e-19;    // C (exact, SI 2019)
-static constexpr double VOLUME_RELTOL = 1.0e-10;    // allowed relative box volume drift
 
 static const char cite_fix_ordern[] =
     "fix ordern/* commands: https://doi.org/10.1021/acs.jcim.8b00939\n\n"
@@ -81,7 +80,7 @@ FixOrderN::FixOrderN(LAMMPS *lmp, int narg, char **arg) :
   deltat = 0.0;
   boltz = force->boltz;
   nktv2p = force->nktv2p;
-  reference_volume = 0.0;
+  filepos1 = 0;
   format = (char *) " %g";
   count = -1;
   icount = 0;
@@ -105,8 +104,6 @@ FixOrderN::FixOrderN(LAMMPS *lmp, int narg, char **arg) :
   id_inputs = new char *[nvalues];
   for (int i = 0; i < nvalues; i++) id_inputs[i] = utils::strdup(&arg[5 + i][2]);
   iarg_options = iarg;
-
-  setup_unit_info();
 }
 
 /* ---------------------------------------------------------------------- */
@@ -171,12 +168,8 @@ bool FixOrderN::parse_common_keyword(int narg, char **arg, int &iarg)
 
 /* ---------------------------------------------------------------------- */
 
-void FixOrderN::init_ordern_base(const char *default_file, const std::string &notes,
-                                 const std::string &columns)
+void FixOrderN::init_ordern_base(const char *default_file, const char *static_header)
 {
-  header_notes = notes;
-  column_header = columns;
-
   if (!filename1) filename1 = utils::strdup(default_file);
 
   if (nevery <= 0 || nfreq <= 0 || startstep < 0 || tnb < 1 || tnbe < 2)
@@ -219,11 +212,15 @@ void FixOrderN::init_ordern_base(const char *default_file, const std::string &no
       error->one(FLERR, "Cannot open fix {} file {}: {}", style, filename1, utils::getsyserror());
 
     clearerr(fp1);
-    write_file_header(false);
+    if (title) fprintf(fp1, "%s\n", title);
+    if (static_header && static_header[0] != '\0') fprintf(fp1, "%s", static_header);
     if (ferror(fp1))
       error->one(FLERR, "Error writing file header for fix {}: {}", style, utils::getsyserror());
     fflush(fp1);
+    filepos1 = platform::ftell(fp1);
   }
+  delete[] title;
+  title = nullptr;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -278,25 +275,6 @@ void FixOrderN::init()
   deltat = static_cast<double>(sample_period) * update->dt;
   boltz = force->boltz;
   nktv2p = force->nktv2p;
-
-  // Einstein-Helfand MSDs of the order-n correlator assume a fixed box (NVE or NVT):
-  // reject box size changes during the run and between consecutive runs
-
-  if (domain->box_change_size)
-    error->all(FLERR,
-               "Fix {} requires a constant box volume (NVE or NVT ensemble); box size changes "
-               "(e.g. fix npt, nph, press/berendsen, deform, box/relax, or shrink-wrapped "
-               "boundaries) are not supported",
-               style);
-  const double volume = current_volume();
-  if (reference_volume <= 0.0)
-    reference_volume = volume;
-  else if (fabs(volume - reference_volume) > VOLUME_RELTOL * reference_volume)
-    error->all(FLERR,
-               "Box volume changed from {} to {} since fix {} started sampling; the fix requires "
-               "a constant box volume (NVE or NVT ensemble)",
-               reference_volume, volume, style);
-
   if (nvalid < update->ntimestep) nvalid = nextvalid();
 }
 
@@ -447,113 +425,7 @@ void FixOrderN::integrate()
 void FixOrderN::begin_file_rewrite()
 {
   clearerr(fp1);
-  (void) platform::fseek(fp1, 0);
-  write_file_header(true);
-}
-
-/* ----------------------------------------------------------------------
-   header layout shared with the OCTP GROMACS module:
-   #TITLE: (optional), #NOTE/#WARNING lines, #KEY: value metadata, #Time columns
-------------------------------------------------------------------------- */
-
-void FixOrderN::write_file_header(bool with_metadata)
-{
-  if (title) fmt::print(fp1, "#TITLE: {}\n", title);
-  fputs(header_notes.c_str(), fp1);
-  fmt::print(fp1, "#LAMMPS_UNITS: {}\n", update->unit_style);
-  if (with_metadata)
-    write_header_metadata();
-  else
-    write_volume_line();
-  fputs(column_header.c_str(), fp1);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void FixOrderN::write_volume_line()
-{
-  const double volume = current_volume();
-  if (physical_units)
-    fmt::print(fp1, "#MEAN_VOLUME_NM3: {:.10g}\n", volume * pow(si_length / 1.0e-9, 3.0));
-  else
-    fmt::print(fp1, "#MEAN_VOLUME_SIGMA3: {:.10g}\n", volume);
-}
-
-/* ---------------------------------------------------------------------- */
-
-void FixOrderN::write_species_line(int nspecies, char **names, const bigint *counts)
-{
-  if (!names || !counts) return;
-  std::string line = "#SPECIES_MOLECULES:";
-  for (int s = 0; s < nspecies; s++) line += fmt::format(" {}={}", names[s], counts[s]);
-  fmt::print(fp1, "{}\n", line);
-}
-
-/* ---------------------------------------------------------------------- */
-
-double FixOrderN::current_volume() const
-{
-  // the order-n MSD prefactors assume 3d periodic boxes (xprd*yprd*zprd)
-  return domain->xprd * domain->yprd * domain->zprd;
-}
-
-/* ----------------------------------------------------------------------
-   "#NOTE: Time is in <t> and <what> are in <L>^2 ..." line for the header
-------------------------------------------------------------------------- */
-
-std::string FixOrderN::units_note(const std::string &what) const
-{
-  if (!physical_units)
-    return fmt::format("#NOTE: Time and {} are in LAMMPS lj reduced units (no SI conversion).\n",
-                       what);
-  return fmt::format("#NOTE: Time is in {} and {} are in {}^2 (1 {}^2/{} = {:.6g} m^2/s).\n",
-                     unit_time, what, unit_length, unit_length, unit_time,
-                     si_length * si_length / si_time);
-}
-
-/* ----------------------------------------------------------------------
-   names and SI values of the native LAMMPS units (from the units command)
-------------------------------------------------------------------------- */
-
-void FixOrderN::setup_unit_info()
-{
-  struct UnitNames {
-    const char *style, *time, *length, *energy, *charge;
-  };
-  static const UnitNames table[] = {
-      {"real", "fs", "Angstrom", "kcal/mol", "e"},
-      {"metal", "ps", "Angstrom", "eV", "e"},
-      {"si", "s", "m", "J", "C"},
-      {"cgs", "s", "cm", "erg", "statC"},
-      {"electron", "fs", "Bohr", "Hartree", "e"},
-      {"micro", "us", "um", "pg*um^2/us^2", "pC"},
-      {"nano", "ns", "nm", "ag*nm^2/ns^2", "e"},
-      {"lj", "tau", "sigma", "epsilon", "q*"},
-  };
-
-  unit_time = "time_unit";
-  unit_length = "length_unit";
-  unit_energy = "energy_unit";
-  unit_charge = "charge_unit";
-  for (const auto &u : table) {
-    if (strcmp(update->unit_style, u.style) == 0) {
-      unit_time = u.time;
-      unit_length = u.length;
-      unit_energy = u.energy;
-      unit_charge = u.charge;
-    }
-  }
-
-  physical_units = (strcmp(update->unit_style, "lj") != 0);
-  if (physical_units) {
-    si_length = 1.0e-10 / force->angstrom;
-    si_time = 1.0e-15 / force->femtosecond;
-    si_energy = KB_SI / force->boltz;
-    si_pressure = si_energy / (si_length * si_length * si_length * force->nktv2p);
-    si_charge = QE_SI / force->qelectron;
-  } else {
-    si_length = si_time = si_energy = si_pressure = si_charge = 1.0;
-  }
+  (void) platform::fseek(fp1, filepos1);
 }
 
 /* ---------------------------------------------------------------------- */

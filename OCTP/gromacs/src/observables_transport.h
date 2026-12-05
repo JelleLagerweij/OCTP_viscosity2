@@ -1,12 +1,4 @@
 /*
- * OCTP - On-the-fly Calculation of Transport Properties
- * Order-n module for GROMACS (https://www.gromacs.org/)
- *
- * This file is distributed under the GNU Lesser General Public License,
- * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
- * directory.
- */
-/*
  * Built-in GROMACS transport observables built on the decoupled OrderNSampler:
  *   - DiffusivityObservable            (selfdiffusivity.dat)
  *   - OnsagerObservable                (onsagercoefficient.dat)
@@ -24,7 +16,7 @@
 #include "ordern_observable.h"
 #include "ordern_sampler.h"
 
-namespace gmx
+namespace octp
 {
 
 class DiffusivityObservable final : public IOrderNObservable
@@ -180,6 +172,6 @@ private:
     int64_t            pendingNumP_    = 0;
 };
 
-} // namespace gmx
+} // namespace octp
 
 #endif // OCTP_GROMACS_OBSERVABLES_TRANSPORT_H

@@ -1,12 +1,4 @@
 /*
- * OCTP - On-the-fly Calculation of Transport Properties
- * Order-n module for GROMACS (https://www.gromacs.org/)
- *
- * This file is distributed under the GNU Lesser General Public License,
- * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
- * directory.
- */
-/*
  * Topology mapping, whole-molecule reconstruction, MPI_Reduce_scatter sharding,
  * and live-box incremental PBC unwrapping for position- and dipole-based Order-n observables.
  */
@@ -31,6 +23,10 @@ namespace gmx
 class KeyValueTreeObject;
 class KeyValueTreeObjectBuilder;
 class MDAtoms;
+} // namespace gmx
+
+namespace octp
+{
 
 struct SpeciesInfo
 {
@@ -143,6 +139,6 @@ private:
     std::vector<double> stagedInitUnwrap_;
 };
 
-} // namespace gmx
+} // namespace octp
 
 #endif // OCTP_GROMACS_MOLECULE_TRACKER_H

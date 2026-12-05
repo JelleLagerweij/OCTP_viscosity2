@@ -1,10 +1,14 @@
 /* ----------------------------------------------------------------------
-   OCTP - On-the-fly Calculation of Transport Properties
-   plugin for LAMMPS (https://www.lammps.org/)
+   LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
+   https://www.lammps.org/, Sandia National Laboratories
+   LAMMPS development team: developers@lammps.org
 
-   This file is distributed under the GNU Lesser General Public License,
-   version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
-   directory.
+   Copyright (2003) Sandia Corporation.  Under the terms of Contract
+   DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
+   certain rights in this software.  This software is distributed under
+   the GNU General Public License.
+
+   See the README file in the top-level LAMMPS directory.
 
    Contributing authors:
      Seyed Hossein Jamali, Othonas A. Moultos, Thijs J. H. Vlugt,
@@ -84,10 +88,9 @@ FixOrderNOnsager::FixOrderNOnsager(LAMMPS *lmp, int narg, char **arg) :
     }
   }
 
-  const std::string hdr = units_note("Onsager MSDs") +
-      "#NOTE: MSDs have been divided by N_total (sum of #SPECIES_MOLECULES) and by 6 (all) or 2 "
-      "(x, y, z); the slope d(MSD)/dt is Lambda_ij. Multiply Lambda_ij by N_total / (V * k_B) "
-      "for number-flux L_ij (forces -grad(mu_j/T), as for L_iq and L_qq).\n";
+  const char *hdr =
+      "#NOTE: MSDs should be divided by the total number of molecules (N).\n"
+      "#NOTE: MSDs have been divided by the factor 6 (or 2, i.e., MSD_x, MSD_y, and MSD_z).\n";
 
   init_ordern_base("onsagercoefficient.dat", hdr);
   allocate_ordern_vectors(3 * nspecies);
@@ -350,15 +353,6 @@ void FixOrderNOnsager::accumulate_correlation(int iblock, int ielem)
 
 /* ---------------------------------------------------------------------- */
 
-void FixOrderNOnsager::write_header_metadata()
-{
-  write_volume_line();
-  write_species_line(nspecies, species_names, nmol_species);
-  fputs("#MSD_DIVIDED_BY: N_total\n", fp1);
-}
-
-/* ---------------------------------------------------------------------- */
-
 void FixOrderNOnsager::write_output()
 {
   if (me != 0) return;
@@ -387,16 +381,15 @@ void FixOrderNOnsager::write_output()
       if (nsamp[i][idx] <= 0.0) continue;
       double time = static_cast<double>(j) * deltat * static_cast<double>(block_stride[i]);
       fprintf(fp1, format, time);
-      // Lambda_ij MSD: divide by the total number of tracked molecules N_total
-      const double norm = nsamp[i][idx] * static_cast<double>(MAX(ntotal_molecules, 1));
       for (int s1 = 0; s1 < nspecies; s1++) {
         for (int s2 = s1; s2 < nspecies; s2++) {
+          // TODO: Dividing by ntotal_molecules here would apply the 1/N_tot prefactor directly in C++ once postprocessing is updated.
           if (flag_Dxyz) {
-            fprintf(fp1, format, PosC_ijx[i][idx][s1][s2] / norm / 2.0);
-            fprintf(fp1, format, PosC_ijy[i][idx][s1][s2] / norm / 2.0);
-            fprintf(fp1, format, PosC_ijz[i][idx][s1][s2] / norm / 2.0);
+            fprintf(fp1, format, PosC_ijx[i][idx][s1][s2] / nsamp[i][idx] / 2.0);
+            fprintf(fp1, format, PosC_ijy[i][idx][s1][s2] / nsamp[i][idx] / 2.0);
+            fprintf(fp1, format, PosC_ijz[i][idx][s1][s2] / nsamp[i][idx] / 2.0);
           }
-          fprintf(fp1, format, PosC_ij[i][idx][s1][s2] / norm / 6.0);
+          fprintf(fp1, format, PosC_ij[i][idx][s1][s2] / nsamp[i][idx] / 6.0);
         }
       }
       fprintf(fp1, "\n");

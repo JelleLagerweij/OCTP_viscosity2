@@ -37,8 +37,6 @@ Both scripts run `OCTP/gromacs/octp_sync.sh`, which copies changed files from `O
 
 ## `.mdp` Options Quick Reference
 
-The module requires a **constant box volume (NVE or NVT, any thermostat)**: mdrun stops with an error as soon as the box volume changes (`pcoupl` other than `no`, or `deform`). Equilibrate the density in a preceding NPT run.
-
 ```ini
 ; OCTP on-the-fly Order-n transport properties
 ordern-diffusivity       = yes
@@ -59,7 +57,3 @@ ordern-format            = %g
 ```
 
 See Sphinx documentation pages in [doc/ordern.rst](doc/ordern.rst) and [doc/mdp-options-ordern.rst](doc/mdp-options-ordern.rst) (automatically synced into `gromacs/docs/` by `octp_sync.sh`) for full equations, unit conversions, GPU execution behavior, and adding custom `IOrderNObservable` properties (such as Bulk and Young's modulus box-vector correlations). Example input decks and Python postprocessing scripts are provided in [examples/Basic inputs/](examples/Basic%20inputs/) and [examples/Complete example with postprocessing in python/](examples/Complete%20example%20with%20postprocessing%20in%20python/).
-
-## License
-
-Distributed under the GNU Lesser General Public License, version 2.1 (LGPL-2.1); see [LICENSE](../../LICENSE).

@@ -1,10 +1,14 @@
 /* ----------------------------------------------------------------------
-   OCTP - On-the-fly Calculation of Transport Properties
-   plugin for LAMMPS (https://www.lammps.org/)
+   LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
+   https://www.lammps.org/, Sandia National Laboratories
+   LAMMPS development team: developers@lammps.org
 
-   This file is distributed under the GNU Lesser General Public License,
-   version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
-   directory.
+   Copyright (2003) Sandia Corporation.  Under the terms of Contract
+   DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
+   certain rights in this software.  This software is distributed under
+   the GNU General Public License.
+
+   See the README file in the top-level LAMMPS directory.
 
    Contributing authors:
      V. Jelle Lagerweij, Othonas A. Moultos, Thijs J. H. Vlugt
@@ -15,7 +19,6 @@
 
 #include "compute.h"
 #include "error.h"
-#include "force.h"
 #include "memory.h"
 #include "modify.h"
 
@@ -55,26 +58,12 @@ FixOrderNElectricalConductivity::FixOrderNElectricalConductivity(LAMMPS *lmp, in
       error->all(FLERR, "Unknown fix ordern/electrical/conductivity keyword: {}", arg[iarg]);
   }
 
-  std::string hdr;
-  if (physical_units) {
-    // sigma [S/m] = slope * q^2 L^2 / t / (V k_B T); V given in nm^3 as in #MEAN_VOLUME_NM3
-    const double kb_si = si_energy * force->boltz;
-    const double sigma_factor =
-        si_charge * si_charge * si_length * si_length / (si_time * kb_si) / 1.0e-27;
-    hdr = fmt::format("#NOTE: Time is in {} and dipole MSDs are in ({} * {})^2.\n", unit_time,
-                      unit_charge, unit_length);
-    hdr += fmt::format("#NOTE: MSDs have been divided by 6 (MSD_all) or 2 (MSD_x, MSD_y, MSD_z). "
-                       "Multiply slope d(MSD)/dt by {:.10g} / (V_nm3 * T_K) to obtain sigma in "
-                       "S/m.\n",
-                       sigma_factor);
-  } else {
-    hdr = "#NOTE: Time and dipole MSDs are in LAMMPS lj reduced units (no SI conversion).\n"
-          "#NOTE: MSDs have been divided by 6 (MSD_all) or 2 (MSD_x, MSD_y, MSD_z). Divide slope "
-          "d(MSD)/dt by (V * k_B * T) to obtain sigma in lj reduced units.\n";
-  }
-  const std::string columns = "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all\n";
+  const char *hdr =
+      "#NOTE: MSDs should be divided by (volume * boltzmann_constant * temperature).\n"
+      "#NOTE: MSDs have been divided by the factor 6 (or 2, i.e., MSD_x, MSD_y, and MSD_z).\n"
+      "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all\n";
 
-  init_ordern_base("electricalconductivity.dat", hdr, columns);
+  init_ordern_base("electricalconductivity.dat", hdr);
   allocate_ordern_vectors(3);
 
   memory->create(samp, tnb, tnbe, sampsize, "ordern/electrical/conductivity:samp");

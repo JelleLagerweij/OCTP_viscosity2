@@ -85,9 +85,7 @@ def main() -> None:
                 continue
             sp = m.group(1)
             n_i = counts.get(sp, 1)
-            # files with "#MSD_DIVIDED_BY: N_i" are already per molecule
-            div = 1 if meta.get("MSD_DIVIDED_BY") == "N_i" else n_i
-            d_nm2_ps = fit_slope(rows, col_idx, args.tmin, args.tmax) / div
+            d_nm2_ps = fit_slope(rows, col_idx, args.tmin, args.tmax) / n_i
             print(f"  D({sp}) = {d_nm2_ps * 1e-6:.4e} m^2/s  ({d_nm2_ps:.4e} nm^2/ps, N={n_i})")
 
     ons_file = d / "onsagercoefficient.dat"
@@ -100,9 +98,7 @@ def main() -> None:
             if name.endswith(("_x", "_y", "_z")):
                 continue
             pair = name.replace("MSD__", "")
-            # files with "#MSD_DIVIDED_BY: N_total" are already divided by N_total
-            div = 1 if meta.get("MSD_DIVIDED_BY") == "N_total" else n_tot
-            lam_nm2_ps = fit_slope(rows, col_idx, args.tmin, args.tmax) / div
+            lam_nm2_ps = fit_slope(rows, col_idx, args.tmin, args.tmax) / n_tot
             print(f"  Lambda({pair}) = {lam_nm2_ps * 1e-6:.4e} m^2/s")
 
     elec_file = d / "electricalconductivity.dat"

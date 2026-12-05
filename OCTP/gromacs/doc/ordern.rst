@@ -65,12 +65,11 @@ Tracks unwrapped center-of-mass (COM) displacements of all massive molecule type
 topology (merging repeated ``molblock`` entries of the same ``moltype``) and shards
 per-molecule accumulators across PP ranks (:math:`\mathcal{O}(N_{\text{mol}}/P)` memory per rank).
 Directional ``x``, ``y``, ``z`` columns are divided by :math:`2` and the isotropic column
-``MSD__<species>`` by :math:`6`, and all are per molecule, i.e. divided by the number
-:math:`N_i` of molecules of species :math:`i` (header ``#MSD_DIVIDED_BY: N_i``):
+``MSD__<species>`` is divided by :math:`6`, summed over all :math:`N_i` molecules of species :math:`i`:
 
 .. math::
 
-   D_i = \frac{\mathrm{d}(\mathrm{MSD}_i)}{\mathrm{d}t}
+   D_i = \frac{1}{N_i} \frac{\mathrm{d}(\mathrm{MSD}_i)}{\mathrm{d}t}
    \qquad [\mathrm{nm^2\,ps^{-1}} = 10^{-6}\,\mathrm{m^2\,s^{-1}}].
 
 Multicomponent Onsager coefficients (``onsagercoefficient.dat``)
@@ -79,11 +78,9 @@ Multicomponent Onsager coefficients (``onsagercoefficient.dat``)
 Tracks collective species COM displacements in the barycentric (system COM) reference frame
 for all upper-triangular species pairs :math:`(i \le j)`, guaranteeing the mass-conservation
 sum rule :math:`\sum_i M_i L_{ij} = 0`. Factors :math:`6` (isotropic) and :math:`2` (per axis)
-and the division by the total number of tracked molecules :math:`N_{\text{tot}} = \sum_k N_k`
-are already applied (header ``#MSD_DIVIDED_BY: N_total``), so the linear-regime slope is
-:math:`\Lambda_{ij}` in :math:`\mathrm{nm^2\,ps^{-1}}`; multiply by
-:math:`N_{\text{tot}} / (\langle V \rangle k_{\mathrm{B}})` for number-flux Onsager coefficients :math:`L_{ij}`
-defined with thermodynamic forces :math:`-\nabla(\mu_j / T)` (the same convention as the OCTP LAMMPS plugin).
+are already applied; divide the linear-regime slope by the total number of tracked molecules
+:math:`N_{\text{tot}} = \sum_k N_k` to obtain :math:`\Lambda_{ij}` in :math:`\mathrm{nm^2\,ps^{-1}}`,
+or by :math:`\langle V \rangle k_{\mathrm{B}} T` for number-flux Onsager coefficients :math:`L_{ij}`.
 
 Electrical conductivity (``electricalconductivity.dat``)
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""

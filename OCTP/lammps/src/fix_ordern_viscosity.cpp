@@ -1,10 +1,14 @@
 /* ----------------------------------------------------------------------
-   OCTP - On-the-fly Calculation of Transport Properties
-   plugin for LAMMPS (https://www.lammps.org/)
+   LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
+   https://www.lammps.org/, Sandia National Laboratories
+   LAMMPS development team: developers@lammps.org
 
-   This file is distributed under the GNU Lesser General Public License,
-   version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
-   directory.
+   Copyright (2003) Sandia Corporation.  Under the terms of Contract
+   DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
+   certain rights in this software.  This software is distributed under
+   the GNU General Public License.
+
+   See the README file in the top-level LAMMPS directory.
 
    Contributing authors:
      Seyed Hossein Jamali, Othonas A. Moultos, Thijs J. H. Vlugt,
@@ -52,20 +56,14 @@ FixOrderNViscosity::FixOrderNViscosity(LAMMPS *lmp, int narg, char **arg) :
       error->all(FLERR, "Unknown fix ordern/viscosity keyword: {}", arg[iarg]);
   }
 
-  std::string hdr;
-  if (physical_units)
-    hdr = fmt::format("#NOTE: Time is in {}; divide slope d(MSD)/dt by temperature T (K) and "
-                      "multiply by {:.6g} to obtain viscosity in Pa*s.\n",
-                      unit_time, si_pressure * si_time);
-  else
-    hdr = "#NOTE: Time is in lj reduced units; divide slope d(MSD)/dt by temperature T to obtain "
-          "viscosity in lj reduced units.\n";
-  hdr += "#NOTE: MSDs have been divided by 2, 6, or 10 for direct component/isotropic averaging.\n";
-  const std::string columns =
+  const char *hdr =
+      "#NOTE: MSDs should be divided by the temperature.\n"
+      "#NOTE: MSDs have been divided by 2 or 10 (i.e., the viscosity computed from all "
+      "components).\n"
       "#Time\tMSD_xx\tMSD_yy\tMSD_zz\tMSD_xy\tMSD_xz\tMSD_yz\tMSD_off\tMSD_all\tMSD_all2\t"
       "MSD_bulkvisc\n";
 
-  init_ordern_base("viscosity.dat", hdr, columns);
+  init_ordern_base("viscosity.dat", hdr);
   allocate_ordern_vectors(10);
 
   memory->create(recdata, nrows, "ordern/viscosity:recdata");
@@ -150,19 +148,6 @@ void FixOrderNViscosity::accumulate_correlation(int iblock, int ielem)
     samp[iblock][ielem][k] += dist * dist;
     if (k == vecsize - 1) samp[iblock][ielem][vecsize] += dist;
   }
-}
-
-/* ---------------------------------------------------------------------- */
-
-void FixOrderNViscosity::write_header_metadata()
-{
-  write_volume_line();
-  if (numP <= 0.0) return;
-  const double avgP = sumP / numP;
-  if (physical_units)
-    fmt::print(fp1, "#MEAN_PRESSURE_BAR: {:.10g}\n", avgP * si_pressure / 1.0e5);
-  else
-    fmt::print(fp1, "#MEAN_PRESSURE_LJ: {:.10g}\n", avgP);
 }
 
 /* ---------------------------------------------------------------------- */
