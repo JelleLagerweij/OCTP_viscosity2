@@ -13,10 +13,13 @@
 
 #include "fix_ordern.h"
 
+#include "atom.h"
 #include "citeme.h"
+#include "compute_chunk_atom.h"
 #include "domain.h"
 #include "error.h"
 #include "force.h"
+#include "group.h"
 #include "memory.h"
 #include "modify.h"
 #include "platform.h"
@@ -32,6 +35,24 @@ static constexpr bigint RESTART_BYTE_LIMIT = (static_cast<bigint>(1) << 30);
 static constexpr double KB_SI = 1.380649e-23;       // J/K (exact, SI 2019)
 static constexpr double QE_SI = 1.602176634e-19;    // C (exact, SI 2019)
 static constexpr double VOLUME_RELTOL = 1.0e-10;    // allowed relative box volume drift
+
+namespace {
+
+// Validate a single printf floating-point specifier (%[flags][width][.prec][eEfFgGaA]).
+bool is_valid_float_format(const char *s)
+{
+  if (!s || s[0] != '%') return false;
+  const char *p = s + 1;
+  while (*p && strchr("-+ #0", *p)) p++;
+  while (*p >= '0' && *p <= '9') p++;
+  if (*p == '.') {
+    p++;
+    while (*p >= '0' && *p <= '9') p++;
+  }
+  return (*p && strchr("eEfFgGaA", *p) != nullptr && p[1] == '\0');
+}
+
+}    // namespace
 
 static const char cite_fix_ordern[] =
     "fix ordern/* commands: https://doi.org/10.1021/acs.jcim.8b00939\n\n"
@@ -153,6 +174,11 @@ bool FixOrderN::parse_common_keyword(int narg, char **arg, int &iarg)
   }
   if (strcmp(arg[iarg], "format") == 0) {
     if (iarg + 2 > narg) utils::missing_cmd_args(FLERR, fmt::format("fix {} format", style), error);
+    if (!is_valid_float_format(arg[iarg + 1]))
+      error->all(FLERR,
+                 "Invalid format '{}' in fix {}; expected a single floating-point specifier "
+                 "(e.g. %g, %.10g, %.6e)",
+                 arg[iarg + 1], style);
     delete[] format_user;
     format_user = utils::strdup(std::string(" ") + arg[iarg + 1]);
     format = format_user;
@@ -171,9 +197,12 @@ bool FixOrderN::parse_common_keyword(int narg, char **arg, int &iarg)
 
 /* ---------------------------------------------------------------------- */
 
-void FixOrderN::init_ordern_base(const char *default_file, const std::string &notes,
+void FixOrderN::init_ordern_base(const char *default_file, const std::string &prop_name,
+                                 const std::string &msd_unit_str, const std::string &notes,
                                  const std::string &columns)
 {
+  property_name = prop_name;
+  msd_unit = msd_unit_str;
   header_notes = notes;
   column_header = columns;
 
@@ -186,8 +215,9 @@ void FixOrderN::init_ordern_base(const char *default_file, const std::string &no
   if (nfreq % sample_period != 0)
     error->all(FLERR, "Fix {} requires {} to be a factor of nfreq", style,
                use_simpson ? "2*nevery" : "nevery");
-  if (startstep % nevery != 0)
-    error->all(FLERR, "Fix {} requires nevery to be a factor of start", style);
+  if (startstep % sample_period != 0)
+    error->all(FLERR, "Fix {} requires {} to be a factor of start", style,
+               use_simpson ? "2*nevery" : "nevery");
 
   deltat = static_cast<double>(sample_period) * update->dt;
   boltz = force->boltz;
@@ -315,6 +345,57 @@ void FixOrderN::end_of_step()
   if (ntimestep != nvalid) return;
   nvalid_last = nvalid;
   invoke_sample(ntimestep);
+}
+
+/* ---------------------------------------------------------------------- */
+
+void FixOrderN::post_run()
+{
+  // Flush accumulated statistics on final timestep if the run did not end on an Nfreq multiple
+  if (count > 0 && nvalid_last >= 0 && (nvalid_last % nfreq) != 0) write_output();
+}
+
+/* ---------------------------------------------------------------------- */
+
+void FixOrderN::resolve_species_names(int nspecies, int input_offset, ComputeChunkAtom **cchunks,
+                                      char **species_names)
+{
+  for (int s = 0; s < nspecies; s++) {
+    int ig = cchunks[s]->igroup;
+    bool unique_group = (ig != 0);
+    for (int t = 0; t < nspecies && unique_group; t++) {
+      if (t != s && cchunks[t]->igroup == ig) unique_group = false;
+    }
+    if (unique_group)
+      species_names[s] = utils::strdup(group->names[ig]);
+    else
+      species_names[s] = utils::strdup(id_inputs[input_offset + s]);
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+
+void FixOrderN::check_species_overlap(int nspecies, ComputeChunkAtom **cchunks)
+{
+  if (nspecies <= 1) return;
+  const int nlocal = atom->nlocal;
+  const int *const mask = atom->mask;
+  int local_overlap = 0;
+  for (int a = 0; a < nlocal; a++) {
+    if (!(mask[a] & groupbit)) continue;
+    int assigned = 0;
+    for (int s = 0; s < nspecies; s++) {
+      if (cchunks[s]->ichunk[a] > 0) assigned++;
+    }
+    if (assigned > 1) {
+      local_overlap = 1;
+      break;
+    }
+  }
+  int global_overlap = 0;
+  MPI_Allreduce(&local_overlap, &global_overlap, 1, MPI_INT, MPI_MAX, world);
+  if (global_overlap)
+    error->all(FLERR, "Atoms must not belong to multiple chunk computes in fix {}", style);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -452,20 +533,25 @@ void FixOrderN::begin_file_rewrite()
 }
 
 /* ----------------------------------------------------------------------
-   header layout shared with the OCTP GROMACS module: #TITLE: (optional),
-   #OCTP_VERSION:, #NOTE/#WARNING lines, #KEY: value metadata, #Time columns
+   machine-readable header shared with the OCTP GROMACS module:
+   #TITLE: (optional), #OCTP_VERSION:, #ENGINE:, #PROPERTY:, #UNITS:,
+   #TIME_UNIT:, #MSD_UNIT:, property metadata, #WARNING/#NOTE, #Time columns
 ------------------------------------------------------------------------- */
 
 void FixOrderN::write_file_header(bool with_metadata)
 {
   if (title) fmt::print(fp1, "#TITLE: {}\n", title);
   fmt::print(fp1, "#OCTP_VERSION: {}\n", OCTP_VERSION);
-  fputs(header_notes.c_str(), fp1);
-  fmt::print(fp1, "#LAMMPS_UNITS: {}\n", update->unit_style);
+  fputs("#ENGINE: lammps\n", fp1);
+  fmt::print(fp1, "#PROPERTY: {}\n", property_name);
+  fmt::print(fp1, "#UNITS: {}\n", update->unit_style);
+  fmt::print(fp1, "#TIME_UNIT: {}\n", unit_time);
+  fmt::print(fp1, "#MSD_UNIT: {}\n", msd_unit);
   if (with_metadata)
     write_header_metadata();
   else
     write_volume_line();
+  fputs(header_notes.c_str(), fp1);
   fputs(column_header.c_str(), fp1);
 }
 
@@ -519,28 +605,30 @@ std::string FixOrderN::units_note(const std::string &what) const
 void FixOrderN::setup_unit_info()
 {
   struct UnitNames {
-    const char *style, *time, *length, *energy, *charge;
+    const char *style, *time, *length, *energy, *pressure, *charge;
   };
   static const UnitNames table[] = {
-      {"real", "fs", "Angstrom", "kcal/mol", "e"},
-      {"metal", "ps", "Angstrom", "eV", "e"},
-      {"si", "s", "m", "J", "C"},
-      {"cgs", "s", "cm", "erg", "statC"},
-      {"electron", "fs", "Bohr", "Hartree", "e"},
-      {"micro", "us", "um", "pg*um^2/us^2", "pC"},
-      {"nano", "ns", "nm", "ag*nm^2/ns^2", "e"},
-      {"lj", "tau", "sigma", "epsilon", "q*"},
+      {"real", "fs", "Angstrom", "kcal/mol", "atm", "e"},
+      {"metal", "ps", "Angstrom", "eV", "bar", "e"},
+      {"si", "s", "m", "J", "Pa", "C"},
+      {"cgs", "s", "cm", "erg", "dyne/cm^2", "statC"},
+      {"electron", "fs", "Bohr", "Hartree", "Pa", "e"},
+      {"micro", "us", "um", "pg*um^2/us^2", "pg/(um*us^2)", "pC"},
+      {"nano", "ns", "nm", "ag*nm^2/ns^2", "ag/(nm*ns^2)", "e"},
+      {"lj", "tau", "sigma", "epsilon", "epsilon/sigma^3", "q*"},
   };
 
   unit_time = "time_unit";
   unit_length = "length_unit";
   unit_energy = "energy_unit";
+  unit_pressure = "pressure_unit";
   unit_charge = "charge_unit";
   for (const auto &u : table) {
     if (strcmp(update->unit_style, u.style) == 0) {
       unit_time = u.time;
       unit_length = u.length;
       unit_energy = u.energy;
+      unit_pressure = u.pressure;
       unit_charge = u.charge;
     }
   }
@@ -668,7 +756,7 @@ void FixOrderN::restart(char *buf)
 
   unpack_child_restart(list, n);
 
-  if ((update->ntimestep % nevery) == 0) restart_continue = 1;
+  if (count >= 0 && (update->ntimestep % nevery) == 0) restart_continue = 1;
 }
 
 /* ---------------------------------------------------------------------- */

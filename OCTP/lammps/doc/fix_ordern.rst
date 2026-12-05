@@ -53,7 +53,7 @@ Syntax
        *file* value = filename
          filename = name of output file for Order-n MSD data
        *start* value = Nstart
-         Nstart = start accumulating Order-n correlations on this timestep (must be a multiple of *Nevery*)
+         Nstart = start accumulating Order-n correlations on this timestep (must be a multiple of *Nevery*, or *2 \* Nevery* for Simpson styles)
        *format* value = string
          string = C-style printf format for floating-point values (e.g., %.10g)
        *title* value = string
@@ -348,7 +348,10 @@ yields the electrical conductivity :math:`\sigma`:
 For scaled-charge electrolyte force fields (e.g., Madrid-2019 or
 Madrid-Transport), :doc:`compute dipole/charge <compute_dipole_charge>` allows
 evaluating :math:`\mathbf{M}(t)` directly with formal unscaled ion charges and
-zeroed solvent charges without altering MD forces.
+zeroed solvent charges without altering MD forces. Its charges are given per
+atom type but chosen per molecule: only the net charge of each molecule sets the
+conductivity. With proton hopping or other charge transfer, use the live atom
+charges instead (see :doc:`compute dipole/charge <compute_dipole_charge>`).
 
 Restart, fix_modify, output, run start/stop, minimize info
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""
@@ -362,18 +365,20 @@ run, provided the species chunk definitions and counts remain unchanged.
 
 Every output file is self-describing and uses the same layout as the OCTP
 GROMACS module, so the same post-processing code can read both: an optional
-``#TITLE:`` line, ``#NOTE:`` (and ``#WARNING:``) lines stating the time and MSD
-units of the active :doc:`units <units>` style, the remaining normalization,
-and the factor that converts the slope to SI units, followed by
-``#KEY: value`` metadata lines and the ``#Time`` column header. Metadata keys
-are ``OCTP_VERSION`` (all styles; the output format version, currently 2.0.0, so
-post-processing tools can recognise the file layout), ``LAMMPS_UNITS`` (all styles), ``MEAN_VOLUME_NM3`` (all styles; the
-constant box volume in nm\ :sup:`3`), ``SPECIES_MOLECULES`` (*ordern/diffusivity*,
-*ordern/onsager*, and *ordern/soret*; ``name=count`` molecule counts
-:math:`N_i`), and ``MEAN_PRESSURE_BAR`` (*ordern/viscosity*). For
-:doc:`units lj <units>`, no SI conversion is given and the keys
-``MEAN_VOLUME_SIGMA3`` and ``MEAN_PRESSURE_LJ`` are written instead. The
-header is rewritten together with the data at every *Nfreq* step.
+``#TITLE:`` line, machine-readable ``#KEY: value`` metadata lines, ``#WARNING:``
+and ``#NOTE:`` lines stating the time and MSD units of the active
+:doc:`units <units>` style and the SI conversion factor, and the ``#Time``
+column header. Metadata keys are ``OCTP_VERSION`` (2.0.0), ``ENGINE``
+(``lammps``), ``PROPERTY``, ``UNITS`` (active LAMMPS units style),
+``TIME_UNIT``, ``MSD_UNIT``, ``MEAN_VOLUME_NM3`` (all styles; constant box
+volume in nm\ :sup:`3`), ``SPECIES_MOLECULES`` (*ordern/diffusivity*,
+*ordern/onsager*, and *ordern/soret*), ``MSD_DIVIDED_BY`` (*ordern/diffusivity*
+and *ordern/onsager*), ``MEAN_PRESSURE_BAR`` (*ordern/viscosity*), and
+``ELEC_CHARGES`` (*ordern/electrical/conductivity* when using
+``compute dipole/charge``). For :doc:`units lj <units>`, ``MEAN_VOLUME_SIGMA3``
+and ``MEAN_PRESSURE_LJ`` are written instead. The file is rewritten at every
+*Nfreq* step and flushed at the end of the run if the final step is not a
+multiple of *Nfreq*.
 
 Note that each restart or new ``run`` command rewrites the output file from the
 accumulated state at the next *Nfreq* step; specify a new *file* name after

@@ -31,16 +31,17 @@ class ComputeDipoleCharge : public Compute {
   void init() override;
   void compute_vector() override;
   double compute_scalar() override;
+  std::string charges_summary() const;
 
  private:
-  bool use_custom_charges;
-  int dynamic_flag;
-  int ntypes_allocated;
-  double *qtype;
+  bool use_custom_charges;    // true when custom per-type charges were given via "charges"
+  int dynamic_flag;           // 1 = live q/mu & per-step neutrality check, 0 = fixed static charges
+  int ntypes_allocated;       // atom->ntypes at construction time
+  double *qtype;              // custom per-type charges [1..ntypes]
 
-  bool need_com_fixed;
-  double chrgtotal_fixed;
-  double masstotal_fixed;
+  bool need_com_fixed;        // true when static net charge exceeds neutrality tolerance
+  double chrgtotal_fixed;     // static group net charge
+  double masstotal_fixed;     // static group total mass
 };
 
 }    // namespace LAMMPS_NS

@@ -65,7 +65,10 @@ FixOrderNViscosity::FixOrderNViscosity(LAMMPS *lmp, int narg, char **arg) :
       "#Time\tMSD_xx\tMSD_yy\tMSD_zz\tMSD_xy\tMSD_xz\tMSD_yz\tMSD_off\tMSD_all\tMSD_all2\t"
       "MSD_bulkvisc\n";
 
-  init_ordern_base("viscosity.dat", hdr, columns);
+  const std::string msd_u = physical_units
+      ? fmt::format("{}*{}^2*K", unit_pressure, unit_time)
+      : fmt::format("({})*{}^2*T*", unit_pressure, unit_time);
+  init_ordern_base("viscosity.dat", "viscosity", msd_u, hdr, columns);
   allocate_ordern_vectors(10);
 
   memory->create(recdata, nrows, "ordern/viscosity:recdata");

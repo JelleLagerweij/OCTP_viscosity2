@@ -52,7 +52,7 @@ compute ID group-ID dipole/charge [charges q1 q2 ... qN] [dynamic yes|no]
 | Keyword | Values | Default | Description |
 | --- | --- | --- | --- |
 | `file` | `filename` | style-dependent (`selfdiffusivity.dat`, `onsagercoefficient.dat`, `viscosity.dat`, `thermconductivity.dat`, `soret.dat`, `electricalconductivity.dat`) | Output filename |
-| `start` | timestep $\ge 0$ | `0` | Timestep to begin sampling (multiple of `Nevery`) |
+| `start` | timestep $\ge 0$ | `0` | Timestep to begin sampling (multiple of `Nevery`, or `2 * Nevery` for Simpson styles) |
 | `format` | C printf format | `%g` | Numeric output format |
 | `title` | string | none | Custom `#TITLE:` header line |
 | `Dxyz` | `yes` \| `no` | `no` | Also write `x`, `y`, `z` MSD components (`ordern/diffusivity`, `ordern/onsager`, and `ordern/soret` only) |
@@ -95,7 +95,7 @@ fix f_elec all ordern/electrical/conductivity 100 100000 c_dip file econductivit
 
 All `ordern/*` fixes require a **constant box volume (NVE or NVT ensemble, any thermostat)**: LAMMPS stops with an error if a fix changes the box size during the run (`fix npt/nph/press/berendsen/deform/box/relax`, shrink-wrapped boundaries) or if the volume changed between runs (`change_box`). Equilibrate the density in a preceding NPT run.
 
-Output files use the same self-describing header layout as the OCTP GROMACS module: an optional `#TITLE:` line, `#NOTE:` lines with the time/MSD units of the active `units` style and the slope-to-SI conversion factor, metadata lines (`#OCTP_VERSION: 2.0.0` output format version, `#LAMMPS_UNITS:`, `#MEAN_VOLUME_NM3:`, `#SPECIES_MOLECULES: name=N ...` for diffusivity/onsager/soret, `#MEAN_PRESSURE_BAR:` for viscosity; `#MEAN_VOLUME_SIGMA3:`/`#MEAN_PRESSURE_LJ:` for `units lj`), then the `#Time` column header.
+Output files use the same machine-readable header layout as the OCTP GROMACS module: an optional `#TITLE:` line, metadata lines (`#OCTP_VERSION: 2.0.0`, `#ENGINE: lammps`, `#PROPERTY:`, `#UNITS:`, `#TIME_UNIT:`, `#MSD_UNIT:`, `#MEAN_VOLUME_NM3:`, `#SPECIES_MOLECULES:`, `#MSD_DIVIDED_BY:`, `#MEAN_PRESSURE_BAR:`, `#ELEC_CHARGES:`; `#MEAN_VOLUME_SIGMA3:`/`#MEAN_PRESSURE_LJ:` for `units lj`), `#WARNING:`/`#NOTE:` lines with units and slope-to-SI conversion factors, then the `#Time` column header. Output is rewritten every `Nfreq` steps and flushed at the end of a run.
 
 Each output file documents the remaining postprocessing divisor in its `#NOTE:` header:
 - `ordern/diffusivity`: the slope is $D_i$ directly (MSDs are per molecule: already divided by $N_i$ and by $6$, or $2$ per axis; header `#MSD_DIVIDED_BY: N_i`).

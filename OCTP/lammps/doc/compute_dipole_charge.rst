@@ -53,23 +53,74 @@ flags so particle crossings across periodic boundaries are tracked
 continuously. Atoms whose effective charge :math:`q_i` is ``0.0`` (and without
 an active point dipole) are skipped prior to coordinate unwrapping.
 
-The *charges* keyword specifies one custom charge value for every atom type
-``1..Ntypes`` in the simulation box. These charges are used **exclusively**
-inside this compute; per-atom charges ``atom->q``, Coulombic forces, long-range
-solvers, and thermodynamic energies are completely unaffected. This serves two
-common purposes:
+The *charges* keyword assigns a custom charge to each atom type. It needs one
+value for **every** atom type ``1..Ntypes`` in the simulation box, in type
+order, also for the types you do not want to change (give those their
+force-field charge, or ``0.0`` to leave them out). These charges are used
+**only** inside this compute. Per-atom charges ``atom->q``, Coulombic forces,
+long-range solvers, and thermodynamic energies are not affected.
+
+Atom types are the only labels LAMMPS gives a compute, so the charges are set
+per atom type, but choose them **per molecule**. Write
+
+.. math::
+
+   \mathbf{M}(t) = \sum_{m} Q_m \, \mathbf{R}_m^{\text{unwrap}}(t)
+   + \sum_{m} \boldsymbol{\mu}_m(t)
+
+with :math:`Q_m` the net charge of molecule :math:`m`, :math:`\mathbf{R}_m` its
+center of mass, and :math:`\boldsymbol{\mu}_m` its dipole about the center of
+mass. For molecules that keep their identity, :math:`\boldsymbol{\mu}_m` is
+bounded, so the long-time slope of the dipole MSD, and with it the electrical
+conductivity, depends only on the net molecular charges :math:`Q_m`. The
+per-type charges only have to add up to the intended net charge of each
+molecule:
+
+* **Monatomic ions**: the ion charge itself, e.g. ``1.0`` and ``-1.0`` for
+  Na\ :sup:`+` and Cl\ :sup:`-`, also when the force field uses scaled charges.
+* **Molecular ions**: charges on the atom types of the ion that add up to its
+  net charge, e.g. ``-1.0`` for SCN\ :sup:`-` (the force-field charges of S, C,
+  and N scaled to a sum of :math:`-1`, or :math:`-1` on one atom and ``0.0`` on
+  the others). How the charge is spread over the atoms changes only the bounded
+  :math:`\boldsymbol{\mu}_m` term, i.e. the short-time part of the MSD, not
+  its slope.
+* **Neutral molecules** (solvent): ``0.0`` on all their atom types. Their atoms
+  are skipped, which removes the bounded rotational dipole fluctuations of the
+  solvent from :math:`\mathbf{M}(t)` without changing the long-time slope.
+
+An atom type that occurs in two molecules gets the same charge in both. If the
+two molecules need different net charges (e.g. a hydrogen type shared by water
+and an ion), give them separate atom types in the data file.
+
+Typical uses:
 
 #. **Unscaled dipole moment surfaces ("Two Surfaces, One Property"):** In
    scaled-charge electrolyte models (such as Madrid-2019 or Madrid-Transport,
    where MD forces use scaled ionic charges like :math:`\pm 0.85\,e` or
-   :math:`\pm 0.75\,e`), *charges* allows evaluating :math:`\mathbf{M}(t)`
-   directly with formal integer ionic charges (:math:`\pm 1\,e`) during the
-   same trajectory :ref:`(Blazquez2023) <Blazquez2023_dipcharge>`.
-#. **Ignoring neutral solvent species:** Setting neutral solvent atom types
-   (e.g., ``Ow`` and ``Hw``) to ``0.0`` skips coordinate unwrapping for all
-   solvent atoms and eliminates bounded high-frequency solvent rotational
-   dipole fluctuations from :math:`\mathbf{M}(t)` without altering the long-time
-   electrical conductivity slope.
+   :math:`\pm 0.75\,e`), *charges* evaluates :math:`\mathbf{M}(t)` with
+   formal integer ionic charges (:math:`\pm 1\,e`) in the same trajectory
+   :ref:`(Blazquez2023) <Blazquez2023_dipcharge>`.
+#. **Ignoring neutral solvent species:** set the solvent atom types (e.g.
+   ``Ow`` and ``Hw``) to ``0.0``.
+
+.. important::
+
+   Fixed per-type charges assume that every molecule keeps its atoms and its
+   net charge during the whole run. With proton hopping (e.g. between
+   OH\ :sup:`-` and water), charge transfer, reactive or machine-learned
+   potentials with varying charges, or any other change of which atoms carry
+   which charge, the net charges :math:`Q_m` change in time. Do **not** use
+   *charges* then. Use the live atom charges (no *charges* keyword, *dynamic*
+   *yes*, the default), so that :math:`\mathbf{M}(t)` follows the charge as it
+   moves. Charge that moves between atoms in different periodic images still
+   causes a jump in :math:`\mathbf{M}(t)` (see the restrictions of
+   :doc:`fix ordern <fix_ordern>`).
+
+The OCTP GROMACS module sets the same override per molecule type
+(``ordern-elec-charges``) and places the net charge at the molecular center of
+mass, without the :math:`\boldsymbol{\mu}_m` term. With the same net charges,
+the two engines give the same slope, and their MSDs differ only by the bounded
+intramolecular term at short times.
 
 When *charges* is specified and *dynamic* is not explicitly given, *dynamic*
 defaults to *no*.

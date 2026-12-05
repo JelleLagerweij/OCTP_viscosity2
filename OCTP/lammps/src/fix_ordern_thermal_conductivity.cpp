@@ -26,10 +26,6 @@ using namespace LAMMPS_NS;
 
 static constexpr int STYLE_TAG_THERMCOND = 2;
 
-static const char KSPACE_NONCENTROID_WARN[] =
-    "#WARNING: KSpace (PPPM/Ewald) long-range electrostatics uses standard non-centroid per-atom "
-    "virial; full centroid atomic stress is applied only to molecular/short-range interactions.\n";
-
 /* ---------------------------------------------------------------------- */
 
 FixOrderNThermalConductivity::FixOrderNThermalConductivity(LAMMPS *lmp, int narg, char **arg) :
@@ -89,7 +85,10 @@ FixOrderNThermalConductivity::FixOrderNThermalConductivity(LAMMPS *lmp, int narg
   if (flag_TCconv) columns += "\tMSDconvect_x\tMSDconvect_y\tMSDconvect_z\tMSDconvect_all";
   columns += "\n";
 
-  init_ordern_base("thermconductivity.dat", hdr, columns);
+  const std::string msd_u = physical_units
+      ? fmt::format("{}*K/{}", unit_energy, unit_length)
+      : fmt::format("{}*T*/{}", unit_energy, unit_length);
+  init_ordern_base("thermconductivity.dat", "thermal_conductivity", msd_u, hdr, columns);
   allocate_ordern_vectors(6);
 
   memory->create(recdata, nrows, "ordern/thermal/conductivity:recdata");

@@ -60,17 +60,7 @@ FixOrderNOnsager::FixOrderNOnsager(LAMMPS *lmp, int narg, char **arg) :
                  id_inputs[s]);
   }
 
-  for (int s = 0; s < nspecies; s++) {
-    int ig = cchunks[s]->igroup;
-    bool unique_group = (ig != 0);
-    for (int t = 0; t < nspecies && unique_group; t++) {
-      if (t != s && cchunks[t]->igroup == ig) unique_group = false;
-    }
-    if (unique_group)
-      species_names[s] = utils::strdup(group->names[ig]);
-    else
-      species_names[s] = utils::strdup(id_inputs[s]);
-  }
+  resolve_species_names(nspecies, 0, cchunks, species_names);
 
   int iarg = iarg_options;
   while (iarg < narg) {
@@ -89,7 +79,7 @@ FixOrderNOnsager::FixOrderNOnsager(LAMMPS *lmp, int narg, char **arg) :
       "(x, y, z); the slope d(MSD)/dt is Lambda_ij. Multiply Lambda_ij by N_total / (V * k_B) "
       "for number-flux L_ij (forces -grad(mu_j/T), as for L_iq and L_qq).\n";
 
-  init_ordern_base("onsagercoefficient.dat", hdr);
+  init_ordern_base("onsagercoefficient.dat", "onsager", unit_length + "^2", hdr);
   allocate_ordern_vectors(3 * nspecies);
 
   memory->create(nchunk_species, nspecies, "ordern/onsager:nchunk_species");
@@ -182,24 +172,7 @@ void FixOrderNOnsager::setup_chunks_once()
   const double *const mass = atom->mass;
   const double *const rmass = atom->rmass;
 
-  if (nspecies > 1) {
-    int local_overlap = 0;
-    for (int a = 0; a < nlocal; a++) {
-      if (!(mask[a] & groupbit)) continue;
-      int assigned = 0;
-      for (int s = 0; s < nspecies; s++) {
-        if (cchunks[s]->ichunk[a] > 0) assigned++;
-      }
-      if (assigned > 1) {
-        local_overlap = 1;
-        break;
-      }
-    }
-    int global_overlap = 0;
-    MPI_Allreduce(&local_overlap, &global_overlap, 1, MPI_INT, MPI_MAX, world);
-    if (global_overlap)
-      error->all(FLERR, "Atoms must not belong to multiple chunk computes in fix ordern/onsager");
-  }
+  check_species_overlap(nspecies, cchunks);
 
   ntotal_molecules = 0;
   for (int s = 0; s < nspecies; s++) {

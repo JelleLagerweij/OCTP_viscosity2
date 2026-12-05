@@ -14,6 +14,7 @@
 #include "fix_ordern_electrical_conductivity.h"
 
 #include "compute.h"
+#include "compute_dipole_charge.h"
 #include "error.h"
 #include "force.h"
 #include "memory.h"
@@ -74,7 +75,8 @@ FixOrderNElectricalConductivity::FixOrderNElectricalConductivity(LAMMPS *lmp, in
   }
   const std::string columns = "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all\n";
 
-  init_ordern_base("electricalconductivity.dat", hdr, columns);
+  const std::string msd_u = fmt::format("({}*{})^2", unit_charge, unit_length);
+  init_ordern_base("electricalconductivity.dat", "electrical_conductivity", msd_u, hdr, columns);
   allocate_ordern_vectors(3);
 
   memory->create(samp, tnb, tnbe, sampsize, "ordern/electrical/conductivity:samp");
@@ -139,6 +141,15 @@ void FixOrderNElectricalConductivity::accumulate_correlation(int iblock, int iel
     double dist = oldint[iblock][ielem][k] - rint[k];
     samp[iblock][ielem][k] += dist * dist;
   }
+}
+
+/* ---------------------------------------------------------------------- */
+
+void FixOrderNElectricalConductivity::write_header_metadata()
+{
+  write_volume_line();
+  if (auto *dc = dynamic_cast<ComputeDipoleCharge *>(dcompute))
+    fmt::print(fp1, "#ELEC_CHARGES: {}\n", dc->charges_summary());
 }
 
 /* ---------------------------------------------------------------------- */

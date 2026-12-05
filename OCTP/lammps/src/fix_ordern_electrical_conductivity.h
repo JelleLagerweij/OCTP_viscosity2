@@ -37,6 +37,7 @@ class FixOrderNElectricalConductivity : public FixOrderN {
   void reset_zero_buffers() override;
   void accumulate_correlation(int, int) override;
   void write_output() override;
+  void write_header_metadata() override;
 
   bigint child_restart_size() const override;
   void pack_child_restart(double *, bigint &) override;

@@ -260,3 +260,16 @@ double ComputeDipoleCharge::compute_scalar()
   scalar = sqrt(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]);
   return scalar;
 }
+
+/* ---------------------------------------------------------------------- */
+
+std::string ComputeDipoleCharge::charges_summary() const
+{
+  if (!use_custom_charges) return dynamic_flag ? "dynamic" : "static";
+  std::string out;
+  for (int t = 1; t <= ntypes_allocated; t++) {
+    if (t > 1) out += ' ';
+    out += fmt::format("type{}={:.10g}", t, qtype[t]);
+  }
+  return out;
+}

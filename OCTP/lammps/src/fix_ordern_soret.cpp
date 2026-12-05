@@ -30,10 +30,6 @@ using namespace LAMMPS_NS;
 
 static constexpr int STYLE_TAG_SORET = 6;
 
-static const char KSPACE_NONCENTROID_WARN[] =
-    "#WARNING: KSpace (PPPM/Ewald) long-range electrostatics uses standard non-centroid per-atom "
-    "virial; full centroid atomic stress is applied only to molecular/short-range interactions.\n";
-
 /* ---------------------------------------------------------------------- */
 
 FixOrderNSoret::FixOrderNSoret(LAMMPS *lmp, int narg, char **arg) :
@@ -81,17 +77,7 @@ FixOrderNSoret::FixOrderNSoret(LAMMPS *lmp, int narg, char **arg) :
                  id_inputs[s + 1]);
   }
 
-  for (int s = 0; s < nspecies; s++) {
-    int ig = cchunks[s]->igroup;
-    bool unique_group = (ig != 0);
-    for (int t = 0; t < nspecies && unique_group; t++) {
-      if (t != s && cchunks[t]->igroup == ig) unique_group = false;
-    }
-    if (unique_group)
-      species_names[s] = utils::strdup(group->names[ig]);
-    else
-      species_names[s] = utils::strdup(id_inputs[s + 1]);
-  }
+  resolve_species_names(nspecies, 1, cchunks, species_names);
 
   int iarg = iarg_options;
   while (iarg < narg) {
@@ -127,7 +113,9 @@ FixOrderNSoret::FixOrderNSoret(LAMMPS *lmp, int narg, char **arg) :
   hdr +=
       "#NOTE: Cross-MSDs have been divided by (6 * V * k_B) (or 2 * V * k_B per axis x, y, z).\n";
 
-  init_ordern_base("soret.dat", hdr);
+  const std::string msd_u = physical_units ? fmt::format("K/{}", unit_length)
+                                           : fmt::format("T*/{}", unit_length);
+  init_ordern_base("soret.dat", "soret", msd_u, hdr);
   allocate_ordern_vectors(6 + 3 * nspecies);
 
   memory->create(recdata, nrows, "ordern/soret:recdata");
@@ -140,10 +128,12 @@ FixOrderNSoret::FixOrderNSoret(LAMMPS *lmp, int narg, char **arg) :
   memory->create(Cross_iqx, tnb, tnbe, nspecies, "ordern/soret:Cross_iqx");
   memory->create(Cross_iqy, tnb, tnbe, nspecies, "ordern/soret:Cross_iqy");
   memory->create(Cross_iqz, tnb, tnbe, nspecies, "ordern/soret:Cross_iqz");
-  memory->create(CrossConv_iq, tnb, tnbe, nspecies, "ordern/soret:CrossConv_iq");
-  memory->create(CrossConv_iqx, tnb, tnbe, nspecies, "ordern/soret:CrossConv_iqx");
-  memory->create(CrossConv_iqy, tnb, tnbe, nspecies, "ordern/soret:CrossConv_iqy");
-  memory->create(CrossConv_iqz, tnb, tnbe, nspecies, "ordern/soret:CrossConv_iqz");
+  if (flag_TCconv) {
+    memory->create(CrossConv_iq, tnb, tnbe, nspecies, "ordern/soret:CrossConv_iq");
+    memory->create(CrossConv_iqx, tnb, tnbe, nspecies, "ordern/soret:CrossConv_iqx");
+    memory->create(CrossConv_iqy, tnb, tnbe, nspecies, "ordern/soret:CrossConv_iqy");
+    memory->create(CrossConv_iqz, tnb, tnbe, nspecies, "ordern/soret:CrossConv_iqz");
+  }
   reset_zero_buffers();
 
   modify->addstep_compute_all(nvalid);
@@ -243,24 +233,7 @@ void FixOrderNSoret::setup_chunks_once()
   const double *const mass = atom->mass;
   const double *const rmass = atom->rmass;
 
-  if (nspecies > 1) {
-    int local_overlap = 0;
-    for (int a = 0; a < nlocal; a++) {
-      if (!(mask[a] & groupbit)) continue;
-      int assigned = 0;
-      for (int s = 0; s < nspecies; s++) {
-        if (cchunks[s]->ichunk[a] > 0) assigned++;
-      }
-      if (assigned > 1) {
-        local_overlap = 1;
-        break;
-      }
-    }
-    int global_overlap = 0;
-    MPI_Allreduce(&local_overlap, &global_overlap, 1, MPI_INT, MPI_MAX, world);
-    if (global_overlap)
-      error->all(FLERR, "Atoms must not belong to multiple chunk computes in fix ordern/soret");
-  }
+  check_species_overlap(nspecies, cchunks);
 
   for (int s = 0; s < nspecies; s++) {
     int nc = nchunk_species[s];
@@ -410,10 +383,12 @@ void FixOrderNSoret::reset_zero_buffers()
         Cross_iqx[i][j][s] = 0.0;
         Cross_iqy[i][j][s] = 0.0;
         Cross_iqz[i][j][s] = 0.0;
-        CrossConv_iq[i][j][s] = 0.0;
-        CrossConv_iqx[i][j][s] = 0.0;
-        CrossConv_iqy[i][j][s] = 0.0;
-        CrossConv_iqz[i][j][s] = 0.0;
+        if (flag_TCconv) {
+          CrossConv_iq[i][j][s] = 0.0;
+          CrossConv_iqx[i][j][s] = 0.0;
+          CrossConv_iqy[i][j][s] = 0.0;
+          CrossConv_iqz[i][j][s] = 0.0;
+        }
       }
 }
 
@@ -424,9 +399,9 @@ void FixOrderNSoret::accumulate_correlation(int iblock, int ielem)
   const double dqx = rint[0] - oldint[iblock][ielem][0];
   const double dqy = rint[1] - oldint[iblock][ielem][1];
   const double dqz = rint[2] - oldint[iblock][ielem][2];
-  const double dqcx = rint[3] - oldint[iblock][ielem][3];
-  const double dqcy = rint[4] - oldint[iblock][ielem][4];
-  const double dqcz = rint[5] - oldint[iblock][ielem][5];
+  const double dqcx = flag_TCconv ? (rint[3] - oldint[iblock][ielem][3]) : 0.0;
+  const double dqcy = flag_TCconv ? (rint[4] - oldint[iblock][ielem][4]) : 0.0;
+  const double dqcz = flag_TCconv ? (rint[5] - oldint[iblock][ielem][5]) : 0.0;
 
   for (int s = 0; s < nspecies; s++) {
     const int base = 6 + 3 * s;
@@ -442,13 +417,15 @@ void FixOrderNSoret::accumulate_correlation(int iblock, int ielem)
     Cross_iqz[iblock][ielem][s] += cz;
     Cross_iq[iblock][ielem][s] += cx + cy + cz;
 
-    const double ccx = drx * dqcx;
-    const double ccy = dry * dqcy;
-    const double ccz = drz * dqcz;
-    CrossConv_iqx[iblock][ielem][s] += ccx;
-    CrossConv_iqy[iblock][ielem][s] += ccy;
-    CrossConv_iqz[iblock][ielem][s] += ccz;
-    CrossConv_iq[iblock][ielem][s] += ccx + ccy + ccz;
+    if (flag_TCconv) {
+      const double ccx = drx * dqcx;
+      const double ccy = dry * dqcy;
+      const double ccz = drz * dqcz;
+      CrossConv_iqx[iblock][ielem][s] += ccx;
+      CrossConv_iqy[iblock][ielem][s] += ccy;
+      CrossConv_iqz[iblock][ielem][s] += ccz;
+      CrossConv_iq[iblock][ielem][s] += ccx + ccy + ccz;
+    }
   }
 }
 
@@ -534,8 +511,9 @@ void FixOrderNSoret::write_output()
 
 bigint FixOrderNSoret::child_restart_size() const
 {
-  bigint nsize = 1 + static_cast<bigint>(2) * nspecies;
-  nsize += static_cast<bigint>(8) * tnb * tnbe * nspecies;
+  const bigint per_slot = flag_TCconv ? 8 : 4;
+  bigint nsize = 2 + static_cast<bigint>(2) * nspecies;
+  nsize += per_slot * tnb * tnbe * nspecies;
   return nsize;
 }
 
@@ -545,6 +523,7 @@ void FixOrderNSoret::pack_child_restart(double *list, bigint &n)
 {
   if (me != 0) return;
   list[n++] = ubuf(nspecies).d;
+  list[n++] = ubuf(flag_TCconv).d;
   for (int s = 0; s < nspecies; s++) {
     list[n++] = ubuf(nchunk_species[s]).d;
     list[n++] = ubuf(nmol_species[s]).d;
@@ -556,10 +535,12 @@ void FixOrderNSoret::pack_child_restart(double *list, bigint &n)
         list[n++] = Cross_iqx[i][j][s];
         list[n++] = Cross_iqy[i][j][s];
         list[n++] = Cross_iqz[i][j][s];
-        list[n++] = CrossConv_iq[i][j][s];
-        list[n++] = CrossConv_iqx[i][j][s];
-        list[n++] = CrossConv_iqy[i][j][s];
-        list[n++] = CrossConv_iqz[i][j][s];
+        if (flag_TCconv) {
+          list[n++] = CrossConv_iq[i][j][s];
+          list[n++] = CrossConv_iqx[i][j][s];
+          list[n++] = CrossConv_iqy[i][j][s];
+          list[n++] = CrossConv_iqz[i][j][s];
+        }
       }
 }
 
@@ -568,8 +549,11 @@ void FixOrderNSoret::pack_child_restart(double *list, bigint &n)
 void FixOrderNSoret::unpack_child_restart(double *list, bigint &n)
 {
   int re_nspecies = static_cast<int>(ubuf(list[n++]).i);
+  int re_tcconv = static_cast<int>(ubuf(list[n++]).i);
   if (re_nspecies != nspecies)
     error->all(FLERR, "Fix ordern/soret: restart error: change in the number of species");
+  if (re_tcconv != flag_TCconv)
+    error->all(FLERR, "Fix ordern/soret: restart error: change in TCconvective setting");
   for (int s = 0; s < nspecies; s++) {
     nchunk_species[s] = static_cast<int>(ubuf(list[n++]).i);
     nmol_species[s] = static_cast<bigint>(ubuf(list[n++]).i);
@@ -581,10 +565,12 @@ void FixOrderNSoret::unpack_child_restart(double *list, bigint &n)
         Cross_iqx[i][j][s] = list[n++];
         Cross_iqy[i][j][s] = list[n++];
         Cross_iqz[i][j][s] = list[n++];
-        CrossConv_iq[i][j][s] = list[n++];
-        CrossConv_iqx[i][j][s] = list[n++];
-        CrossConv_iqy[i][j][s] = list[n++];
-        CrossConv_iqz[i][j][s] = list[n++];
+        if (flag_TCconv) {
+          CrossConv_iq[i][j][s] = list[n++];
+          CrossConv_iqx[i][j][s] = list[n++];
+          CrossConv_iqy[i][j][s] = list[n++];
+          CrossConv_iqz[i][j][s] = list[n++];
+        }
       }
   restarted_state = 1;
 }
@@ -595,6 +581,6 @@ double FixOrderNSoret::child_memory_usage() const
 {
   double bytes = 0.0;
   bytes += static_cast<double>(nrows + 7 * nspecies) * sizeof(double);
-  bytes += static_cast<double>(8) * tnb * tnbe * nspecies * sizeof(double);
+  bytes += static_cast<double>(flag_TCconv ? 8 : 4) * tnb * tnbe * nspecies * sizeof(double);
   return bytes;
 }

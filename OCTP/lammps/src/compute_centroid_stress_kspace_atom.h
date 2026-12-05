@@ -22,8 +22,6 @@ ComputeStyle(centroid/stress/kspace/atom,ComputeCentroidStressKspaceAtom);
 
 #include "compute.h"
 
-#include <string>
-
 namespace LAMMPS_NS {
 
 class ComputeCentroidStressKspaceAtom : public Compute {
@@ -35,16 +33,14 @@ class ComputeCentroidStressKspaceAtom : public Compute {
   void compute_peratom() override;
   double memory_usage() override;
 
-  bool kspace_enabled() const { return kspaceflag != 0; }
-
  private:
   int keflag, pairflag, bondflag, angleflag, dihedralflag, improperflag;
   int kspaceflag, fixflag;
   bool warned_kspace;
 
-  char *id_temp_arg;
-  std::string id_centroid;
-  std::string id_kspace;
+  char *id_temp_arg;          // temperature compute ID ("NULL" if unused)
+  std::string id_centroid;    // internal centroid/stress/atom sub-compute ID
+  std::string id_kspace;      // internal stress/atom kspace sub-compute ID
   Compute *c_centroid;
   Compute *c_kspace;
 
