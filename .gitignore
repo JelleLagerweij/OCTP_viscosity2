@@ -4,6 +4,7 @@
 /tests/
 
 # Local IDE / agent configuration and build artifacts
+/.venv/
 /.vs/
 /.vscode/
 /.claude/
