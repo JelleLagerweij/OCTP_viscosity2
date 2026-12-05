@@ -3,37 +3,12 @@
 /gromacs/
 /tests/
 
-# Local IDE / agent configuration
+# Local IDE / agent configuration and build artifacts
 /.venv/
 /.vs/
-.vscode/
+/.vscode/
 /.claude/
 /AGENTS.md
-.DS_Store
-Thumbs.db
-*.swp
-*~
-
-# Build artifacts and Python tooling caches
 *.o
-*.py[cod]
+*.pyc
 __pycache__/
-.ipynb_checkpoints/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-*.egg-info/
-
-# Simulation run artifacts (example inputs and reference outputs stay tracked explicitly)
-slurm-*.out
-slurm-*.err
-\#*#
-*.cpt
-*.tpr
-*.edr
-*.trr
-*.xtc
-mdout.mdp
-*.restart
-restart.*
-dump.*
