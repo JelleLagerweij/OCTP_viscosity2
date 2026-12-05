@@ -1,14 +1,10 @@
 /* ----------------------------------------------------------------------
-   LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
-   https://www.lammps.org/, Sandia National Laboratories
-   LAMMPS development team: developers@lammps.org
+   OCTP - On-the-fly Calculation of Transport Properties
+   plugin for LAMMPS (https://www.lammps.org/)
 
-   Copyright (2003) Sandia Corporation.  Under the terms of Contract
-   DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
-   certain rights in this software.  This software is distributed under
-   the GNU General Public License.
-
-   See the README file in the top-level LAMMPS directory.
+   This file is distributed under the GNU Lesser General Public License,
+   version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+   directory.
 
    Contributing authors:
      Seyed Hossein Jamali, Othonas A. Moultos, Thijs J. H. Vlugt,
@@ -88,9 +84,10 @@ FixOrderNDiffusivity::FixOrderNDiffusivity(LAMMPS *lmp, int narg, char **arg) :
     }
   }
 
-  const char *hdr =
-      "#NOTE: MSDs should be divided by the number of molecules of species i (N_i).\n"
-      "#NOTE: MSDs have been divided by the factor 6 (or 2, i.e., MSD_x, MSD_y, and MSD_z).\n";
+  const std::string hdr = units_note("MSDs") +
+      "#NOTE: MSDs are per molecule: divided by N_i (molecules of species i, see "
+      "#SPECIES_MOLECULES) and by 6 (all) or 2 (x, y, z); the slope d(MSD)/dt is the "
+      "self-diffusivity D_i.\n";
 
   init_ordern_base("selfdiffusivity.dat", hdr);
 
@@ -419,6 +416,15 @@ void FixOrderNDiffusivity::accumulate_correlation(int iblock, int ielem)
 
 /* ---------------------------------------------------------------------- */
 
+void FixOrderNDiffusivity::write_header_metadata()
+{
+  write_volume_line();
+  write_species_line(nspecies, species_names, nmol_species);
+  fputs("#MSD_DIVIDED_BY: N_i\n", fp1);
+}
+
+/* ---------------------------------------------------------------------- */
+
 void FixOrderNDiffusivity::write_output()
 {
   int nreduce = tnb * tnbe * nspecies;
@@ -459,13 +465,14 @@ void FixOrderNDiffusivity::write_output()
       double time = static_cast<double>(j) * deltat * static_cast<double>(block_stride[i]);
       fprintf(fp1, format, time);
       for (int s = 0; s < nspecies; s++) {
-        // TODO: Dividing by nmol_species[s] here would apply the 1/N_i prefactor directly in C++ once postprocessing is updated.
+        // per-molecule MSD: divide by the number of molecules N_i of species s
+        const double norm = nsamp[i][idx] * static_cast<double>(MAX(nmol_species[s], 1));
         if (flag_Dxyz) {
-          fprintf(fp1, format, PosC_iix_global[i][idx][s] / nsamp[i][idx] / 2.0);
-          fprintf(fp1, format, PosC_iiy_global[i][idx][s] / nsamp[i][idx] / 2.0);
-          fprintf(fp1, format, PosC_iiz_global[i][idx][s] / nsamp[i][idx] / 2.0);
+          fprintf(fp1, format, PosC_iix_global[i][idx][s] / norm / 2.0);
+          fprintf(fp1, format, PosC_iiy_global[i][idx][s] / norm / 2.0);
+          fprintf(fp1, format, PosC_iiz_global[i][idx][s] / norm / 2.0);
         }
-        fprintf(fp1, format, PosC_ii_global[i][idx][s] / nsamp[i][idx] / 6.0);
+        fprintf(fp1, format, PosC_ii_global[i][idx][s] / norm / 6.0);
       }
       fprintf(fp1, "\n");
     }

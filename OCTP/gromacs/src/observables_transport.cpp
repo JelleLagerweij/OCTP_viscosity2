@@ -1,3 +1,11 @@
+/*
+ * OCTP - On-the-fly Calculation of Transport Properties
+ * Order-n module for GROMACS (https://www.gromacs.org/)
+ *
+ * This file is distributed under the GNU Lesser General Public License,
+ * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+ * directory.
+ */
 #include "observables_transport.h"
 
 #include <algorithm>
@@ -14,7 +22,7 @@
 
 #include "molecule_tracker.h"
 
-namespace octp
+namespace gmx
 {
 
 namespace
@@ -242,14 +250,15 @@ void DiffusivityObservable::writeOutput(const OrderNStepContext* ctx)
 
     std::fprintf(fp, "#NOTE: Time is in ps and MSDs are in nm^2 (1 nm^2/ps = 1e-6 m^2/s).\n");
     std::fprintf(fp,
-                 "#NOTE: Diffusion MSDs should be divided by N_i (molecules of species i); "
-                 "factors 6 (all) and 2 (x, y, z) are already applied.\n");
+                 "#NOTE: MSDs are per molecule: divided by N_i (molecules of species i, see "
+                 "#SPECIES_MOLECULES) and by 6 (all) or 2 (x, y, z); the slope d(MSD)/dt is the "
+                 "self-diffusivity D_i.\n");
     std::fprintf(fp, "#SPECIES_MOLECULES:");
     for (const auto& sp : tracker_->species())
     {
         std::fprintf(fp, " %s=%d", sp.name.c_str(), sp.numMolecules);
     }
-    std::fprintf(fp, "\n#Time\t");
+    std::fprintf(fp, "\n#MSD_DIVIDED_BY: N_i\n#Time\t");
     for (const auto& sp : tracker_->species())
     {
         if (writeXyz_)
@@ -279,13 +288,16 @@ void DiffusivityObservable::writeOutput(const OrderNStepContext* ctx)
             std::fprintf(fp, numFormat_.c_str(), tLag);
             for (int s = 0; s < nspec; ++s)
             {
+                // per-molecule MSD: divide by the number of molecules N_i of species s
+                const double norm =
+                        w * static_cast<double>(std::max(tracker_->species()[s].numMolecules, 1));
                 if (writeXyz_)
                 {
-                    std::fprintf(fp, numFormat_.c_str(), globalX[flat * nspec + s] / w / 2.0);
-                    std::fprintf(fp, numFormat_.c_str(), globalY[flat * nspec + s] / w / 2.0);
-                    std::fprintf(fp, numFormat_.c_str(), globalZ[flat * nspec + s] / w / 2.0);
+                    std::fprintf(fp, numFormat_.c_str(), globalX[flat * nspec + s] / norm / 2.0);
+                    std::fprintf(fp, numFormat_.c_str(), globalY[flat * nspec + s] / norm / 2.0);
+                    std::fprintf(fp, numFormat_.c_str(), globalZ[flat * nspec + s] / norm / 2.0);
                 }
-                std::fprintf(fp, numFormat_.c_str(), globalXyz[flat * nspec + s] / w / 6.0);
+                std::fprintf(fp, numFormat_.c_str(), globalXyz[flat * nspec + s] / norm / 6.0);
             }
             std::fprintf(fp, "\n");
         }
@@ -737,8 +749,10 @@ void OnsagerObservable::writeOutput(const OrderNStepContext* ctx)
     const double meanV = (numVolume_ > 0) ? (sumVolume_ / static_cast<double>(numVolume_)) : 0.0;
     std::fprintf(fp, "#NOTE: Time is in ps and Onsager MSDs are in nm^2.\n");
     std::fprintf(fp,
-                 "#NOTE: Divide slope d(MSD)/dt by N_total (%d) to obtain Lambda_ij (nm^2/ps), "
-                 "or divide by (V * k_B * T) for number-flux L_ij.\n",
+                 "#NOTE: MSDs have been divided by N_total (%d, sum of #SPECIES_MOLECULES) and by 6 "
+                 "(all) or 2 (x, y, z); the slope d(MSD)/dt is Lambda_ij (nm^2/ps). Multiply "
+                 "Lambda_ij by N_total / (V * k_B) for number-flux L_ij (forces -grad(mu_j/T), as in the "
+                 "OCTP LAMMPS plugin).\n",
                  tracker_->totalMolecules());
     std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\n", meanV);
     std::fprintf(fp, "#SPECIES_MOLECULES:");
@@ -746,7 +760,7 @@ void OnsagerObservable::writeOutput(const OrderNStepContext* ctx)
     {
         std::fprintf(fp, " %s=%d", sp.name.c_str(), sp.numMolecules);
     }
-    std::fprintf(fp, "\n#Time\t");
+    std::fprintf(fp, "\n#MSD_DIVIDED_BY: N_total\n#Time\t");
 
     const int   nspec = tracker_->numSpecies();
     const auto& specs = tracker_->species();
@@ -770,7 +784,9 @@ void OnsagerObservable::writeOutput(const OrderNStepContext* ctx)
     }
     std::fprintf(fp, "\n");
 
-    const auto rows = sampler_->collectRows();
+    // Lambda_ij MSD: divide by the total number of tracked molecules N_total
+    const double invTotMol = 1.0 / static_cast<double>(std::max(tracker_->totalMolecules(), 1));
+    const auto   rows      = sampler_->collectRows();
     for (const auto& row : rows)
     {
         std::fprintf(fp, numFormat_.c_str(), row.time);
@@ -779,9 +795,9 @@ void OnsagerObservable::writeOutput(const OrderNStepContext* ctx)
         {
             for (int s2 = s1; s2 < nspec; ++s2, ++pIdx)
             {
-                const double cx = row.values[3 * pIdx + 0];
-                const double cy = row.values[3 * pIdx + 1];
-                const double cz = row.values[3 * pIdx + 2];
+                const double cx = row.values[3 * pIdx + 0] * invTotMol;
+                const double cy = row.values[3 * pIdx + 1] * invTotMol;
+                const double cz = row.values[3 * pIdx + 2] * invTotMol;
                 if (writeXyz_)
                 {
                     std::fprintf(fp, numFormat_.c_str(), cx / 2.0);
@@ -1070,7 +1086,8 @@ void ViscosityObservable::writeOutput(const OrderNStepContext* ctx)
 
     std::fprintf(fp, "#NOTE: Time is in ps; divide slope d(MSD)/dt by temperature T (K) to obtain viscosity in Pa*s.\n");
     std::fprintf(fp, "#NOTE: MSDs have been divided by 2, 6, or 10 for direct component/isotropic averaging.\n");
-    std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\tMEAN_PRESSURE_BAR: %.10g\n", meanV, avgP);
+    std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\n", meanV);
+    std::fprintf(fp, "#MEAN_PRESSURE_BAR: %.10g\n", avgP);
     std::fprintf(fp,
                  "#Time\tMSD_xx\tMSD_yy\tMSD_zz\tMSD_xy\tMSD_xz\tMSD_yz\tMSD_off\tMSD_all\tMSD_all2\t"
                  "MSD_bulkvisc\n");
@@ -1159,4 +1176,4 @@ void ViscosityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
     }
 }
 
-} // namespace octp
+} // namespace gmx

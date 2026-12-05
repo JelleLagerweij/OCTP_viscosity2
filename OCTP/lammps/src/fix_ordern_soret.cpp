@@ -1,14 +1,10 @@
 /* ----------------------------------------------------------------------
-   LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
-   https://www.lammps.org/, Sandia National Laboratories
-   LAMMPS development team: developers@lammps.org
+   OCTP - On-the-fly Calculation of Transport Properties
+   plugin for LAMMPS (https://www.lammps.org/)
 
-   Copyright (2003) Sandia Corporation.  Under the terms of Contract
-   DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
-   certain rights in this software.  This software is distributed under
-   the GNU General Public License.
-
-   See the README file in the top-level LAMMPS directory.
+   This file is distributed under the GNU Lesser General Public License,
+   version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+   directory.
 
    Contributing authors:
      V. Jelle Lagerweij, Othonas A. Moultos, Thijs J. H. Vlugt
@@ -118,12 +114,20 @@ FixOrderNSoret::FixOrderNSoret(LAMMPS *lmp, int narg, char **arg) :
     hdr += KSPACE_NONCENTROID_WARN;
     kspace_warn_in_hdr = true;
   }
-  hdr += "#NOTE: Slopes yield unprimed heat-mass Onsager coefficients L_{i,q} "
-         "(subtract sum_j h_j * L_{i,j} using partial molar enthalpies h_j for reduced L'_{i,q}).\n"
-         "#NOTE: Cross-MSDs have been divided by (6 * volume * k_B) "
-         "(or 2 * volume * k_B per axis x, y, z).\n";
+  if (physical_units)
+    hdr += fmt::format("#NOTE: Time is in {0}; slopes d(MSD)/dt yield unprimed heat-mass Onsager "
+                       "coefficients L_iq in K/({1}*{0}) (multiply by {2:.6g} for K/(m*s)); "
+                       "subtract sum_j h_j * L_ij using partial molar enthalpies h_j for reduced "
+                       "L'_iq.\n",
+                       unit_time, unit_length, 1.0 / (si_length * si_time));
+  else
+    hdr += "#NOTE: Time is in lj reduced units; slopes d(MSD)/dt yield unprimed heat-mass Onsager "
+           "coefficients L_iq (subtract sum_j h_j * L_ij using partial molar enthalpies h_j for "
+           "reduced L'_iq).\n";
+  hdr +=
+      "#NOTE: Cross-MSDs have been divided by (6 * V * k_B) (or 2 * V * k_B per axis x, y, z).\n";
 
-  init_ordern_base("soret.dat", hdr.c_str());
+  init_ordern_base("soret.dat", hdr);
   allocate_ordern_vectors(6 + 3 * nspecies);
 
   memory->create(recdata, nrows, "ordern/soret:recdata");
@@ -450,12 +454,21 @@ void FixOrderNSoret::accumulate_correlation(int iblock, int ielem)
 
 /* ---------------------------------------------------------------------- */
 
+void FixOrderNSoret::write_header_metadata()
+{
+  // KSpace defined only after this fix was created: warn in the rewritten header
+  if (force->kspace && !kspace_warn_in_hdr) fputs(KSPACE_NONCENTROID_WARN, fp1);
+  write_volume_line();
+  write_species_line(nspecies, species_names, nmol_species);
+}
+
+/* ---------------------------------------------------------------------- */
+
 void FixOrderNSoret::write_output()
 {
   if (me != 0) return;
 
   begin_file_rewrite();
-  if (force->kspace && !kspace_warn_in_hdr) fprintf(fp1, "%s", KSPACE_NONCENTROID_WARN);
 
   fprintf(fp1, "#Time\t");
   for (int s = 0; s < nspecies; s++) {

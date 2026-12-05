@@ -1,4 +1,12 @@
 /*
+ * OCTP - On-the-fly Calculation of Transport Properties
+ * Order-n module for GROMACS (https://www.gromacs.org/)
+ *
+ * This file is distributed under the GNU Lesser General Public License,
+ * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+ * directory.
+ */
+/*
  * Decoupled observable interface for on-the-fly Order-n / multi-tau sampling in GROMACS.
  *
  * Colleagues adding a new property (e.g., box-strain elastic moduli, nematic director
@@ -28,10 +36,6 @@ namespace gmx
 class KeyValueTreeObject;
 class KeyValueTreeObjectBuilder;
 class MDAtoms;
-} // namespace gmx
-
-namespace octp
-{
 
 class MoleculeTracker;
 
@@ -95,6 +99,6 @@ public:
     virtual void broadcastCheckpoint(const gmx::MpiComm& ppComm) = 0;
 };
 
-} // namespace octp
+} // namespace gmx
 
 #endif // OCTP_GROMACS_ORDERN_OBSERVABLE_H

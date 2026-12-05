@@ -1,14 +1,10 @@
 /* ----------------------------------------------------------------------
-   LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
-   https://www.lammps.org/, Sandia National Laboratories
-   LAMMPS development team: developers@lammps.org
+   OCTP - On-the-fly Calculation of Transport Properties
+   plugin for LAMMPS (https://www.lammps.org/)
 
-   Copyright (2003) Sandia Corporation.  Under the terms of Contract
-   DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
-   certain rights in this software.  This software is distributed under
-   the GNU General Public License.
-
-   See the README file in the top-level LAMMPS directory.
+   This file is distributed under the GNU Lesser General Public License,
+   version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+   directory.
 
    Contributing authors:
      Seyed Hossein Jamali, Othonas A. Moultos, Thijs J. H. Vlugt,
@@ -79,13 +75,21 @@ FixOrderNThermalConductivity::FixOrderNThermalConductivity(LAMMPS *lmp, int narg
     hdr += KSPACE_NONCENTROID_WARN;
     kspace_warn_in_hdr = true;
   }
-  hdr += "#NOTE: MSDs should be divided by (temperature^2).\n"
-         "#NOTE: MSDs have been divided by 2.\n"
-         "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all";
-  if (flag_TCconv) hdr += "\tMSDconvect_x\tMSDconvect_y\tMSDconvect_z\tMSDconvect_all";
-  hdr += "\n";
+  if (physical_units)
+    hdr += fmt::format("#NOTE: Time is in {}; divide slope d(MSD)/dt by T^2 (K^2) and multiply by "
+                       "{:.6g} to obtain L_qq/T^2 in W/(m*K) (the thermal conductivity of a pure "
+                       "fluid; subtract the Dufour contribution in mixtures).\n",
+                       unit_time, si_energy / (si_length * si_time));
+  else
+    hdr += "#NOTE: Time is in lj reduced units; divide slope d(MSD)/dt by T^2 to obtain L_qq/T^2 "
+           "in lj reduced units.\n";
+  hdr += "#NOTE: MSDs have been divided by (2 * V * k_B) (MSD_x, MSD_y, MSD_z) or "
+         "(6 * V * k_B) (MSD_all).\n";
+  std::string columns = "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all";
+  if (flag_TCconv) columns += "\tMSDconvect_x\tMSDconvect_y\tMSDconvect_z\tMSDconvect_all";
+  columns += "\n";
 
-  init_ordern_base("thermconductivity.dat", hdr.c_str());
+  init_ordern_base("thermconductivity.dat", hdr, columns);
   allocate_ordern_vectors(6);
 
   memory->create(recdata, nrows, "ordern/thermal/conductivity:recdata");
@@ -170,12 +174,20 @@ void FixOrderNThermalConductivity::accumulate_correlation(int iblock, int ielem)
 
 /* ---------------------------------------------------------------------- */
 
+void FixOrderNThermalConductivity::write_header_metadata()
+{
+  // KSpace defined only after this fix was created: warn in the rewritten header
+  if (force->kspace && !kspace_warn_in_hdr) fputs(KSPACE_NONCENTROID_WARN, fp1);
+  write_volume_line();
+}
+
+/* ---------------------------------------------------------------------- */
+
 void FixOrderNThermalConductivity::write_output()
 {
   if (me != 0) return;
 
   begin_file_rewrite();
-  if (force->kspace && !kspace_warn_in_hdr) fprintf(fp1, "%s", KSPACE_NONCENTROID_WARN);
 
   double volume = domain->xprd * domain->yprd * domain->zprd;
   double coef = 1.0 / volume / 2.0 / boltz;

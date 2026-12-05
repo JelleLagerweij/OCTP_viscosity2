@@ -39,3 +39,7 @@ See [OCTP/gromacs/README.md](OCTP/gromacs/README.md) and documentation in [OCTP/
 ## Citation
 
 > Jamali SH, Wolff L, Becker TM, de Groen M, Ramdin M, Hartkamp R, Bardow A, Vlugt TJH, Moultos OA. OCTP: A Tool for On-the-Fly Calculation of Transport Properties of Fluids with the Order-n Algorithm in LAMMPS. *J. Chem. Inf. Model.* 2019, 59 (4), 1290–1294 (DOI: 10.1021/acs.jcim.8b00939).
+
+## License
+
+OCTP is distributed under the GNU Lesser General Public License, version 2.1 (LGPL-2.1); see [LICENSE](LICENSE). The `octp-pp` post-processing package (`OCTP/octp-pp`, git submodule) has its own license (MIT).
