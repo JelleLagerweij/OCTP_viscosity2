@@ -27,12 +27,14 @@
 
 #include "gromacs/domdec/domdec.h"
 #include "gromacs/fileio/warninp.h"
+#include "gromacs/mdlib/gmx_omp_nthreads.h"
 #include "gromacs/mdrunutility/mdmodulesnotifiers.h"
 #include "gromacs/mdtypes/commrec.h"
 #include "gromacs/mdtypes/imdmodule.h"
 #include "gromacs/mdtypes/imdpoptionprovider.h"
 #include "gromacs/mdtypes/imdpoptionprovider_helpers.h"
 #include "gromacs/mdtypes/imdoutputprovider.h"
+#include "gromacs/mdtypes/mdatoms.h"
 #include "gromacs/options/basicoptions.h"
 #include "gromacs/options/ioptionscontainerwithsections.h"
 #include "gromacs/options/optionsection.h"
@@ -437,7 +439,8 @@ public:
                                                      sig.mdAtoms,
                                                      sig.cr,
                                                      sig.cr->commMyGroup,
-                                                     tracker_.get() };
+                                                     tracker_.get(),
+                                                     sig.pressureIsGlobal };
 
                     for (auto& obs : observables_)
                     {
@@ -448,6 +451,10 @@ public:
                         if (isSampleStep(*obs, sig.step))
                         {
                             obs->sample(stepCtx);
+                        }
+                        if (sig.canFlush)
+                        {
+                            obs->flush(stepCtx.ppComm);
                         }
                         if (sig.step > cfg_.start
                             && ((sig.step % obs->outputEverySteps() == 0) || sig.isLastStep))
@@ -563,6 +570,57 @@ private:
 };
 
 } // namespace
+
+void computeOrderNLocalKineticEnergy(ArrayRef<const RVec> v,
+                                     const MDAtoms&       mdAtoms,
+                                     ArrayRef<const real> tcGroupNrdf,
+                                     tensor               outEkin)
+{
+    const int nthread = std::max(1, gmx_omp_nthreads_get(ModuleMultiThread::Update));
+    std::vector<double> threadSums(static_cast<std::size_t>(nthread) * DIM * DIM, 0.0);
+
+#pragma omp parallel for num_threads(nthread) schedule(static)
+    for (int th = 0; th < nthread; ++th)
+    {
+        const int start = (th * mdAtoms.numHomeAtoms) / nthread;
+        const int end   = ((th + 1) * mdAtoms.numHomeAtoms) / nthread;
+        double*   sum   = threadSums.data() + static_cast<std::size_t>(th) * DIM * DIM;
+        int       gt    = 0;
+        for (int n = start; n < end; ++n)
+        {
+            if (!mdAtoms.cTC.empty())
+            {
+                gt = mdAtoms.cTC[n];
+            }
+            if (!tcGroupNrdf.empty() && tcGroupNrdf[gt] <= 0)
+            {
+                continue;
+            }
+            const double     hm = 0.5 * static_cast<double>(mdAtoms.massT[n]);
+            const gmx::RVec& vn = v[n];
+            for (int m = 0; m < DIM; ++m)
+            {
+                for (int d = 0; d < DIM; ++d)
+                {
+                    sum[m * DIM + d] += hm * static_cast<double>(vn[m]) * static_cast<double>(vn[d]);
+                }
+            }
+        }
+    }
+
+    for (int m = 0; m < DIM; ++m)
+    {
+        for (int d = 0; d < DIM; ++d)
+        {
+            double total = 0.0;
+            for (int th = 0; th < nthread; ++th)
+            {
+                total += threadSums[static_cast<std::size_t>(th) * DIM * DIM + m * DIM + d];
+            }
+            outEkin[m][d] = static_cast<real>(total);
+        }
+    }
+}
 
 bool orderNModuleIsActive(const KeyValueTreeObject* params)
 {

@@ -65,6 +65,7 @@ struct OrderNStepContext
     const t_commrec*                      cr;
     const gmx::MpiComm&                   ppComm; // PP-rank communicator
     const MoleculeTracker*                moleculeTracker;
+    bool                                  pressureIsGlobal = true; //!< False when pres/totalVirial are rank-local
 };
 
 class IOrderNObservable
@@ -90,6 +91,8 @@ public:
 
     virtual void setup(const OrderNSetupContext& ctx) = 0;
     virtual void sample(const OrderNStepContext& ctx) = 0;
+    //! Collective across PP ranks on synchronized steps (bGStat / last step) to flush deferred reductions.
+    virtual void flush(const gmx::MpiComm& /*ppComm*/) {}
     virtual void writeOutput(const OrderNStepContext* ctx) = 0;
 
     // Collective across PP ranks before Rank 0 serializes checkpoint data into the .cpt file.

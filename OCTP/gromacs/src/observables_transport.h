@@ -14,6 +14,7 @@
 #ifndef GMX_APPLIED_FORCES_ORDERN_OBSERVABLES_TRANSPORT_H
 #define GMX_APPLIED_FORCES_ORDERN_OBSERVABLES_TRANSPORT_H
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -184,28 +185,53 @@ public:
 
     void setup(const OrderNSetupContext& ctx) override;
     void sample(const OrderNStepContext& ctx) override;
+    void flush(const gmx::MpiComm& ppComm) override;
     void writeOutput(const OrderNStepContext* ctx) override;
 
+    void prepareCheckpoint(const gmx::MpiComm& ppComm) override;
     void writeCheckpoint(gmx::KeyValueTreeObjectBuilder builder) const override;
     void readCheckpointOnMain(const gmx::KeyValueTreeObject& tree) override;
     void broadcastCheckpoint(const gmx::MpiComm& ppComm) override;
 
 private:
+    static constexpr int         c_numChannels       = 10;
+    static constexpr std::size_t c_maxBufferedPanels = 256;
+
     int64_t                        sampleEvery_ = 2;
     int64_t                        outputEvery_ = 10000;
+    double                         dt_          = 0.002;
     std::string                    filename_;
     std::string                    numFormat_   = " %g";
     std::string                    title_;
-    double                         sumP_        = 0.0;
-    double                         sumVolume_   = 0.0;
-    int64_t                        numP_        = 0;
-    std::unique_ptr<OrderNSampler> sampler_;
 
-    bool               hasPendingCkpt_ = false;
-    OrderNSamplerState pendingCkpt_;
-    double             pendingSumP_    = 0.0;
-    double             pendingSumV_    = 0.0;
-    int64_t            pendingNumP_    = 0;
+    // Per-PP-rank local Simpson 1/3 integration state (linear across ranks; reduced in batches).
+    int64_t                            localIcount_         = -1;
+    std::array<double, c_numChannels>  localSimpf0_         = {};
+    std::array<double, c_numChannels>  localSimpf1_         = {};
+    double                             localPendingSumP_    = 0.0;
+    int64_t                            localPendingSamples_ = 0;
+    std::vector<double>                pendingIncrements_;
+
+    // Main-rank running integral, averages, and Order-n correlator.
+    std::array<double, c_numChannels>  globalRint_ = {};
+    double                             sumP_       = 0.0;
+    double                             sumVolume_  = 0.0;
+    int64_t                            numP_       = 0;
+    std::unique_ptr<OrderNSampler>     sampler_;
+
+    // Staged global Simpson boundary values filled collectively in prepareCheckpoint().
+    std::array<double, c_numChannels>  stagedGlobalSimpf0_ = {};
+    std::array<double, c_numChannels>  stagedGlobalSimpf1_ = {};
+
+    bool                               hasPendingCkpt_ = false;
+    OrderNSamplerState                 pendingCkpt_;
+    int64_t                            pendingIcount_  = -1;
+    std::array<double, c_numChannels>  pendingRint_    = {};
+    std::array<double, c_numChannels>  pendingSimpf0_  = {};
+    std::array<double, c_numChannels>  pendingSimpf1_  = {};
+    double                             pendingSumP_    = 0.0;
+    double                             pendingSumV_    = 0.0;
+    int64_t                            pendingNumP_    = 0;
 };
 
 } // namespace gmx

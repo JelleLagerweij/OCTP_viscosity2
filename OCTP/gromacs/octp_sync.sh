@@ -173,6 +173,15 @@ def hook_mdmodules_cpp(s: str) -> str:
 def hook_md_cpp(s: str) -> str:
     s = replace_once(
         s,
+        "    tensor    force_vir = { { 0 } }, shake_vir = { { 0 } }, total_vir = { { 0 } }, pres = { { 0 } };\n",
+        "    tensor    force_vir = { { 0 } }, shake_vir = { { 0 } }, total_vir = { { 0 } }, pres = { { 0 } };\n"
+        "    tensor    orderNPrevHalfStepEkin = { { 0 } };\n"
+        "    bool      haveOrderNPrevHalfEkin = false;\n",
+        "md.cpp:orderNPrevHalfStepEkin",
+    )
+
+    s = replace_once(
+        s,
         "        const bool bCalcEnerStep = do_per_step(step, outputControl.nstcalcenergy);\n"
         "        const bool bCalcVir      = [&]() -> bool\n"
         "        {\n"
@@ -190,7 +199,15 @@ def hook_md_cpp(s: str) -> str:
         "            {\n"
         "                return bCalcEnerStep || needEnergyAndVirial || doPressureCoupling(step);\n"
         "            }\n"
-        "        }();",
+        "        }();\n\n"
+        "        const bool bCalcEner = bCalcEnerStep || needEnergyAndVirial;\n\n"
+        "        // bCalcEner is only here for when the last step is not a multiple of nstfep\n"
+        "        const bool computeDHDL = ((ir->efep != FreeEnergyPerturbationType::No || ir->bSimTemp)\n"
+        "                                  && (do_per_step(step, nstfep) || bCalcEner));\n\n"
+        "        /* Do we need global communication ? */\n"
+        "        const bool bGStat =\n"
+        "                (bCalcVir || bCalcEner || bStopCM || do_per_step(step, nstglobalcomm)\n"
+        "                 || (EI_VV(ir->eI) && inputrecNvtTrotter(ir) && do_per_step(step - 1, nstglobalcomm)));",
         "        bool mdModuleNeedVirial     = false;\n"
         "        bool mdModuleNeedVirialNext = false;\n"
         "        bool mdModuleNeedHostX      = false;\n"
@@ -198,27 +215,52 @@ def hook_md_cpp(s: str) -> str:
         "                MDModulesStepWorkSignal{ step, &mdModuleNeedVirial, &mdModuleNeedHostX });\n"
         "        mdModulesNotifiers_.simulationRunNotifier_.notify(\n"
         "                MDModulesStepWorkSignal{ step + 1, &mdModuleNeedVirialNext, nullptr });\n\n"
+        "        tensor orderNVvLocalEkin     = { { 0 } };\n"
+        "        bool   haveOrderNVvLocalEkin = false;\n"
+        "        tensor orderNLocalPres       = { { 0 } };\n"
+        "        tensor orderNLocalVir        = { { 0 } };\n"
+        "        bool   useOrderNLocalP       = false;\n\n"
         "        const bool bCalcEnerStep = do_per_step(step, outputControl.nstcalcenergy);\n"
-        "        const bool bCalcVir      = [&]() -> bool\n"
+        "        const bool bCalcVirCore  = [&]() -> bool\n"
         "        {\n"
         "            auto doPressureCoupling = [ir](int64_t s) -> bool\n"
         "            {\n"
         "                return ir->pressureCouplingOptions.epc != PressureCoupling::No\n"
         "                       && do_per_step(s, ir->pressureCouplingOptions.nstpcouple);\n"
         "            };\n"
-        "            if (EI_VV(ir->eI))\n"
+        "            if (EI_VV(ir->eI) && (!bInitStep))\n"
         "            {\n"
-        "                return bCalcEnerStep || needEnergyAndVirial || mdModuleNeedVirial\n"
-        "                       || mdModuleNeedVirialNext || doPressureCoupling(step)\n"
-        "                       || (!bInitStep && doPressureCoupling(step - 1));\n"
+        "                return bCalcEnerStep || needEnergyAndVirial || doPressureCoupling(step)\n"
+        "                       || doPressureCoupling(step - 1);\n"
         "            }\n"
         "            else\n"
         "            {\n"
-        "                return bCalcEnerStep || needEnergyAndVirial || mdModuleNeedVirial\n"
-        "                       || doPressureCoupling(step);\n"
+        "                return bCalcEnerStep || needEnergyAndVirial || doPressureCoupling(step);\n"
         "            }\n"
-        "        }();",
-        "md.cpp:bCalcVir",
+        "        }();\n\n"
+        "        // When safe, decouple module-only virial steps from bGStat so each PP rank\n"
+        "        // integrates its local pressure via Simpson 1/3 without per-step MPI_Allreduce.\n"
+        "        const bool canDeferModuleVirial =\n"
+        "                !bFirstStep && !fr_->haveBoxDeformation && (ir->cos_accel == 0.0_real)\n"
+        "                && (!EI_VV(ir->eI) || (ir->eI == IntegrationAlgorithm::VV && !bTrotter))\n"
+        "                && (EI_VV(ir->eI) || haveOrderNPrevHalfEkin);\n"
+        "        // TODO(OCTP/GPU): GROMACS currently disables GPU force reduction (useGpuFBufferOps)\n"
+        "        // and MD GPU Graphs on any computeVirial step, forcing full D2H copies of x, f, and\n"
+        "        // v plus H2D upload of f. Moving atomic-virial and kinetic-energy tensor reductions\n"
+        "        // into GROMACS's GPU force-reduction and UpdateConstrainGpu kernels would avoid\n"
+        "        // those PCIe round-trips and keep viscosity sampling GPU-resident.\n"
+        "        const bool bCalcVir = bCalcVirCore || mdModuleNeedVirial\n"
+        "                              || (EI_VV(ir->eI) && !canDeferModuleVirial && mdModuleNeedVirialNext);\n\n"
+        "        const bool bCalcEner = bCalcEnerStep || needEnergyAndVirial;\n\n"
+        "        // bCalcEner is only here for when the last step is not a multiple of nstfep\n"
+        "        const bool computeDHDL = ((ir->efep != FreeEnergyPerturbationType::No || ir->bSimTemp)\n"
+        "                                  && (do_per_step(step, nstfep) || bCalcEner));\n\n"
+        "        /* Do we need global communication ? */\n"
+        "        const bool bGStat =\n"
+        "                (bCalcVirCore || (mdModuleNeedVirial && !canDeferModuleVirial) || bCalcEner\n"
+        "                 || bStopCM || do_per_step(step, nstglobalcomm)\n"
+        "                 || (EI_VV(ir->eI) && inputrecNvtTrotter(ir) && do_per_step(step - 1, nstglobalcomm)));",
+        "md.cpp:bCalcVir_bGStat",
     )
 
     s = replace_once(
@@ -248,11 +290,21 @@ def hook_md_cpp(s: str) -> str:
         s,
         "        const bool needHalfStepKineticEnergy =\n"
         "                (!EI_VV(ir->eI) && (do_per_step(step + 1, nstglobalcomm) || step_rel + 1 == ir->nsteps));\n",
+        "        const bool canDeferModuleVirialNext =\n"
+        "                !fr_->haveBoxDeformation && (ir->cos_accel == 0.0_real) && !EI_VV(ir->eI);\n"
         "        const bool needHalfStepKineticEnergy =\n"
         "                (!EI_VV(ir->eI)\n"
         "                 && (do_per_step(step + 1, nstglobalcomm) || step_rel + 1 == ir->nsteps\n"
-        "                     || mdModuleNeedVirialNext));\n",
+        "                     || (mdModuleNeedVirialNext && !canDeferModuleVirialNext)));\n",
         "md.cpp:needHalfStepKineticEnergy",
+    )
+
+    s = replace_once(
+        s,
+        "                        && !needHalfStepKineticEnergy && !runScheduleWork_->stepWork.copyXFromGpuForIO\n",
+        "                        && !needHalfStepKineticEnergy && !mdModuleNeedVirialNext\n"
+        "                        && !runScheduleWork_->stepWork.copyXFromGpuForIO\n",
+        "md.cpp:canUseMdGpuGraphThisStep",
     )
 
     s = replace_once(
@@ -306,6 +358,15 @@ def hook_md_cpp(s: str) -> str:
         "                                     bRerunMD,\n"
         "                                     bLastStep,\n"
         "                                     mdrunOptions_.writeConfout);\n"
+        "            if (EI_VV(ir->eI) && mdModuleNeedVirial && !bGStat)\n"
+        "            {\n"
+        "                computeOrderNLocalKineticEnergy(\n"
+        "                        makeConstArrayRef(state_->v),\n"
+        "                        *mdAtoms_,\n"
+        "                        constArrayRefFromArray(ir->opts.nrdf, ir->opts.ngtc),\n"
+        "                        orderNVvLocalEkin);\n"
+        "                haveOrderNVvLocalEkin = true;\n"
+        "            }\n"
         "            mdModulesNotifiers_.simulationRunNotifier_.notify(\n"
         "                    MDModulesCoordinatesReadySignal{ step,\n"
         "                                                     t,\n"
@@ -319,6 +380,83 @@ def hook_md_cpp(s: str) -> str:
 
     s = replace_once(
         s,
+        "                if (bGStat || needHalfStepKineticEnergy || bDoReplEx)\n"
+        "                {\n"
+        "                    stateGpu->copyVelocitiesFromGpu(state_->v, AtomLocality::Local);\n"
+        "                    stateGpu->waitVelocitiesReadyOnHost(AtomLocality::Local);\n"
+        "                }\n"
+        "            }\n\n"
+        "            if (bGStat || needHalfStepKineticEnergy || doInterSimSignal)\n",
+        "                const bool needLocalVForOrderN =\n"
+        "                        !EI_VV(ir->eI)\n"
+        "                        && ((mdModuleNeedVirial && !bGStat) || mdModuleNeedVirialNext);\n"
+        "                if (bGStat || needHalfStepKineticEnergy || bDoReplEx || needLocalVForOrderN)\n"
+        "                {\n"
+        "                    stateGpu->copyVelocitiesFromGpu(state_->v, AtomLocality::Local);\n"
+        "                    stateGpu->waitVelocitiesReadyOnHost(AtomLocality::Local);\n"
+        "                }\n"
+        "            }\n\n"
+        "            if (!EI_VV(ir->eI) && ((mdModuleNeedVirial && !bGStat) || mdModuleNeedVirialNext))\n"
+        "            {\n"
+        "                tensor currHalfStepEkin = { { 0 } };\n"
+        "                computeOrderNLocalKineticEnergy(\n"
+        "                        makeConstArrayRef(state_->v),\n"
+        "                        *mdAtoms_,\n"
+        "                        constArrayRefFromArray(ir->opts.nrdf, ir->opts.ngtc),\n"
+        "                        currHalfStepEkin);\n"
+        "                if (mdModuleNeedVirial && !bGStat)\n"
+        "                {\n"
+        "                    GMX_RELEASE_ASSERT(\n"
+        "                            haveOrderNPrevHalfEkin,\n"
+        "                            \"Missing previous half-step kinetic energy for deferred Order-n pressure.\");\n"
+        "                    Matrix3x3 localEkin =\n"
+        "                            (createMatrix3x3FromLegacyMatrix(orderNPrevHalfStepEkin)\n"
+        "                             + createMatrix3x3FromLegacyMatrix(currHalfStepEkin))\n"
+        "                            * 0.5_real;\n"
+        "                    m_add(force_vir, shake_vir, orderNLocalVir);\n"
+        "                    Matrix3x3 localPresMat;\n"
+        "                    calc_pres(fr_->pbcType,\n"
+        "                              ir->nwall,\n"
+        "                              lastbox,\n"
+        "                              localEkin,\n"
+        "                              createMatrix3x3FromLegacyMatrix(orderNLocalVir),\n"
+        "                              &localPresMat);\n"
+        "                    fillLegacyMatrix(localPresMat, orderNLocalPres);\n"
+        "                    useOrderNLocalP = true;\n"
+        "                }\n"
+        "                if (mdModuleNeedVirialNext)\n"
+        "                {\n"
+        "                    copy_mat(currHalfStepEkin, orderNPrevHalfStepEkin);\n"
+        "                    haveOrderNPrevHalfEkin = true;\n"
+        "                }\n"
+        "                else\n"
+        "                {\n"
+        "                    haveOrderNPrevHalfEkin = false;\n"
+        "                }\n"
+        "            }\n"
+        "            else if (!EI_VV(ir->eI))\n"
+        "            {\n"
+        "                haveOrderNPrevHalfEkin = false;\n"
+        "            }\n"
+        "            else if (haveOrderNVvLocalEkin)\n"
+        "            {\n"
+        "                m_add(force_vir, shake_vir, orderNLocalVir);\n"
+        "                Matrix3x3 localPresMat;\n"
+        "                calc_pres(fr_->pbcType,\n"
+        "                          ir->nwall,\n"
+        "                          lastbox,\n"
+        "                          createMatrix3x3FromLegacyMatrix(orderNVvLocalEkin),\n"
+        "                          createMatrix3x3FromLegacyMatrix(orderNLocalVir),\n"
+        "                          &localPresMat);\n"
+        "                fillLegacyMatrix(localPresMat, orderNLocalPres);\n"
+        "                useOrderNLocalP = true;\n"
+        "            }\n\n"
+        "            if (bGStat || needHalfStepKineticEnergy || doInterSimSignal)\n",
+        "md.cpp:localOrderNPressure",
+    )
+
+    s = replace_once(
+        s,
         "        if (bDoExpanded)\n"
         "        {\n"
         "            /* Have to do this part _after_ outputting the logfile and the edr file */\n",
@@ -326,9 +464,11 @@ def hook_md_cpp(s: str) -> str:
         "                MDModulesEndOfStepSignal{ step,\n"
         "                                          t,\n"
         "                                          static_cast<bool>(bLastStep),\n"
+        "                                          !useOrderNLocalP,\n"
+        "                                          bGStat || static_cast<bool>(bLastStep),\n"
         "                                          lastbox,\n"
-        "                                          pres,\n"
-        "                                          total_vir,\n"
+        "                                          useOrderNLocalP ? orderNLocalPres : pres,\n"
+        "                                          useOrderNLocalP ? orderNLocalVir : total_vir,\n"
         "                                          makeConstArrayRef(state_->x),\n"
         "                                          *mdAtoms_,\n"
         "                                          cr_ });\n"
@@ -336,6 +476,25 @@ def hook_md_cpp(s: str) -> str:
         "        {\n"
         "            /* Have to do this part _after_ outputting the logfile and the edr file */\n",
         "md.cpp:MDModulesEndOfStepSignal",
+    )
+
+    s = replace_once(
+        s,
+        "        if (bDoReplEx)\n"
+        "        {\n"
+        "            bExchanged =\n"
+        "                    replica_exchange(fpLog_, cr_, ms_, repl_ex, stateGlobal_, enerd_, state_, step, t);\n"
+        "        }\n",
+        "        if (bDoReplEx)\n"
+        "        {\n"
+        "            bExchanged =\n"
+        "                    replica_exchange(fpLog_, cr_, ms_, repl_ex, stateGlobal_, enerd_, state_, step, t);\n"
+        "            if (bExchanged)\n"
+        "            {\n"
+        "                haveOrderNPrevHalfEkin = false;\n"
+        "            }\n"
+        "        }\n",
+        "md.cpp:resetHalfStepEkinOnReplEx",
     )
     return s
 

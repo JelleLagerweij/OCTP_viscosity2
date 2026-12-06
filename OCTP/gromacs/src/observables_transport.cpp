@@ -1195,63 +1195,174 @@ ViscosityObservable::ViscosityObservable(int64_t sampleEvery, int64_t outputEver
 
 void ViscosityObservable::setup(const OrderNSetupContext& ctx)
 {
+    dt_        = ctx.dt;
     numFormat_ = " " + ctx.numberFormat;
     title_     = ctx.title;
+
+    localIcount_         = -1;
+    localSimpf0_.fill(0.0);
+    localSimpf1_.fill(0.0);
+    localPendingSumP_    = 0.0;
+    localPendingSamples_ = 0;
+    pendingIncrements_.clear();
+
+    globalRint_.fill(0.0);
     sumP_      = 0.0;
     sumVolume_ = 0.0;
     numP_      = 0;
+    stagedGlobalSimpf0_.fill(0.0);
+    stagedGlobalSimpf1_.fill(0.0);
 
     if (ctx.simComm.isMainRank())
     {
+        // Composite Simpson 1/3 integration runs locally on each PP rank and only completed panel
+        // increments are reduced in batches, so OrderNSampler receives pre-integrated values at
+        // spacing 2 * sampleEvery_ * dt.
         sampler_ = std::make_unique<OrderNSampler>(ctx.numBlocks,
                                                    ctx.blockElements,
-                                                   static_cast<double>(sampleEvery_) * ctx.dt,
+                                                   2.0 * static_cast<double>(sampleEvery_) * ctx.dt,
                                                    OrderNCorrelationMode::AutoMSD,
-                                                   10,
+                                                   c_numChannels,
                                                    1,
-                                                   /*simpsonChannels=*/10,
+                                                   /*simpsonChannels=*/0,
                                                    /*trackLinearDrift=*/true);
     }
 }
 
 void ViscosityObservable::sample(const OrderNStepContext& ctx)
 {
-    if (!ctx.ppComm.isMainRank() || sampler_ == nullptr)
+    double channels[c_numChannels] = {};
+    // On bGStat steps ctx.pres is already the global sum, so only main rank contributes it;
+    // on deferred steps every PP rank contributes its own unreduced local pressure tensor.
+    if (!ctx.pressureIsGlobal || ctx.ppComm.isMainRank())
+    {
+        const double pxx = static_cast<double>(ctx.pres[XX][XX]);
+        const double pyy = static_cast<double>(ctx.pres[YY][YY]);
+        const double pzz = static_cast<double>(ctx.pres[ZZ][ZZ]);
+        const double pxy = 0.5 * (static_cast<double>(ctx.pres[XX][YY]) + static_cast<double>(ctx.pres[YY][XX]));
+        const double pxz = 0.5 * (static_cast<double>(ctx.pres[XX][ZZ]) + static_cast<double>(ctx.pres[ZZ][XX]));
+        const double pyz = 0.5 * (static_cast<double>(ctx.pres[YY][ZZ]) + static_cast<double>(ctx.pres[ZZ][YY]));
+
+        const double pIso = (pxx + pyy + pzz) / 3.0;
+        channels[0]       = pxx - pIso;
+        channels[1]       = pyy - pIso;
+        channels[2]       = pzz - pIso;
+        channels[3]       = pxy;
+        channels[4]       = pxz;
+        channels[5]       = pyz;
+        // Franco & Firoozabadi (2023) pairwise diagonal shear components:
+        channels[6] = 0.5 * (pxx - pyy);
+        channels[7] = 0.5 * (pyy - pzz);
+        channels[8] = 0.5 * (pzz - pxx);
+        channels[9] = pIso;
+    }
+
+    localPendingSumP_ += channels[9];
+    ++localPendingSamples_;
+    if (ctx.ppComm.isMainRank())
+    {
+        sumVolume_ += boxVolumeNm3(ctx.box);
+        ++numP_;
+    }
+
+    ++localIcount_;
+    if (localIcount_ == 0)
+    {
+        for (int k = 0; k < c_numChannels; ++k)
+        {
+            localSimpf0_[k] = channels[k];
+            localSimpf1_[k] = 0.0;
+        }
+        pendingIncrements_.insert(pendingIncrements_.end(), c_numChannels, 0.0);
+    }
+    else if ((localIcount_ % 2) == 1)
+    {
+        for (int k = 0; k < c_numChannels; ++k)
+        {
+            localSimpf1_[k] = channels[k];
+        }
+    }
+    else
+    {
+        // Base panel width is 2 * sampleEvery_ * dt; Simpson 1/3 weight is (panel width) / 6.
+        const double      weight = (2.0 * static_cast<double>(sampleEvery_) * dt_) / 6.0;
+        const std::size_t base   = pendingIncrements_.size();
+        pendingIncrements_.resize(base + c_numChannels);
+        for (int k = 0; k < c_numChannels; ++k)
+        {
+            pendingIncrements_[base + k] =
+                    weight * (localSimpf0_[k] + 4.0 * localSimpf1_[k] + channels[k]);
+            localSimpf0_[k] = channels[k];
+            localSimpf1_[k] = 0.0;
+        }
+    }
+
+    if (pendingIncrements_.size() >= c_maxBufferedPanels * c_numChannels)
+    {
+        flush(ctx.ppComm);
+    }
+}
+
+void ViscosityObservable::flush(const gmx::MpiComm& ppComm)
+{
+    if (pendingIncrements_.empty() && localPendingSamples_ == 0)
     {
         return;
     }
 
-    const double pxx = static_cast<double>(ctx.pres[XX][XX]);
-    const double pyy = static_cast<double>(ctx.pres[YY][YY]);
-    const double pzz = static_cast<double>(ctx.pres[ZZ][ZZ]);
-    const double pxy = 0.5 * (static_cast<double>(ctx.pres[XX][YY]) + static_cast<double>(ctx.pres[YY][XX]));
-    const double pxz = 0.5 * (static_cast<double>(ctx.pres[XX][ZZ]) + static_cast<double>(ctx.pres[ZZ][XX]));
-    const double pyz = 0.5 * (static_cast<double>(ctx.pres[YY][ZZ]) + static_cast<double>(ctx.pres[ZZ][YY]));
+    const std::size_t nPanels = pendingIncrements_.size() / c_numChannels;
+    pendingIncrements_.push_back(localPendingSumP_);
+    const std::size_t totalDoubles = pendingIncrements_.size();
 
-    const double pIso = (pxx + pyy + pzz) / 3.0;
-    double       channels[10];
-    channels[0] = pxx - pIso;
-    channels[1] = pyy - pIso;
-    channels[2] = pzz - pIso;
-    channels[3] = pxy;
-    channels[4] = pxz;
-    channels[5] = pyz;
-    // Franco & Firoozabadi (2023) pairwise diagonal shear components:
-    channels[6] = 0.5 * (pxx - pyy);
-    channels[7] = 0.5 * (pyy - pzz);
-    channels[8] = 0.5 * (pzz - pxx);
-    channels[9] = pIso;
+    std::vector<double> reduced;
+#if GMX_MPI
+    if (ppComm.size() > 1)
+    {
+        if (ppComm.isMainRank())
+        {
+            reduced.assign(totalDoubles, 0.0);
+        }
+        MPI_Reduce(pendingIncrements_.data(),
+                   ppComm.isMainRank() ? reduced.data() : nullptr,
+                   static_cast<int>(totalDoubles),
+                   MPI_DOUBLE,
+                   MPI_SUM,
+                   0,
+                   ppComm.comm());
+    }
+    else
+#endif
+    {
+        reduced = pendingIncrements_;
+    }
 
-    sumP_ += pIso;
-    sumVolume_ += boxVolumeNm3(ctx.box);
-    ++numP_;
+    pendingIncrements_.clear();
+    localPendingSumP_    = 0.0;
+    localPendingSamples_ = 0;
 
-    sampler_->push(channels, 10);
+    if (ppComm.isMainRank() && sampler_ != nullptr)
+    {
+        sumP_ += reduced[nPanels * c_numChannels];
+        for (std::size_t p = 0; p < nPanels; ++p)
+        {
+            const double* inc = reduced.data() + p * c_numChannels;
+            for (int k = 0; k < c_numChannels; ++k)
+            {
+                globalRint_[k] += inc[k];
+            }
+            sampler_->push(globalRint_.data(), c_numChannels);
+        }
+    }
 }
 
 void ViscosityObservable::writeOutput(const OrderNStepContext* ctx)
 {
-    if (ctx == nullptr || !ctx->ppComm.isMainRank() || sampler_ == nullptr || numP_ <= 0)
+    if (ctx == nullptr)
+    {
+        return;
+    }
+    flush(ctx->ppComm);
+    if (!ctx->ppComm.isMainRank() || sampler_ == nullptr || numP_ <= 0)
     {
         return;
     }
@@ -1316,6 +1427,47 @@ void ViscosityObservable::writeOutput(const OrderNStepContext* ctx)
     commitAtomicTempFile(fp, tmpPath, filename_);
 }
 
+void ViscosityObservable::prepareCheckpoint(const gmx::MpiComm& ppComm)
+{
+    // Flush all completed panels into sampler_ on main rank, then sum the in-flight Simpson
+    // endpoints (simpf0, simpf1) onto main rank so restarts remain valid for any PP rank count.
+    flush(ppComm);
+
+    double localBuf[2 * c_numChannels];
+    for (int k = 0; k < c_numChannels; ++k)
+    {
+        localBuf[k]                 = localSimpf0_[k];
+        localBuf[c_numChannels + k] = localSimpf1_[k];
+    }
+
+    double globalBuf[2 * c_numChannels] = {};
+#if GMX_MPI
+    if (ppComm.size() > 1)
+    {
+        MPI_Reduce(localBuf,
+                   ppComm.isMainRank() ? globalBuf : nullptr,
+                   2 * c_numChannels,
+                   MPI_DOUBLE,
+                   MPI_SUM,
+                   0,
+                   ppComm.comm());
+    }
+    else
+#endif
+    {
+        std::copy_n(localBuf, 2 * c_numChannels, globalBuf);
+    }
+
+    if (ppComm.isMainRank())
+    {
+        for (int k = 0; k < c_numChannels; ++k)
+        {
+            stagedGlobalSimpf0_[k] = globalBuf[k];
+            stagedGlobalSimpf1_[k] = globalBuf[c_numChannels + k];
+        }
+    }
+}
+
 void ViscosityObservable::writeCheckpoint(gmx::KeyValueTreeObjectBuilder builder) const
 {
     if (sampler_ == nullptr)
@@ -1326,6 +1478,14 @@ void ViscosityObservable::writeCheckpoint(gmx::KeyValueTreeObjectBuilder builder
     builder.addValue<double>("sumP", sumP_);
     builder.addValue<double>("sumV", sumVolume_);
     builder.addValue<int64_t>("numP", numP_);
+    builder.addValue<int64_t>("localIcount", localIcount_);
+    writeDoubleVec(builder, "globalRint", std::vector<double>(globalRint_.begin(), globalRint_.end()));
+    writeDoubleVec(builder,
+                   "simpf0",
+                   std::vector<double>(stagedGlobalSimpf0_.begin(), stagedGlobalSimpf0_.end()));
+    writeDoubleVec(builder,
+                   "simpf1",
+                   std::vector<double>(stagedGlobalSimpf1_.begin(), stagedGlobalSimpf1_.end()));
     writeInt64Vec(builder, "ints", s.ints);
     writeDoubleVec(builder, "reals", s.reals);
 }
@@ -1340,17 +1500,62 @@ void ViscosityObservable::readCheckpointOnMain(const gmx::KeyValueTreeObject& tr
     pendingSumP_       = tree["sumP"].cast<double>();
     pendingSumV_       = tree["sumV"].cast<double>();
     pendingNumP_       = tree["numP"].cast<int64_t>();
+    pendingIcount_     = tree.keyExists("localIcount") ? tree["localIcount"].cast<int64_t>() : -1;
+    pendingRint_.fill(0.0);
+    pendingSimpf0_.fill(0.0);
+    pendingSimpf1_.fill(0.0);
+    if (tree.keyExists("globalRint"))
+    {
+        const auto v = readDoubleVec(tree, "globalRint");
+        std::copy_n(v.begin(), std::min<std::size_t>(v.size(), c_numChannels), pendingRint_.begin());
+    }
+    if (tree.keyExists("simpf0"))
+    {
+        const auto v = readDoubleVec(tree, "simpf0");
+        std::copy_n(v.begin(), std::min<std::size_t>(v.size(), c_numChannels), pendingSimpf0_.begin());
+    }
+    if (tree.keyExists("simpf1"))
+    {
+        const auto v = readDoubleVec(tree, "simpf1");
+        std::copy_n(v.begin(), std::min<std::size_t>(v.size(), c_numChannels), pendingSimpf1_.begin());
+    }
     pendingCkpt_.ints  = readInt64Vec(tree, "ints");
     pendingCkpt_.reals = readDoubleVec(tree, "reals");
 }
 
 void ViscosityObservable::broadcastCheckpoint(const gmx::MpiComm& ppComm)
 {
-    if (ppComm.isMainRank() && hasPendingCkpt_ && sampler_ != nullptr)
+    int     hasCkpt = hasPendingCkpt_ ? 1 : 0;
+    int64_t icount  = pendingIcount_;
+#if GMX_MPI
+    if (ppComm.size() > 1)
     {
-        sumP_      = pendingSumP_;
-        sumVolume_ = pendingSumV_;
-        numP_      = pendingNumP_;
+        MPI_Bcast(&hasCkpt, 1, MPI_INT, 0, ppComm.comm());
+        MPI_Bcast(&icount, 1, MPI_INT64_T, 0, ppComm.comm());
+    }
+#endif
+    if (!hasCkpt)
+    {
+        return;
+    }
+
+    // All PP ranks share the same localIcount_; main rank carries the summed Simpson boundary
+    // values while other ranks start at 0, preserving sum_r localSimpf{0,1}_r == globalSimpf{0,1}.
+    localIcount_ = icount;
+    localSimpf0_.fill(0.0);
+    localSimpf1_.fill(0.0);
+    localPendingSumP_    = 0.0;
+    localPendingSamples_ = 0;
+    pendingIncrements_.clear();
+
+    if (ppComm.isMainRank() && sampler_ != nullptr)
+    {
+        sumP_        = pendingSumP_;
+        sumVolume_   = pendingSumV_;
+        numP_        = pendingNumP_;
+        globalRint_  = pendingRint_;
+        localSimpf0_ = pendingSimpf0_;
+        localSimpf1_ = pendingSimpf1_;
         sampler_->unpackState(pendingCkpt_);
         pendingCkpt_    = {};
         hasPendingCkpt_ = false;

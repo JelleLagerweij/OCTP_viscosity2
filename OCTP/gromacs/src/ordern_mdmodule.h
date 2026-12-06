@@ -56,19 +56,31 @@ struct MDModulesCoordinatesReadySignal
     const t_commrec*        cr = nullptr;
 };
 
-//! Signal emitted at end of step after compute_globals() has finalized pres(t) and total_vir(t).
+//! Signal emitted at end of step after pressure and virials are finalized.
+//! When pressureIsGlobal is false, pres and totalVirial hold this PP rank's unreduced local
+//! contribution and must be summed across PP ranks before nonlinear correlation; canFlush is true
+//! on synchronized bGStat / last steps where deferred MPI reductions can piggyback cheaply.
 struct MDModulesEndOfStepSignal
 {
-    int64_t                 step       = 0;
-    double                  time       = 0.0;
-    bool                    isLastStep = false;
-    const matrix&           box;
-    const tensor&           pres;
-    const tensor&           totalVirial;
-    ArrayRef<const RVec>    x;
-    const MDAtoms&          mdAtoms;
-    const t_commrec*        cr = nullptr;
+    int64_t              step             = 0;
+    double               time             = 0.0;
+    bool                 isLastStep       = false;
+    bool                 pressureIsGlobal = true;
+    bool                 canFlush         = true;
+    const matrix&        box;
+    const tensor&        pres;
+    const tensor&        totalVirial;
+    ArrayRef<const RVec> x;
+    const MDAtoms&       mdAtoms;
+    const t_commrec*     cr = nullptr;
 };
+
+//! Computes the unreduced local kinetic-energy tensor (0.5 * sum_i m_i v_i x v_i) on this PP rank,
+//! skipping temperature-coupling groups with zero degrees of freedom (matching GROMACS sum_ekin).
+void computeOrderNLocalKineticEnergy(ArrayRef<const RVec> v,
+                                     const MDAtoms&       mdAtoms,
+                                     ArrayRef<const real> tcGroupNrdf,
+                                     tensor               outEkin);
 
 //! Returns true when any ordern-* observable is enabled in inputrec->params.
 bool orderNModuleIsActive(const KeyValueTreeObject* params);
