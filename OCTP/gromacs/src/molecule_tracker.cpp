@@ -1,3 +1,11 @@
+/*
+ * OCTP - On-the-fly Calculation of Transport Properties
+ * Order-n module for GROMACS (https://www.gromacs.org/)
+ *
+ * This file is distributed under the GNU Lesser General Public License,
+ * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+ * directory.
+ */
 #include "molecule_tracker.h"
 
 #include <algorithm>
@@ -17,7 +25,7 @@
 #include "gromacs/utility/keyvaluetreebuilder.h"
 #include "gromacs/utility/vec.h"
 
-namespace octp
+namespace gmx
 {
 
 namespace
@@ -798,4 +806,4 @@ void MoleculeTracker::broadcastCheckpoint(const gmx::MpiComm& ppComm)
     hasPendingCheckpoint_ = false;
 }
 
-} // namespace octp
+} // namespace gmx

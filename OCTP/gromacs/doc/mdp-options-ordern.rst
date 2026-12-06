@@ -7,6 +7,12 @@ These options enable and configure on-the-fly Equilibrium Molecular Dynamics (EM
 transport and multi-:math:`\tau` correlation sampling via the OCTP Order-:math:`n`
 module (see :ref:`ordern` for equations and normalization factors).
 
+The module requires a constant box volume, i.e. an NVE or NVT production run (any
+thermostat). mdrun stops with an error as soon as the box volume changes, e.g. with
+:mdp:`pcoupl` other than ``no`` or with :mdp:`deform`. Equilibrate the density in a
+preceding NPT run and enable the ``ordern-*`` observables only for the constant-volume
+production run.
+
 .. mdp:: ordern-diffusivity
 
    (false) Compute per-species molecular center-of-mass self-diffusion MSDs on the fly.

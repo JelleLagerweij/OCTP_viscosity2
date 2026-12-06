@@ -1,4 +1,12 @@
 /*
+ * OCTP - On-the-fly Calculation of Transport Properties
+ * Order-n module for GROMACS (https://www.gromacs.org/)
+ *
+ * This file is distributed under the GNU Lesser General Public License,
+ * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+ * directory.
+ */
+/*
  * Standalone Order-n and multi-tau correlation sampler.
  *
  * Completely independent of GROMACS and LAMMPS data structures so new
@@ -13,7 +21,7 @@
 #include <string>
 #include <vector>
 
-namespace octp
+namespace gmx
 {
 
 enum class OrderNCorrelationMode : int
@@ -150,6 +158,6 @@ private:
     std::vector<double> zeroLagProdSum_;
 };
 
-} // namespace octp
+} // namespace gmx
 
 #endif // OCTP_GROMACS_ORDERN_SAMPLER_H

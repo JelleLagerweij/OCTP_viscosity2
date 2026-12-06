@@ -57,7 +57,7 @@ Syntax
        *format* value = string
          string = C-style printf format for floating-point values (e.g., %.10g)
        *title* value = string
-         string = custom text written as the first line of the output file
+         string = custom text written as a ``#TITLE:`` line at the top of the output file
        *Dxyz* value = *yes* or *no* (*ordern/diffusivity*, *ordern/onsager*, and *ordern/soret* only)
          include directional x, y, and z MSD columns in addition to the isotropic average
        *TCconvective* value = *yes* or *no* (*ordern/thermal/conductivity* and *ordern/soret* only)
@@ -132,15 +132,16 @@ the isotropic output column ``MSD__<species>`` stores
 
 .. math::
 
-   \mathrm{MSD}^{\text{self}}_i(t) = \frac{1}{6} \left\langle \sum_{k=1}^{N_i}
+   \mathrm{MSD}^{\text{self}}_i(t) = \frac{1}{6 N_i} \left\langle \sum_{k=1}^{N_i}
    \left[ \mathbf{r}_{k,i}(t_0 + t) - \mathbf{r}_{k,i}(t_0) \right]^2 \right\rangle
 
-so the self-diffusion coefficient is obtained from the long-time linear slope
-after dividing by :math:`N_i`:
+i.e. the per-molecule MSD (the header states ``#MSD_DIVIDED_BY: N_i`` and lists
+:math:`N_i` in ``#SPECIES_MOLECULES``), so the self-diffusion coefficient is
+the long-time linear slope:
 
 .. math::
 
-   D_i = \lim_{t \to \infty} \frac{1}{N_i} \frac{\mathrm{d}}{\mathrm{d}t}
+   D_i = \lim_{t \to \infty} \frac{\mathrm{d}}{\mathrm{d}t}
    \mathrm{MSD}^{\text{self}}_i(t)
 
 When *Dxyz* is *yes*, directional columns (``_x``, ``_y``, ``_z``) divided by
@@ -158,16 +159,17 @@ all :math:`S(S+1)/2` self and cross species pairs :math:`(i, j)` with
 
 .. math::
 
-   \mathrm{MSD}^{\text{Ons}}_{ij}(t) = \frac{1}{6} \left\langle
+   \mathrm{MSD}^{\text{Ons}}_{ij}(t) = \frac{1}{6 N} \left\langle
    \left[ \sum_{k=1}^{N_i} \Delta \mathbf{r}_{k,i}(t) \right] \cdot
    \left[ \sum_{l=1}^{N_j} \Delta \mathbf{r}_{l,j}(t) \right] \right\rangle
 
-Dividing the long-time slope by the total number of tracked molecules
-:math:`N = \sum_i N_i` yields the Onsager coefficients :math:`\Lambda_{ij}`:
+already divided by the total number of tracked molecules :math:`N = \sum_i N_i`
+(header ``#MSD_DIVIDED_BY: N_total``), so the long-time slope directly yields the
+Onsager coefficients :math:`\Lambda_{ij}`:
 
 .. math::
 
-   \Lambda_{ij} = \lim_{t \to \infty} \frac{1}{N} \frac{\mathrm{d}}{\mathrm{d}t}
+   \Lambda_{ij} = \lim_{t \to \infty} \frac{\mathrm{d}}{\mathrm{d}t}
    \mathrm{MSD}^{\text{Ons}}_{ij}(t)
 
 All molecules belonging to a given ``chunk/atom`` compute in *ordern/onsager*
@@ -358,6 +360,21 @@ transport-property runs to be continued seamlessly across restarts. Style
 restarted simulation may use a different number of MPI processes than the prior
 run, provided the species chunk definitions and counts remain unchanged.
 
+Every output file is self-describing and uses the same layout as the OCTP
+GROMACS module, so the same post-processing code can read both: an optional
+``#TITLE:`` line, ``#NOTE:`` (and ``#WARNING:``) lines stating the time and MSD
+units of the active :doc:`units <units>` style, the remaining normalization,
+and the factor that converts the slope to SI units, followed by
+``#KEY: value`` metadata lines and the ``#Time`` column header. Metadata keys
+are ``OCTP_VERSION`` (all styles; the output format version, currently 2.0.0, so
+post-processing tools can recognise the file layout), ``LAMMPS_UNITS`` (all styles), ``MEAN_VOLUME_NM3`` (all styles; the
+constant box volume in nm\ :sup:`3`), ``SPECIES_MOLECULES`` (*ordern/diffusivity*,
+*ordern/onsager*, and *ordern/soret*; ``name=count`` molecule counts
+:math:`N_i`), and ``MEAN_PRESSURE_BAR`` (*ordern/viscosity*). For
+:doc:`units lj <units>`, no SI conversion is given and the keys
+``MEAN_VOLUME_SIGMA3`` and ``MEAN_PRESSURE_LJ`` are written instead. The
+header is rewritten together with the data at every *Nfreq* step.
+
 Note that each restart or new ``run`` command rewrites the output file from the
 accumulated state at the next *Nfreq* step; specify a new *file* name after
 :doc:`read_restart <read_restart>` if you wish to preserve an earlier output
@@ -372,6 +389,15 @@ command. These fixes are not invoked during :doc:`energy minimization
 
 Restrictions
 """"""""""""
+
+These fixes require a constant box volume, i.e. the NVE or NVT ensemble
+(any thermostat may be used). An error is raised if a fix changes the box size
+during the run (e.g. :doc:`fix npt, nph <fix_nh>`, :doc:`fix press/berendsen
+<fix_press_berendsen>`, :doc:`fix deform <fix_deform>`, :doc:`fix box/relax
+<fix_box_relax>`, or shrink-wrapped boundaries), or if the box volume changed
+between runs (e.g. via :doc:`change_box <change_box>`) after the fix started
+sampling. Equilibrate the density in a preceding NPT run and define the
+*ordern/\** fixes only for the constant-volume production run.
 
 Dynamic groups are not supported. For *ordern/diffusivity*, *ordern/onsager*,
 and *ordern/soret*, chunk counts must remain static throughout the simulation

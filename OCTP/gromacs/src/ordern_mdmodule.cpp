@@ -1,7 +1,17 @@
+/*
+ * OCTP - On-the-fly Calculation of Transport Properties
+ * Order-n module for GROMACS (https://www.gromacs.org/)
+ *
+ * This file is distributed under the GNU Lesser General Public License,
+ * version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+ * directory.
+ */
 #include "gmxpre.h"
 
 #include "ordern_mdmodule.h"
 
+#include <cinttypes>
+#include <cmath>
 #include <cstdio>
 
 #include <algorithm>
@@ -27,6 +37,7 @@
 #include "gromacs/utility/keyvaluetreetransform.h"
 #include "gromacs/utility/logger.h"
 #include "gromacs/utility/mpicomm.h"
+#include "gromacs/utility/real.h"
 #include "gromacs/utility/strconvert.h"
 #include "gromacs/utility/stringutil.h"
 
@@ -62,27 +73,27 @@ struct OrderNMdpSettings
 };
 
 // Factory where colleagues can append custom IOrderNObservable implementations.
-std::vector<std::unique_ptr<octp::IOrderNObservable>> createConfiguredObservables(const OrderNMdpSettings& cfg)
+std::vector<std::unique_ptr<IOrderNObservable>> createConfiguredObservables(const OrderNMdpSettings& cfg)
 {
-    std::vector<std::unique_ptr<octp::IOrderNObservable>> list;
+    std::vector<std::unique_ptr<IOrderNObservable>> list;
     if (cfg.diffusivity)
     {
-        list.push_back(std::make_unique<octp::DiffusivityObservable>(
+        list.push_back(std::make_unique<DiffusivityObservable>(
                 cfg.nstpos, cfg.nstout, cfg.diffFile, cfg.dxyz));
     }
     if (cfg.onsager)
     {
-        list.push_back(std::make_unique<octp::OnsagerObservable>(
+        list.push_back(std::make_unique<OnsagerObservable>(
                 cfg.nstpos, cfg.nstout, cfg.onsagerFile, cfg.dxyz));
     }
     if (cfg.elecCond)
     {
-        list.push_back(std::make_unique<octp::ElectricalConductivityObservable>(
+        list.push_back(std::make_unique<ElectricalConductivityObservable>(
                 cfg.nstpos, cfg.nstout, cfg.elecFile));
     }
     if (cfg.viscosity)
     {
-        list.push_back(std::make_unique<octp::ViscosityObservable>(
+        list.push_back(std::make_unique<ViscosityObservable>(
                 cfg.nstvisc, cfg.nstout, cfg.viscFile));
     }
     return list;
@@ -306,6 +317,7 @@ public:
                 [this](const MDModulesCoordinatesReadySignal& sig)
                 {
                     ensureInitialized(sig.cr);
+                    checkConstantVolume(sig.box, sig.step);
 
                     bool anyCoordObsThisStep = false;
                     for (const auto& obs : observables_)
@@ -329,7 +341,7 @@ public:
                     }
 
                     tensor zeroMat = { { 0 } };
-                    octp::OrderNStepContext stepCtx{ sig.step,
+                    OrderNStepContext stepCtx{ sig.step,
                                                      sig.time,
                                                      sig.box,
                                                      zeroMat,
@@ -363,8 +375,9 @@ public:
                 [this](const MDModulesEndOfStepSignal& sig)
                 {
                     ensureInitialized(sig.cr);
+                    checkConstantVolume(sig.box, sig.step);
 
-                    octp::OrderNStepContext stepCtx{ sig.step,
+                    OrderNStepContext stepCtx{ sig.step,
                                                      sig.time,
                                                      sig.box,
                                                      sig.pres,
@@ -411,6 +424,35 @@ public:
     void finishOutput() override {}
 
 private:
+    /*! \brief Stops the run if the box volume changes (pressure coupling or deform).
+     *
+     * The Einstein-Helfand MSDs of the order-n correlator assume a fixed box, so only NVE or
+     * NVT (any thermostat) runs are supported. The box is identical on all ranks, so every
+     * rank throws consistently. With -cpi the box is restored from the checkpoint, so the
+     * reference taken at the first sample after (re)start is sufficient.
+     */
+    void checkConstantVolume(const matrix box, int64_t step)
+    {
+        // GROMACS boxes are lower triangular: volume = product of the diagonal
+        const double volume = static_cast<double>(box[XX][XX]) * box[YY][YY] * box[ZZ][ZZ];
+        if (referenceVolume_ <= 0.0)
+        {
+            referenceVolume_ = volume;
+            return;
+        }
+        if (std::fabs(volume - referenceVolume_) > 10.0 * GMX_REAL_EPS * referenceVolume_)
+        {
+            GMX_THROW(InconsistentInputError(formatString(
+                    "The Order-n transport module requires a constant box volume (NVE or NVT "
+                    "ensemble), but the box volume changed from %.10g to %.10g nm^3 at step %" PRId64
+                    ". Disable pressure coupling (pcoupl = no) and box deformation (deform) for "
+                    "the production run, or disable the ordern-* observables.",
+                    referenceVolume_,
+                    volume,
+                    step)));
+        }
+    }
+
     void ensureInitialized(const t_commrec* cr)
     {
         if (initialized_)
@@ -431,7 +473,7 @@ private:
 
         if (needTracker)
         {
-            tracker_ = std::make_unique<octp::MoleculeTracker>();
+            tracker_ = std::make_unique<MoleculeTracker>();
             tracker_->init(*mtop_, pbcType_, ppComm, needDipoles);
             if (hasPendingTrackerTree_)
             {
@@ -440,7 +482,7 @@ private:
             tracker_->broadcastCheckpoint(ppComm);
         }
 
-        octp::OrderNSetupContext setupCtx{
+        OrderNSetupContext setupCtx{
             *mtop_, pbcType_, dt_, ensembleTemp_, cfg_.nb, cfg_.nbe, cfg_.format, ppComm, tracker_.get()
         };
         for (auto& obs : observables_)
@@ -453,14 +495,16 @@ private:
     }
 
     OrderNMdpSettings                                     cfg_;
-    std::vector<std::unique_ptr<octp::IOrderNObservable>> observables_;
-    std::unique_ptr<octp::MoleculeTracker>                tracker_;
+    std::vector<std::unique_ptr<IOrderNObservable>> observables_;
+    std::unique_ptr<MoleculeTracker>                tracker_;
 
     const gmx_mtop_t* mtop_         = nullptr;
     PbcType           pbcType_      = PbcType::Xyz;
     double            dt_           = 0.002;
     real              ensembleTemp_ = 0.0;
     const MpiComm*    simComm_      = nullptr;
+    //! Box volume (nm^3) at the first sample of this run; must stay constant.
+    double referenceVolume_ = 0.0;
 
     bool               initialized_           = false;
     bool               hasPendingTrackerTree_ = false;

@@ -54,7 +54,7 @@ compute ID group-ID dipole/charge [charges q1 q2 ... qN] [dynamic yes|no]
 | `file` | `filename` | style-dependent (`selfdiffusivity.dat`, `onsagercoefficient.dat`, `viscosity.dat`, `thermconductivity.dat`, `soret.dat`, `electricalconductivity.dat`) | Output filename |
 | `start` | timestep $\ge 0$ | `0` | Timestep to begin sampling (multiple of `Nevery`) |
 | `format` | C printf format | `%g` | Numeric output format |
-| `title` | string | none | Custom first header line |
+| `title` | string | none | Custom `#TITLE:` header line |
 | `Dxyz` | `yes` \| `no` | `no` | Also write `x`, `y`, `z` MSD components (`ordern/diffusivity`, `ordern/onsager`, and `ordern/soret` only) |
 | `TCconvective` | `yes` \| `no` | `no` | Also write convective heat-flux MSD components (`ordern/thermal/conductivity` and `ordern/soret` only) |
 
@@ -93,9 +93,13 @@ fix f_elec all ordern/electrical/conductivity 100 100000 c_dip file econductivit
 
 ## Output Normalization
 
+All `ordern/*` fixes require a **constant box volume (NVE or NVT ensemble, any thermostat)**: LAMMPS stops with an error if a fix changes the box size during the run (`fix npt/nph/press/berendsen/deform/box/relax`, shrink-wrapped boundaries) or if the volume changed between runs (`change_box`). Equilibrate the density in a preceding NPT run.
+
+Output files use the same self-describing header layout as the OCTP GROMACS module: an optional `#TITLE:` line, `#NOTE:` lines with the time/MSD units of the active `units` style and the slope-to-SI conversion factor, metadata lines (`#OCTP_VERSION: 2.0.0` output format version, `#LAMMPS_UNITS:`, `#MEAN_VOLUME_NM3:`, `#SPECIES_MOLECULES: name=N ...` for diffusivity/onsager/soret, `#MEAN_PRESSURE_BAR:` for viscosity; `#MEAN_VOLUME_SIGMA3:`/`#MEAN_PRESSURE_LJ:` for `units lj`), then the `#Time` column header.
+
 Each output file documents the remaining postprocessing divisor in its `#NOTE:` header:
-- `ordern/diffusivity`: divide slope by $N_i$ (number of molecules of species $i$; factor $6$, or $2$ per axis, is already applied).
-- `ordern/onsager`: divide slope by $N$ (total number of tracked molecules across all species; factor $6$, or $2$ per axis, is already applied) to obtain $\Lambda_{ij}$, with number-flux Onsager coefficients $L_{ij} = \frac{N}{V k_{\mathrm{B}}} \Lambda_{ij}$.
+- `ordern/diffusivity`: the slope is $D_i$ directly (MSDs are per molecule: already divided by $N_i$ and by $6$, or $2$ per axis; header `#MSD_DIVIDED_BY: N_i`).
+- `ordern/onsager`: the slope is $\Lambda_{ij}$ directly (MSDs already divided by the total number of tracked molecules $N$ and by $6$, or $2$ per axis; header `#MSD_DIVIDED_BY: N_total`), with number-flux Onsager coefficients $L_{ij} = \frac{N}{V k_{\mathrm{B}}} \Lambda_{ij}$.
 - `ordern/viscosity`: divide slope by $T$ (factors $2$ / $10$ and $V / k_{\mathrm{B}}$ are already applied).
 - `ordern/thermal/conductivity`: slope gives $L_{qq}$ (factor $1 / (6 V k_{\mathrm{B}})$, or $1 / (2 V k_{\mathrm{B}})$ per axis, is already applied); divide by $T^2$ for pure-fluid $\lambda = L_{qq} / T^2$, or subtract the Dufour term $\sum_{i,j} L_{qi} (\mathbf{L}^{-1})_{ij} L_{jq}$ before dividing by $T^2$ in mixtures.
 - `ordern/soret`: slope gives unprimed heat–mass Onsager coefficients $L_{iq}$ (factor $1 / (6 V k_{\mathrm{B}})$, or $1 / (2 V k_{\mathrm{B}})$ per axis, is already applied); subtract partial molecular enthalpies $\sum_j \bar{h}_j L_{ij}$ to obtain reduced $L_{iq}'$, heats of transport $Q_i^*$, and Soret coefficients $S_T$.
@@ -116,3 +120,7 @@ Each script runs `octp_sync.sh` first, syncing modified C++ sources from `OCTP/l
 ## Building LAMMPS Documentation with OCTP
 
 Sphinx reStructuredText pages matching LAMMPS manual conventions are provided in `OCTP/lammps/doc/` (`fix_ordern.rst`, `compute_centroid_stress_kspace_atom.rst`, and `compute_dipole_charge.rst`), alongside the C++ sources in `OCTP/lammps/src/`. `octp_sync.sh` automatically syncs `doc/*.rst` into `$LAMMPS_DIR/doc/src/` (tracked via `$LAMMPS_DIR/doc/src/.octp_synced` without modifying any existing LAMMPS files), allowing LAMMPS's `make-globbed-tocs.py` step to include the OCTP fix and compute pages in both HTML (`cmake -D BUILD_DOC=on` or `make -C doc html`) and PDF (`make -C doc pdf`) documentation builds.
+
+## License
+
+Distributed under the GNU Lesser General Public License, version 2.1 (LGPL-2.1); see [LICENSE](../../LICENSE).

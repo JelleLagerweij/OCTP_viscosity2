@@ -1,14 +1,10 @@
 /* -*- c++ -*- ----------------------------------------------------------
-   LAMMPS - Large-scale Atomic/Molecular Massively Parallel Simulator
-   https://www.lammps.org/, Sandia National Laboratories
-   LAMMPS development team: developers@lammps.org
+   OCTP - On-the-fly Calculation of Transport Properties
+   plugin for LAMMPS (https://www.lammps.org/)
 
-   Copyright (2003) Sandia Corporation.  Under the terms of Contract
-   DE-AC04-94AL85000 with Sandia Corporation, the U.S. Government retains
-   certain rights in this software.  This software is distributed under
-   the GNU General Public License.
-
-   See the README file in the top-level LAMMPS directory.
+   This file is distributed under the GNU Lesser General Public License,
+   version 2.1 (LGPL-2.1). See the LICENSE file in the top-level OCTP
+   directory.
 
    Contributing authors:
      Seyed Hossein Jamali, Othonas A. Moultos, Thijs J. H. Vlugt,
@@ -37,6 +33,8 @@ class FixOrderN : public Fix {
   double memory_usage() override;
 
  protected:
+  // OCTP output format version, written as "#OCTP_VERSION:" in every output file header
+  static constexpr char OCTP_VERSION[] = "2.0.0";
   static constexpr int ORDERN_NB = 15;
   static constexpr int ORDERN_NBE = 20;
 
@@ -63,12 +61,20 @@ class FixOrderN : public Fix {
   double boltz;
   double nktv2p;
 
-  bigint filepos1;
   char *filename1;
   char *format;
   char *format_user;
   char *title;
   FILE *fp1;
+
+  // self-describing output header (same layout as the OCTP GROMACS module):
+  // optional #TITLE line, #NOTE/#WARNING lines, #KEY: value metadata lines, #Time column line
+  std::string header_notes;     // static #NOTE/#WARNING lines
+  std::string column_header;    // fixed "#Time ..." line (empty if the style writes its own)
+  bool physical_units;          // false for lj (no SI conversion possible)
+  std::string unit_time, unit_length, unit_energy, unit_charge;
+  double si_length, si_time, si_energy, si_pressure, si_charge;    // SI value of one native unit
+  double reference_volume;    // box volume at the first run; must stay constant (NVE/NVT only)
 
   // 64-bit Order-n multi-block correlator state
   bigint count;
@@ -86,7 +92,12 @@ class FixOrderN : public Fix {
   double *simpf1;
 
   bool parse_common_keyword(int, char **, int &);
-  void init_ordern_base(const char *, const char *);
+  void init_ordern_base(const char *, const std::string &, const std::string & = std::string());
+  double current_volume() const;
+  std::string units_note(const std::string &) const;
+  void write_volume_line();
+  void write_species_line(int, char **, const bigint *);
+  virtual void write_header_metadata() { write_volume_line(); }
   void allocate_ordern_vectors(int);
   bigint nextvalid() const;
   void advance_nvalid();
@@ -110,6 +121,8 @@ class FixOrderN : public Fix {
  private:
   void invoke_sample(bigint);
   void integrate();
+  void setup_unit_info();
+  void write_file_header(bool);
 };
 
 }    // namespace LAMMPS_NS

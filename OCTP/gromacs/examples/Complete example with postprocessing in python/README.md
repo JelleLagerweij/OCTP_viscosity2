@@ -1,9 +1,29 @@
-### Postprocessing GROMACS OCTP Order-$n$ Output in Python
+### Complete GROMACS example with post-processing in Python
 
-The `.dat` files written by GROMACS (`selfdiffusivity.dat`, `onsagercoefficient.dat`, `electricalconductivity.dat`, `viscosity.dat`) follow the same `#Time` and `MSD__*` column layout as the LAMMPS OCTP package (`pip install octp-pp`, https://pypi.org/project/octp-pp/).
+Aqueous NaCl (384 SOL, 12 NA, 12 CL, SPC/E) at 298.15 K and 1 bar, in five independent runs, post-processed
+with `octp-pp` in [example_use.ipynb](example_use.ipynb). This is the GROMACS counterpart of the LAMMPS
+complete example.
 
-A self-contained Python postprocessing script is also provided in [postprocess_ordern.py](postprocess_ordern.py), which automatically identifies diffusive (`log-log` slope $\approx 1$) fitting windows or fits a user-specified `[t_min, t_max]` lag range and converts all GROMACS outputs directly to SI units ($\mathrm{m^2/s}$, $\mathrm{S/m}$, and $\mathrm{mPa\cdot s}$):
+**Generate the data** (about 1.2 ns of MD per run):
 
 ```bash
-python3 postprocess_ordern.py example_gromacs_output --temp 298.15
+cd example_gromacs_output
+NTOMP=1 ./RUN.sh            # creates run1 ... run5 with random velocity seeds
 ```
+
+Each run (`input/runMD`, also usable with `sbatch`) performs
+
+1. `npt_prod`: 200 ps NPT (C-rescale) for the density,
+2. a rescale of the final configuration to the mean NPT volume (`gmx editconf -scale`),
+3. `nvt_prod`: 1 ns NVT production with the OCTP Order-n module, writing `selfdiffusivity.dat`,
+   `onsagercoefficient.dat`, `viscosity.dat` and `electricalconductivity.dat`,
+
+and extracts the thermo data of both phases with `gmx energy` into `npt_prod.xvg` and `nvt_prod.xvg`
+(temperature, pressure, potential/total/conserved energy, volume, density).
+
+**Post-process** with `octp-pp` (OCTP 2.0 branch, the `OCTP/octp-pp` submodule): it reads the unit system
+(`gromacs`), species molecule counts and box volume from the OCTP file headers and the thermo data from the
+`.xvg` files, and computes density, pressure, energies, molality, viscosity, self-diffusivities (with
+Yeh-Hummer correction), Onsager coefficients and the electrical conductivity (directly from the dipole MSD
+and from the Onsager coefficients / Nernst-Einstein). Results are stored in SI units (`postprocessed.csv`)
+and, as an example of `output_units`, in GROMACS units (`postprocessed_gromacs_units.csv`).
