@@ -14,6 +14,7 @@
 #include "compute_dipole_charge.h"
 
 #include "atom.h"
+#include "atom_masks.h"
 #include "comm.h"
 #include "domain.h"
 #include "error.h"
@@ -74,6 +75,10 @@ ComputeDipoleCharge::ComputeDipoleCharge(LAMMPS *lmp, int narg, char **arg) :
 
   vector = new double[size_vector];
   vector[0] = vector[1] = vector[2] = 0.0;
+
+  datamask_read = X_MASK | IMAGE_MASK | MASK_MASK | TYPE_MASK | MASS_MASK | RMASS_MASK
+      | (use_custom_charges ? 0 : Q_MASK) | (dynamic_flag ? MU_MASK : 0);
+  datamask_modify = EMPTY_MASK;
 }
 
 /* ---------------------------------------------------------------------- */

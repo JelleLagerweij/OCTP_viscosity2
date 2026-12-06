@@ -13,6 +13,7 @@
 
 #include "fix_ordern_viscosity.h"
 
+#include "atom_masks.h"
 #include "compute.h"
 #include "domain.h"
 #include "error.h"
@@ -45,6 +46,8 @@ FixOrderNViscosity::FixOrderNViscosity(LAMMPS *lmp, int narg, char **arg) :
     error->all(FLERR, "Compute {} for fix ordern/viscosity must provide a fixed 6-component vector",
                id_inputs[0]);
   nrows = vcompute->size_vector;
+  datamask_read = vcompute->datamask_read;
+  datamask_modify = EMPTY_MASK;
 
   int iarg = iarg_options;
   while (iarg < narg) {
@@ -94,6 +97,30 @@ void FixOrderNViscosity::init()
   vcompute = modify->get_compute_by_id(id_inputs[0]);
   if (!vcompute)
     error->all(FLERR, "Compute ID {} for fix ordern/viscosity does not exist", id_inputs[0]);
+
+  datamask_modify = EMPTY_MASK;
+  if (vcompute->datamask_read == EMPTY_MASK) {
+    // Keep KOKKOS GPU runs device-resident when compute pressure uses a Kokkos temperature
+    // compute; otherwise sync only velocity/mass/type/mask for host temperature computes.
+    bool all_temp_kokkos = true;
+    for (const auto &c : modify->get_compute_list()) {
+      if (c->tempflag && !c->kokkosable) {
+        all_temp_kokkos = false;
+        break;
+      }
+    }
+    if (all_temp_kokkos) {
+      datamask_read = EMPTY_MASK;
+      kokkosable = 1;
+    } else {
+      datamask_read = V_MASK | MASK_MASK | TYPE_MASK | MASS_MASK | RMASS_MASK;
+      kokkosable = 0;
+    }
+  } else {
+    datamask_read = vcompute->datamask_read;
+    kokkosable = 0;
+  }
+
   modify->addstep_compute_all(nvalid);
 }
 

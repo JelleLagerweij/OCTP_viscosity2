@@ -13,17 +13,24 @@
 
 #include "compute_centroid_stress_kspace_atom.h"
 
+#include "angle.h"
 #include "atom.h"
+#include "atom_masks.h"
 #include "comm.h"
+#include "dihedral.h"
 #include "error.h"
+#include "fix.h"
 #include "force.h"
 #include "group.h"
+#include "improper.h"
 #include "kspace.h"
 #include "memory.h"
 #include "modify.h"
+#include "pair.h"
 #include "update.h"
 
 #include <cstring>
+#include <vector>
 
 using namespace LAMMPS_NS;
 
@@ -42,6 +49,7 @@ ComputeCentroidStressKspaceAtom::ComputeCentroidStressKspaceAtom(LAMMPS *lmp, in
   timeflag = 1;
   warned_kspace = false;
   nmax = 0;
+  datamask_modify = EMPTY_MASK;
 
   if (strcmp(arg[3], "NULL") != 0) {
     auto *tcompute = modify->get_compute_by_id(arg[3]);
@@ -154,6 +162,35 @@ void ComputeCentroidStressKspaceAtom::init()
     if (!c_kspace) error->all(FLERR, "Internal kspace stress compute {} not found", id_kspace);
   } else {
     c_kspace = nullptr;
+  }
+
+  if (c_centroid) {
+    std::vector<std::string> unsupported;
+    if (pairflag && force->pair && force->pair->centroidstressflag == CENTROID_NOTAVAIL)
+      unsupported.push_back(fmt::format("pair_style {}", force->pair_style));
+    if (angleflag && force->angle && force->angle->centroidstressflag == CENTROID_NOTAVAIL)
+      unsupported.push_back(fmt::format("angle_style {}", force->angle_style));
+    if (dihedralflag && force->dihedral && force->dihedral->centroidstressflag == CENTROID_NOTAVAIL)
+      unsupported.push_back(fmt::format("dihedral_style {}", force->dihedral_style));
+    if (improperflag && force->improper && force->improper->centroidstressflag == CENTROID_NOTAVAIL)
+      unsupported.push_back(fmt::format("improper_style {}", force->improper_style));
+    if (fixflag) {
+      for (const auto &ifix : modify->get_fix_list()) {
+        if (ifix->virial_peratom_flag && (ifix->centroidstressflag == CENTROID_NOTAVAIL))
+          unsupported.push_back(fmt::format("fix {} ({})", ifix->id, ifix->style));
+      }
+    }
+    if (!unsupported.empty()) {
+      error->all(FLERR,
+                 "Compute centroid/stress/kspace/atom cannot compute 9-component centroid atomic "
+                 "stress with: {}. Accelerated styles such as KOKKOS bonded/shake (/kk), "
+                 "fix rigid/small/omp, or pair_style snap/intel do not implement centroid virials. "
+                 "Either disable the accelerated suffix on those styles (e.g. wrap them with "
+                 "'suffix off' / 'suffix on' or use their CPU styles), or pass standard "
+                 "6-component 'compute stress/atom' directly to 'compute heat/flux' if approximate "
+                 "symmetric per-atom virials are acceptable.",
+                 utils::join(unsupported, ", "));
+    }
   }
 
   for (int i = 0; i < ntime; i++) {

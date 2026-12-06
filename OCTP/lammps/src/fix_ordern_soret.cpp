@@ -14,6 +14,7 @@
 #include "fix_ordern_soret.h"
 
 #include "atom.h"
+#include "atom_masks.h"
 #include "compute.h"
 #include "compute_chunk_atom.h"
 #include "domain.h"
@@ -62,6 +63,8 @@ FixOrderNSoret::FixOrderNSoret(LAMMPS *lmp, int narg, char **arg) :
     error->all(FLERR, "Compute {} for fix ordern/soret must provide a fixed 6-component vector",
                id_inputs[0]);
   nrows = vcompute->size_vector;
+  datamask_read = vcompute->datamask_read | X_MASK | IMAGE_MASK | MASK_MASK | TYPE_MASK
+      | MASS_MASK | RMASS_MASK | MOLECULE_MASK | TAG_MASK;
 
   nspecies = nvalues - 1;
   if (6 + static_cast<bigint>(nspecies) * 3 > MAXSMALLINT)
@@ -173,6 +176,8 @@ void FixOrderNSoret::init()
   vcompute = modify->get_compute_by_id(id_inputs[0]);
   if (!vcompute)
     error->all(FLERR, "Compute ID {} for fix ordern/soret does not exist", id_inputs[0]);
+  datamask_read = vcompute->datamask_read | X_MASK | IMAGE_MASK | MASK_MASK | TYPE_MASK
+      | MASS_MASK | RMASS_MASK | MOLECULE_MASK | TAG_MASK;
   for (int s = 0; s < nspecies; s++) {
     cchunks[s] = dynamic_cast<ComputeChunkAtom *>(modify->get_compute_by_id(id_inputs[s + 1]));
     if (!cchunks[s])

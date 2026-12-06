@@ -14,6 +14,7 @@
 #include "fix_ordern.h"
 
 #include "atom.h"
+#include "atom_masks.h"
 #include "citeme.h"
 #include "compute_chunk_atom.h"
 #include "domain.h"
@@ -88,6 +89,9 @@ FixOrderN::FixOrderN(LAMMPS *lmp, int narg, char **arg) :
   scalar_flag = 1;
   vector_flag = 0;
   extscalar = 0;
+
+  // Order-n fixes are read-only observers and never modify per-atom arrays
+  datamask_modify = EMPTY_MASK;
 
   style_tag = 0;
   use_simpson = false;

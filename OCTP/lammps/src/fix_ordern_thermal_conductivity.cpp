@@ -52,6 +52,7 @@ FixOrderNThermalConductivity::FixOrderNThermalConductivity(LAMMPS *lmp, int narg
                "vector",
                id_inputs[0]);
   nrows = vcompute->size_vector;
+  datamask_read = vcompute->datamask_read;
 
   int iarg = iarg_options;
   while (iarg < narg) {
@@ -115,6 +116,7 @@ void FixOrderNThermalConductivity::init()
   if (!vcompute)
     error->all(FLERR, "Compute ID {} for fix ordern/thermal/conductivity does not exist",
                id_inputs[0]);
+  datamask_read = vcompute->datamask_read;
   if (force->kspace && !warned_kspace_log && me == 0) {
     error->warning(FLERR,
                    "Fix ordern/thermal/conductivity: KSpace (PPPM/Ewald) uses standard "

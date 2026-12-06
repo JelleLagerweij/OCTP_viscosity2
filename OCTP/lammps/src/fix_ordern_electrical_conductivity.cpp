@@ -49,6 +49,7 @@ FixOrderNElectricalConductivity::FixOrderNElectricalConductivity(LAMMPS *lmp, in
                "Compute {} for fix ordern/electrical/conductivity must provide a fixed 3-component "
                "dipole vector",
                id_inputs[0]);
+  datamask_read = dcompute->datamask_read;
 
   int iarg = iarg_options;
   while (iarg < narg) {
@@ -99,6 +100,7 @@ void FixOrderNElectricalConductivity::init()
   if (!dcompute)
     error->all(FLERR, "Compute ID {} for fix ordern/electrical/conductivity does not exist",
                id_inputs[0]);
+  datamask_read = dcompute->datamask_read;
   modify->addstep_compute_all(nvalid);
 }
 

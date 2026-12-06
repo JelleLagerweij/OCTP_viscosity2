@@ -14,6 +14,7 @@
 #include "fix_ordern_diffusivity.h"
 
 #include "atom.h"
+#include "atom_masks.h"
 #include "compute.h"
 #include "compute_chunk_atom.h"
 #include "domain.h"
@@ -42,6 +43,8 @@ FixOrderNDiffusivity::FixOrderNDiffusivity(LAMMPS *lmp, int narg, char **arg) :
   style_tag = STYLE_TAG_DIFFUSIVITY;
   use_simpson = false;
   all_ranks_ordern = true;
+  datamask_read =
+      X_MASK | IMAGE_MASK | MASK_MASK | TYPE_MASK | MASS_MASK | RMASS_MASK | MOLECULE_MASK | TAG_MASK;
 
   flag_Dxyz = 0;
   nspecies = nvalues;
