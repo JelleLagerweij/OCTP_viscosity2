@@ -1,0 +1,50 @@
+; NPT equilibration, 200 ps
+
+; --- Run control ---
+integrator               = md
+dt                       = 0.002            ; 2 fs
+nsteps                   = 100000
+
+; --- Output control ---
+nstlog                   = 50000
+nstcalcenergy            = 100
+nstenergy                = 100              ; thermo data (gmx energy -> <phase>.xvg)
+
+; --- Neighbor searching ---
+cutoff-scheme            = Verlet
+nstlist                  = 10
+pbc                      = xyz
+
+; --- Electrostatics ---
+coulombtype              = PME
+rcoulomb                 = 1.0
+
+; --- Van der Waals ---
+vdwtype                  = Cut-off
+rvdw                     = 1.0
+DispCorr                 = EnerPres         ; = LAMMPS pair_modify tail yes
+
+; --- Ewald ---
+fourierspacing           = 0.10
+pme-order                = 4
+
+; --- Temperature coupling ---
+tcoupl                   = V-rescale
+tc-grps                  = System
+tau_t                    = 0.1
+ref_t                    = 298.15
+
+; --- Pressure coupling ---
+pcoupl                   = C-rescale
+pcoupltype               = isotropic
+tau_p                    = 1.0
+compressibility          = 4.5e-5
+ref_p                    = 1.0              ; bar
+
+; --- Velocity generation ---
+gen-vel                  = yes              ; new velocities from the replica seed
+gen-temp                 = 298.15
+gen-seed                 = 847283
+
+; --- Bonds ---
+constraints              = none             ; water rigid via settles

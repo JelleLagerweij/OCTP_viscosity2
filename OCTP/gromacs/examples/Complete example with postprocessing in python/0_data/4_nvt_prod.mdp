@@ -1,0 +1,68 @@
+; NVT production (20 ns) with on-the-fly OCTP Order-n transport properties;
+; xtc every 1 ns (500000 steps, = LAMMPS dump), a few frames for the gmx msd/rdf validation
+
+; --- Run control ---
+integrator               = md
+dt                       = 0.002            ; 2 fs
+nsteps                   = 10000000
+
+; --- Langevin dynamics (ld-seed is also the seed of the V-rescale thermostat) ---
+ld-seed                  = SEED
+
+; --- Output control ---
+nstlog                   = 50000
+nstcalcenergy            = 100
+nstenergy                = 100              ; thermo data (gmx energy -> <phase>.xvg)
+nstxout-compressed       = 500000           ; 1 ns, = LAMMPS Ntraj
+compressed-x-grps        = System
+
+; --- Neighbor searching ---
+cutoff-scheme            = Verlet
+nstlist                  = 10
+pbc                      = xyz
+
+; --- Electrostatics ---
+coulombtype              = PME
+rcoulomb                 = 1.0
+
+; --- Van der Waals ---
+vdwtype                  = Cut-off
+rvdw                     = 1.0
+DispCorr                 = EnerPres         ; = LAMMPS pair_modify tail yes
+
+; --- Ewald ---
+fourierspacing           = 0.10
+pme-order                = 4
+
+; --- Temperature coupling ---
+tcoupl                   = V-rescale        ; CSVR, = LAMMPS fix temp/csvr
+nsttcouple               = 1
+tc-grps                  = System
+tau_t                    = 1.0              ; relaxation time, = LAMMPS temp/csvr Tdamp 1000 fs
+ref_t                    = 298.15
+
+; --- Pressure coupling ---
+pcoupl                   = no               ; OCTP requires a constant box volume
+
+; --- Velocity generation ---
+gen-vel                  = no
+
+; --- Bonds ---
+constraints              = none             ; water rigid via settles
+continuation             = yes
+
+; --- OCTP Order-n transport properties ---
+; same sampling as the LAMMPS NaCl input
+ordern-diffusivity       = yes
+ordern-onsager           = yes
+ordern-elec-cond         = yes
+ordern-elec-charges      = SOL 0 NA 1 CL -1 ; ions with full charges, water skipped (= LAMMPS dipole/charge)
+ordern-viscosity         = yes
+ordern-dxyz              = no
+ordern-nstpos            = 50               ; = LAMMPS Ndiff = Nelec
+ordern-nstvisc           = 2                ; = LAMMPS Nvisc
+ordern-nstout            = 50000            ; = LAMMPS Nwrit
+ordern-diff-file         = 4_nvt_prod_selfdiffusivity.xvg
+ordern-onsager-file      = 4_nvt_prod_onsagercoefficient.xvg
+ordern-elec-file         = 4_nvt_prod_electricalconductivity.xvg
+ordern-visc-file         = 4_nvt_prod_viscosity.xvg
