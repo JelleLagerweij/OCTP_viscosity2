@@ -1,7 +1,6 @@
 ####################################################
-# EXAMPLE for using the OCTP plugin
-# Transport properties of an equimolar mixture of
-# water-methanol at 298 K and 1 atm. 
+# OCTP 2.0 example: equimolar water-methanol (1000 SPC/E + 1000 TraPPE-UA), 298 K, 1 atm
+# OCTP 2.0; replica 1, seed 551437
 #################### SETTING UP ####################
 units real
 dimension 3
@@ -10,226 +9,181 @@ boundary p p p
 atom_style full
 
 #################### VARIABLES ####################
-variable Temp equal 298       # Temperature in K
-variable Pres equal 1.0       # Pressure in atm.
+variable Temp equal 298
+variable Pres equal 1.0
+variable RandomSeed equal 551437
+variable tstep equal 1.0
+variable Tdamp equal 100.0  # thermostat damping (fs), ~100 timesteps
 
-variable MolMass equal 25.028 # Average molar mass (kg/kmol)
-variable MolAtom equal 3      # Number of atoms in a molecule
+variable Ninptpre equal 10000
+variable Ninpt equal 100000
+variable Npnpt equal 1000000
+variable Ninvtpre equal 10000
+variable Ninvt equal 50000
+variable Nrun equal 20000000
 
-variable RandomSeed equal 123 # The random seed for velocity
-variable tstep equal 1.0      # 1fs 
-variable Ninptpre equal 10000 # Pre-initialize the NPT ensemble (very small timesteps)
-variable Ninpt equal 50000    # Initialize the NPT ensemble
-variable Npnpt equal 100000   # Production in the NPT ensemble (volume)
-variable Ninvtpre equal 10000 # Pre-initialize the NVT ensemble (very small timesteps)
-variable Ninvt equal 50000    # Initialize the NVT ensemble
-variable Npnvt equal 100000   # Production in the NVT ensemble (energy)
-variable Nrun equal 1000000   # production in the NVE ensemble
-variable Nf equal 10000       # Nfreq (fix ave/time and thermo)
-variable Ne equal  10         # Nevery (fix ave/time)
-variable Nr equal ${Nf}/${Ne} # Nrepeat (fix ave/time)
-variable NBR equal ${Npnpt}/5 # Block averaging for density (NPT)
-variable Nd equal ${Npnvt}/10 # Frequency of outputting positions of atoms in the NVT ensemble
+variable Nf equal 100
+variable Ne equal 10
+variable Nr equal ${Nf}/${Ne}
 
-variable Nvisc equal 5        # Nevery for viscosity (fix ordern/viscosity: sample data at (Nvisc*2))
-variable Ncond equal 5        # Nevery for Tconductivity and Soret (sample data at (Ncond*2))
-variable Ndiff equal 1000     # Nevery for diffusivity and Onsager (sample data at (Ndiff))
-variable Nelec equal 100      # Nevery for electrical conductivity (sample data at (Nelec))
-variable Nwrit equal 100000   # Nwrite for transport properties (fix ordern/*: write every (Nwrit))
+variable Nvisc equal 5
+variable Ncond equal 5
+variable Ndiff equal 1000
+variable Nelec equal 100
+variable Nwrit equal 100000
+variable Nmsd equal 1000
+variable Nrdf equal 1000
+variable balance_f equal 10000
 
 #################### ATOM DEFINITION and FORCEFIELD ####################
-read_data ./data.system                     # read the positions
-include forcefield.data                     # read the force field
-reset_atoms mol all                         # assign contiguous molecule IDs from bond topology
-reset_atoms image all                       # ensure consistent molecule image flags
+read_data ./data.lmp
+include forcefield.data
+reset_atoms mol all single yes   # monatomic ions get their own molecule ID
+reset_atoms image all
 
-#################### INITIALIZATION ####################
-# groups containing all atom types of water (Hw, Ow) and methanol (C3, H, O)
-group wat type 3 5    # WATER molecules
-group met type 1 2 4  # METHANOL molecules
+#################### GROUPS ####################
+group wat type 1 2    # water molecules (Ow, Hw)
+group met type 3 4 5  # methanol molecules (C3, O, H)
 
-# neigbor lists
 neighbor 2.0 bin
 neigh_modify every 1 delay 0 check yes
-
-# velocity-Verlet integrator
 run_style verlet
 
-# minimizing the system using the conjugate gradient method
 min_style cg
-min_modify dmax 0.05 
+min_modify dmax 0.05
 minimize 1.0e-6 1.0e-6 1000 10000
-reset_timestep 0
 
-# initializing velocities
-velocity all create ${Temp} ${RandomSeed}  
-
-# rate of writing thermal properties to the log file
+velocity all create ${Temp} ${RandomSeed}
 thermo ${Nf}
 
-#################### 1) Initialize the NPT ensemble ####################
-# applying the shake algorithm for rigid molecules and the NPT solver
-fix constrain all shake 1.0e-6 1000 0 b 1 2 3 a 2
-fix integrate all npt temp ${Temp} ${Temp} 10.0 iso ${Pres} ${Pres} 100.0
-
-# Initializing the whole system with very small timesteps in the NPT ensemble
+#################### 1) NPT initialization ####################
+fix constrain all shake 1.0e-6 1000 0 b 1 2 3 a 1
+fix integrate all npt temp ${Temp} ${Temp} 100.0 iso ${Pres} ${Pres} 1000.0
 timestep 0.001
-run ${Ninptpre} 
+run ${Ninptpre}
 timestep 0.01
-run ${Ninptpre} 
+run ${Ninptpre}
 timestep 0.1
-run ${Ninptpre} 
+run ${Ninptpre}
 timestep 0.2
-run ${Ninptpre} 
+run ${Ninptpre}
 timestep 0.5
-run ${Ninptpre} 
+run ${Ninptpre}
 reset_timestep 0
 
-# continuing the initialization with the final value of timestep
 unfix integrate
 fix integrate all npt temp ${Temp} ${Temp} 100.0 iso ${Pres} ${Pres} 1000.0
-
 timestep ${tstep}
 run ${Ninpt}
 reset_timestep 0
 
-#################### 2) Obtaining average volume in NPT ######################
-# Getting the average volume of the system
+#################### 2) NPT production (average volume) ####################
+variable TotEn equal etotal
+variable PotEn equal pe
 variable Volume equal vol
-fix VoluAve all ave/time 1 ${Npnpt} ${Npnpt} v_Volume file volume.dat
+variable KinEn equal ke
+variable Enthalpy equal enthalpy
+variable Dens equal density
+compute T all temp
+compute P all pressure T
 
-# Getting the average density of the system (block averaging)
-variable nAvog equal 6.0221415e26              # Avogadro's number
-variable A3_in_m3 equal 1e-30                  # Angstrom^3 in m^3
-variable nMolecule equal atoms/${MolAtom}      # Total number of molecules
-variable mMolecule equal (${MolMass}/${nAvog}) # mass of a molecule (kg/molecule)
-variable Dens equal v_nMolecule*${mMolecule}/(vol*${A3_in_m3})
-fix DensAve all ave/time 1 ${NBR} ${NBR} v_Dens file density.dat
-
+fix VolumeAve all ave/time 1 ${Npnpt} ${Npnpt} v_Volume file volume.dat
+fix DensAve all ave/time 1 ${Npnpt} ${Npnpt} v_Dens file density.dat
+fix AveAll all ave/time ${Ne} ${Nr} ${Nf} v_TotEn v_PotEn c_T c_P v_Dens v_KinEn v_Volume v_Enthalpy file npt_prod.dat
 run ${Npnpt}
 
-#################### 3) Initializing the NVT ensemble ####################
-# scaling the size of the system to the average volume
-variable sidesize equal (f_VoluAve^(1.0/3.0))    # get the volume
+#################### 3) NVT initialization at the average volume ####################
+variable sidesize equal (f_VolumeAve^(1.0/3.0))
 variable xlow equal xlo
 variable ylow equal ylo
 variable zlow equal zlo
 variable xhig equal (xlo+${sidesize})
 variable yhig equal (ylo+${sidesize})
 variable zhig equal (zlo+${sidesize})
-change_box all x final ${xlow} ${xhig} y final ${ylow} ${yhig} z final ${zlow} ${zhig}
+change_box all x final ${xlow} ${xhig} y final ${ylow} ${yhig} z final ${zlow} ${zhig} remap
 unfix DensAve
-unfix VoluAve
+unfix VolumeAve
+unfix AveAll
 reset_timestep 0
 
-# changing the ensemble to NVT
 unfix integrate
 fix integrate all nvt temp ${Temp} ${Temp} 100.0
-
-# Initializing the whole system with very small timesteps in the NVT ensemble
 timestep 0.001
-run ${Ninvtpre} 
+run ${Ninvtpre}
 timestep 0.01
-run ${Ninvtpre} 
+run ${Ninvtpre}
 timestep 0.1
-run ${Ninvtpre} 
+run ${Ninvtpre}
 timestep 0.2
-run ${Ninvtpre} 
+run ${Ninvtpre}
 timestep 0.5
-run ${Ninvtpre} 
+run ${Ninvtpre}
 reset_timestep 0
-
-# continuing the initialization with the final value of timestep
 timestep ${tstep}
 run ${Ninvt}
 reset_timestep 0
 
-#################### 4) Obtaining average total energy in NVT #####################
-variable T1 equal temp
-variable TE1 equal etotal
-variable KE1 equal ke
-variable PE1 equal pe
-fix Tave1 all ave/time ${Npnvt} 1 ${Npnvt} v_T1
-fix TEave1 all ave/time 1 ${Npnvt} ${Npnvt} v_TE1
-fix KEave1 all ave/time ${Npnvt} 1 ${Npnvt} v_KE1
-fix PEave1 all ave/time ${Npnvt} 1 ${Npnvt} v_PE1
-
-
-dump trjectory all xyz ${Nd} movie.xyz 
-dump_modify trjectory element C H H O O          
-
+#################### 4) NVT: average total energy ####################
+variable Npnvt equal 1000000
+fix AveAll all ave/time ${Ne} ${Nr} ${Nf} v_TotEn v_PotEn c_T c_P v_KinEn v_Volume v_Enthalpy file nvt_prod.dat
+fix TEave all ave/time 1 ${Npnvt} ${Npnvt} v_TotEn
 run ${Npnvt}
 
-undump trjectory
-
-#################### 3) Simulating in NVE ensmeble ######################
-# Scaling the temperature (kinetic energy) according to the average total energy
-variable TempNew equal (f_Tave1*(f_TEave1-f_PEave1)/(f_KEave1))
+#################### 5) NVE production with OCTP ####################
+# scale the kinetic energy so that the total energy equals the NVT average total energy
+variable TempNew equal temp*(f_TEave-pe)/ke
 velocity all scale ${TempNew}
-
-unfix Tave1
-unfix TEave1
-unfix KEave1
-unfix PEave1
-reset_timestep 0
-variable T1 delete
-variable TE1 delete
-variable KE1 delete
-variable PE1 delete
-variable TempNew delete
-
-# changing the ensemble to NVE
+unfix TEave
+unfix AveAll
 unfix integrate
 fix integrate all nve
+reset_timestep 0
+fix AveAll all ave/time ${Ne} ${Nr} ${Nf} v_TotEn v_PotEn c_T c_P v_KinEn v_Volume v_Enthalpy file nve_prod.dat
+fix balance all balance ${balance_f} 0.9 shift xyz 20 1.1
 
-# computing average total energy, pontential energy, temperature, and pressure over time
-variable TotEn equal etotal
-fix TEAve all ave/time ${Ne} ${Nr} ${Nf} v_TotEn file TotalE.dat
-
-variable PotEn equal pe
-fix PEAve all ave/time ${Ne} ${Nr} ${Nf} v_PotEn file PotenE.dat
-
-compute T all temp
-fix TempAve all ave/time ${Ne} ${Nr} ${Nf} c_T file temperature.dat
-
-compute P all pressure T
-fix PressAve all ave/time ${Ne} ${Nr} ${Nf} c_P file pressure.dat
-
-
-# computing self-diffusion and Onsager coefficients using the OCTP plugin
+# ---- OCTP ----
 compute cw wat chunk/atom molecule compress yes nchunk once ids once
 compute cm met chunk/atom molecule compress yes nchunk once ids once
-fix f3_self all ordern/diffusivity ${Ndiff} ${Nwrit} c_cw c_cm file diffself.dat title "Equimolar mixture of water-methanol at 298 K and 1 atm"
-fix f3_ons  all ordern/onsager     ${Ndiff} ${Nwrit} c_cw c_cm file diffonsag.dat title "Equimolar mixture of water-methanol at 298 K and 1 atm"
-
-
-# computing shear and bulk viscosities  using the OCTP plugin
-fix f1 all ordern/viscosity ${Nvisc} ${Nwrit} c_P file viscosity.dat title "Equimolar mixture of water-methanol at 298 K and 1 atm"
-
-
-# computing thermal conductivity and Soret/Dufour cross-correlations using the OCTP plugin
-# (full centroid stress for molecular/short-range interactions; standard non-centroid virial for PPPM KSpace)
+fix f3_self all ordern/diffusivity ${Ndiff} ${Nwrit} c_cw c_cm file selfdiffusivity.dat
+fix f3_ons  all ordern/onsager     ${Ndiff} ${Nwrit} c_cw c_cm file onsagercoefficient.dat
+fix f1 all ordern/viscosity ${Nvisc} ${Nwrit} c_P file viscosity.dat
 compute KE all ke/atom
 compute PE all pe/atom
 compute ST all centroid/stress/kspace/atom NULL virial
 compute heatflux all heat/flux KE PE ST
-fix f2     all ordern/thermal/conductivity ${Ncond} ${Nwrit} c_heatflux file tconductivity.dat title "Equimolar mixture of water-methanol at 298 K and 1 atm"
-fix f_sor  all ordern/soret                ${Ncond} ${Nwrit} c_heatflux c_cw c_cm file soret.dat title "Equimolar mixture of water-methanol at 298 K and 1 atm"
-
-
-# computing electrical conductivity using the OCTP plugin
+fix f2    all ordern/thermal/conductivity ${Ncond} ${Nwrit} c_heatflux file thermconductivity.dat
+fix f_sor all ordern/soret                ${Ncond} ${Nwrit} c_heatflux c_cw c_cm file soret.dat
 compute dip all dipole/charge
-# Optional: override per-type charges for electrical conductivity only without altering MD forces
-# (atoms with 0.0 charge are skipped; e.g., for Ow Hw Na+ Cl- use: charges 0.0 0.0 1.0 -1.0):
-# compute dip all dipole/charge charges 0.265 0.435 0.0 -0.700 0.0 dynamic no
-fix f4 all ordern/electrical/conductivity ${Nelec} ${Nwrit} c_dip file econductivity.dat title "Equimolar mixture of water-methanol at 298 K and 1 atm"
+fix f_elec all ordern/electrical/conductivity ${Nelec} ${Nwrit} c_dip file electricalconductivity.dat
 
+# ---- LAMMPS built-in MSDs for validation (single time origin = start of production);
+# ---- compute displace/atom c_disp[4] is |dr|, so it is squared for the site MSD
+compute cmol all chunk/atom molecule nchunk once ids once compress yes
+compute msdmol all msd/chunk cmol
+compute msdmolatom all chunk/spread/atom cmol c_msdmol[4]
+compute disp all displace/atom
+variable is_wat atom type==1
+variable is_met atom type==4
+variable com_wat atom c_msdmolatom*v_is_wat
+variable site_wat atom c_disp[4]*c_disp[4]*v_is_wat
+variable com_met atom c_msdmolatom*v_is_met
+variable site_met atom c_disp[4]*c_disp[4]*v_is_met
+compute msdsum all reduce sum v_is_wat v_is_met v_com_wat v_site_wat v_com_met v_site_met
+variable msd_wat_com equal c_msdsum[3]/c_msdsum[1]
+variable msd_wat_site equal c_msdsum[4]/c_msdsum[1]
+variable msd_met_com equal c_msdsum[5]/c_msdsum[2]
+variable msd_met_site equal c_msdsum[6]/c_msdsum[2]
+fix msdout all ave/time ${Nmsd} 1 ${Nmsd} v_msd_wat_com v_msd_wat_site v_msd_met_com v_msd_met_site file msd_lammps.dat title2 "# TimeStep MSD[A^2]: wat_COM wat_site(type1) met_COM met_site(type4)"
 
-# Thermo style for outputing system properties to the log file
+# ---- RDFs: LAMMPS compute rdf (200 bins up to the 10 A force cutoff), cumulative average over production
+variable Nrdfr equal ${Nwrit}/${Nrdf}
+compute rdf all rdf 200 1 1 1 4 4 4 3 3  # Ow-Ow Ow-Om Om-Om C3-C3
+fix rdfout all ave/time ${Nrdf} ${Nrdfr} ${Nwrit} c_rdf[*] file rdf_lammps.dat mode vector ave running
+
+fix TempAve all ave/time ${Ne} ${Nr} ${Nf} c_T
+fix PressAve all ave/time ${Ne} ${Nr} ${Nf} c_P
 thermo_style custom step temp f_TempAve press f_PressAve pe ke etotal
 thermo_modify flush yes
 
-#thermo 1
 run ${Nrun}
-
 quit
