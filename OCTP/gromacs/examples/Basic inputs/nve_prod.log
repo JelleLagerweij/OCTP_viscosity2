@@ -1,0 +1,3403 @@
+                    :-) GROMACS - gmx mdrun, 2028.0-dev (-:
+
+Copyright 1991-2028 The GROMACS Authors.
+GROMACS is free software; you can redistribute it and/or modify it
+under the terms of the GNU Lesser General Public License
+as published by the Free Software Foundation; either version 2.1
+of the License, or (at your option) any later version.
+
+                         Current GROMACS contributors:
+       Mark Abraham           Andrey Alekseenko           Brian Andrews       
+        Paul Bauer              Cathrine Bergh              Hugh Bird         
+      Eliane Briand               Ania Brown                Yiqi Chen         
+      Mahesh Doijade            Giacomo Fiorin          Stefan Fleischmann    
+      Sergey Gorelov         Gilles Gouaillardet            Alan Gray         
+   Farzaneh Jalalypour         Petter Johansson          Carsten Kutzner      
+    Grzegorz Łazarski         Justin A. Lemkul          Magnus Lundborg      
+        Julio Maia               Pascal Merz             Vedran Miletić      
+      Dmitry Morozov           Lukas Müllender           Szilárd Páll      
+ Andrea Pasquadibisceglie     Michele Pellegrino         Nicola Piasentin     
+     Daniele Rapetti         Muhammad Umair Sadiq         Hubert Santuz       
+      Michael Shirts           Tatiana Shugaeva          Alexey Shvetsov      
+     Bálint Soproni            Philip Turner            Alessandra Villa     
+        Yang Zhang        
+
+                         Previous GROMACS contributors:
+        Emile Apol             Rossen Apostolov           James Barnett       
+      Vladimir Basov        Herman J.C. Berendsen         Pär Bjelkmar       
+      Christian Blau          Viacheslav Bolnykh            Kevin Boyd        
+    Aldert van Buuren          Carlo Camilloni           Rudi van Drunen      
+      Anton Feenstra           Oliver Fleetwood            Vytas Gapsys       
+       Gaurav Garg             Gerrit Groenhof            Bert de Groot       
+      Anca Hamuraru           Vincent Hindriksen          Victor Holanda      
+     M. Eric Irrgang           Aleksei Iupinov              Joe Jordan        
+    Christoph Junghans        Prashanth Kanduri        Dimitrios Karkoulis    
+       Peter Kasson             Sebastian Kehl           Sebastian Keller     
+        Jiri Kraus               Per Larsson              Viveca Lindahl      
+      Erik Marklund           Pieter Meulenhoff           Teemu Murtola       
+       Julien Nabet              Sander Pronk             Roland Schulz       
+      Alfons Sijbers         David van der Spoel          Peter Tieleman      
+      Carsten Uphoff             Jon Vincent             Teemu Virolainen     
+    Christian Wennberg     Sebastian Wingbermühle         Maarten Wolf       
+      Artem Zhmurov       
+
+                  Coordinated by the GROMACS project leaders:
+                           Berk Hess and Erik Lindahl
+
+GROMACS:      gmx mdrun, version 2028.0-dev
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Process ID:   787755
+Command line:
+  gmx_mpi mdrun -deffnm nve_prod -ntomp 1 -cpi nve_prod.cpt
+
+GROMACS version:     2028.0-dev
+Precision:           mixed
+Memory model:        64 bit
+MPI library:         MPI
+MPI version:         Open MPI v4.1.6, package: Debian OpenMPI, ident: 4.1.6, repo rev: v4.1.6, Sep 30, 2023
+OpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)
+GPU support:         disabled
+SIMD instructions:   AVX_256
+CPU FFT library:     fftw-3.3.10-sse2-avx
+GPU FFT library:     none
+Multi-GPU FFT:       none
+RDTSCP:              enabled
+TNG support:         enabled
+Hwloc support:       disabled
+Tracing support:     disabled
+Colvars support:     enabled (version 2026-09-10)
+CP2K support:        disabled
+Torch support:       disabled
+Plumed support:      enabled
+C compiler:          /usr/bin/gcc GNU 13.3.0
+C compiler flags:    -Wno-array-bounds -fexcess-precision=fast -funroll-all-loops -mavx -Wall -Wno-unused -Wunused-value -Wunused-parameter -Wextra -Wno-sign-compare -Wpointer-arith -Wpedantic -Wundef -Werror=stringop-truncation -Wshadow -Wno-missing-field-initializers -O3 -DNDEBUG
+C++ compiler:        /usr/bin/g++ GNU 13.3.0
+C++ compiler flags:  -Wno-array-bounds -fexcess-precision=fast -funroll-all-loops -mavx -Wall -Wextra -Wpointer-arith -Wmissing-declarations -Wpedantic -Wundef -Wstringop-truncation -Wshadow -Wno-missing-field-initializers -Wno-old-style-cast -Wno-cast-qual -Wno-suggest-override -Wno-suggest-destructor-override -Wno-zero-as-null-pointer-constant -Wno-stringop-truncation SHELL:-fopenmp -Wno-cast-function-type-strict -O3 -DNDEBUG
+BLAS library:        External - detected on the system
+LAPACK library:      External - detected on the system
+
+
+Running on 1 node with total 16 cores, 16 processing units
+Hardware detected on host c153 (the node of MPI rank 0):
+  CPU info:
+    Vendor: Intel
+    Brand:  Intel(R) Xeon(R) CPU E5-2650 v2 @ 2.60GHz
+    Family: 6   Model: 62   Stepping: 4
+    Features: aes apic avx clfsh cmov cx8 cx16 f16c htt intel lahf mmx msr nonstop_tsc pcid pclmuldq pdcm pdpe1gb popcnt pse rdrnd rdtscp sse2 sse3 sse4.1 sse4.2 ssse3 tdt x2apic
+  Hardware topology: Basic
+    Packages, cores, and logical processors:
+    [indices refer to OS logical processors]
+      Package  0: [   0] [   1] [   2] [   3] [   4] [   5] [   6] [   7]
+      Package  1: [   8] [   9] [  10] [  11] [  12] [  13] [  14] [  15]
+    CPU limit set by OS: -1   Recommended max number of threads: 16
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+M. J. Abraham, T. Murtola, R. Schulz, S. Páll, J. C. Smith, B. Hess, E.
+Lindahl
+GROMACS: High performance molecular simulations through multi-level
+parallelism from laptops to supercomputers
+SoftwareX (2015)
+https://doi.org/10.1016/j.softx.2015.06.001
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Páll, M. J. Abraham, C. Kutzner, B. Hess, E. Lindahl
+Tackling Exascale Software Challenges in Molecular Dynamics Simulations with
+GROMACS
+In S. Markidis & E. Laure (Eds.), Solving Software Challenges for Exascale (2015)
+https://doi.org/10.1007/978-3-319-15976-8_1
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Pronk, S. Páll, R. Schulz, P. Larsson, P. Bjelkmar, R. Apostolov, M. R.
+Shirts, J. C. Smith, P. M. Kasson, D. van der Spoel, B. Hess, E. Lindahl
+GROMACS 4.5: a high-throughput and highly parallel open source molecular
+simulation toolkit
+Bioinformatics (2013)
+https://doi.org/10.1093/bioinformatics/btt055
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+B. Hess, C. Kutzner, D. van der Spoel, E. Lindahl
+GROMACS 4: Algorithms for highly efficient, load-balanced, and scalable
+molecular simulation
+J. Chem. Theory Comput. (2008)
+https://doi.org/10.1021/ct700301q
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+D. van der Spoel, E. Lindahl, B. Hess, G. Groenhof, A. E. Mark, H. J. C.
+Berendsen
+GROMACS: Fast, Flexible and Free
+J. Comp. Chem. (2005)
+https://doi.org/10.1002/jcc.20291
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+E. Lindahl, B. Hess, D. van der Spoel
+GROMACS 3.0: A package for molecular simulation and trajectory analysis
+J. Mol. Mod. (2001)
+https://doi.org/10.1007/s008940100045
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+H. J. C. Berendsen, D. van der Spoel and R. van Drunen
+GROMACS: A message-passing parallel molecular dynamics implementation
+Comp. Phys. Comm. (1995)
+https://doi.org/10.1016/0010-4655(95)00042-E
+-------- -------- --- Thank You --- -------- --------
+
+
+The number of OpenMP threads was set by environment variable OMP_NUM_THREADS to 1 (and the command-line setting agreed with that)
+
+Input Parameters:
+   integrator                     = md
+   tinit                          = 0
+   dt                             = 0.001
+   nsteps                         = 20000000
+   init-step                      = 0
+   simulation-part                = 1
+   mts                            = false
+   mass-repartition-factor        = 1
+   comm-mode                      = Linear
+   nstcomm                        = 100
+   bd-fric                        = 0
+   ld-seed                        = -1649301326
+   emtol                          = 10
+   emstep                         = 0.01
+   niter                          = 20
+   fcstep                         = 0
+   nstcgsteep                     = 1000
+   nbfgscorr                      = 10
+   rtpi                           = 0.05
+   nstxout                        = 0
+   nstvout                        = 0
+   nstfout                        = 0
+   nstlog                         = 100000
+   nstcalcenergy                  = 100
+   nstenergy                      = 100
+   nstxout-compressed             = 1000
+   compressed-x-precision         = 1000
+   cutoff-scheme                  = Verlet
+   nstlist                        = 10
+   pbc                            = xyz
+   periodic-molecules             = false
+   verlet-buffer-tolerance        = -1
+   verlet-buffer-pressure-tolerance = -1
+   rlist                          = 1.2
+   coulombtype                    = PME
+   coulomb-modifier               = Potential-shift
+   rcoulomb-switch                = 0
+   rcoulomb                       = 1
+   epsilon-r                      = 1
+   epsilon-rf                     = inf
+   vdw-type                       = Cut-off
+   vdw-modifier                   = Potential-shift
+   rvdw-switch                    = 0
+   rvdw                           = 1
+   DispCorr                       = EnerPres
+   table-extension                = 1
+   fourierspacing                 = 0.08
+   fourier-nx                     = 60
+   fourier-ny                     = 60
+   fourier-nz                     = 60
+   pme-order                      = 6
+   ewald-rtol                     = 1e-06
+   ewald-rtol-lj                  = 0.001
+   lj-pme-comb-rule               = Geometric
+   ewald-geometry                 = 3d
+   epsilon-surface                = 0
+   ensemble-temperature-setting   = not available
+   tcoupl                         = No
+   nsttcouple                     = -1
+   nh-chain-length                = 0
+   print-nose-hoover-chain-variables = false
+   pcoupl                         = No
+   refcoord-scaling               = No
+   posres-com: not available
+   posres-comB: not available
+   QMMM                           = false
+qm-opts:
+   ngQM                           = 0
+   constraint-algorithm           = Lincs
+   continuation                   = true
+   Shake-SOR                      = false
+   shake-tol                      = 0.0001
+   lincs-order                    = 4
+   lincs-iter                     = 1
+   lincs-warnangle                = 30
+   nwall                          = 0
+   wall-type                      = 9-3
+   wall-r-linpot                  = -1
+   wall-atomtype[0]               = -1
+   wall-atomtype[1]               = -1
+   wall-density[0]                = 0
+   wall-density[1]                = 0
+   wall-ewald-zfac                = 3
+   pull                           = false
+   awh                            = false
+   rotation                       = false
+   interactiveMD                  = false
+   disre                          = No
+   disre-weighting                = Conservative
+   disre-mixed                    = false
+   dr-fc                          = 1000
+   dr-tau                         = 0
+   nstdisreout                    = 100
+   orire-fc                       = 0
+   orire-tau                      = 0
+   nstorireout                    = 100
+   free-energy                    = no
+   cos-acceleration               = 0
+   deform (3x3):
+      deform[    0]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+      deform[    1]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+      deform[    2]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+   simulated-tempering            = false
+   swapcoords                     = no
+   userint1                       = 0
+   userint2                       = 0
+   userint3                       = 0
+   userint4                       = 0
+   userreal1                      = 0
+   userreal2                      = 0
+   userreal3                      = 0
+   userreal4                      = 0
+   applied-forces:
+     electric-field:
+       x:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+       y:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+       z:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+     density-guided-simulation:
+       active                     = false
+       group                      = protein
+       similarity-measure         = inner-product
+       atom-spreading-weight      = unity
+       force-constant             = 1e+09
+       gaussian-transform-spreading-width = 0.2
+       gaussian-transform-spreading-range-in-multiples-of-width = 4
+       reference-density-filename = reference.mrc
+       nst                        = 1
+       normalize-densities        = true
+       adaptive-force-scaling     = false
+       adaptive-force-scaling-time-constant = 4
+       shift-vector               = 
+       transformation-matrix      = 
+     qmmm-cp2k:
+       active                     = false
+       qmgroup                    = System
+       qmmethod                   = PBE
+       dftb-electrostatic-coupling = point-charge
+       qmfilenames                = 
+       qmcharge                   = 0
+       qmmultiplicity             = 1
+     colvars:
+       active                     = false
+       configfile                 = 
+       seed                       = -1
+     nnpot:
+       active                     = false
+       modelfile                  = model.pt
+       input-group                = System
+       link-type                  = H
+       link-distance              = 0.1
+       pair-cutoff                = 0
+       embedding                  = mechanical
+       nnp-charge                 = 0
+     ordern:
+       diffusivity                = true
+       onsager                    = true
+       elec-cond                  = true
+       viscosity                  = true
+       dxyz                       = false
+       start                      = 0
+       nstpos                     = 1000
+       nstvisc                    = 5
+       nstout                     = 100000
+       diff-file                  = selfdiffusivity.dat
+       onsager-file               = onsagercoefficient.dat
+       elec-file                  = electricalconductivity.dat
+       elec-charges               = 
+       visc-file                  = viscosity.dat
+       format                     = %g
+       title                      = 
+   fast-multipole-method:
+     fmm:
+       backend                    = inactive
+       exafmm-order               = 6
+       exafmm-direct-range        = 2
+       exafmm-direct-provider     = GROMACS
+       exafmm-tree-type           = uniform
+       exafmm-tree-depth          = 0
+       exafmm-max-particles-per-cell = 0
+       fmsolvr-order              = 8
+       fmsolvr-direct-range       = 1
+       fmsolvr-direct-provider    = FMM
+       fmsolvr-dipole-compensation = true
+       fmsolvr-tree-depth         = 3
+       fmsolvr-sparse             = false
+   output-control:
+     nstlog                       = 100000
+     nstxout                      = 0
+     nstvout                      = 0
+     nstfout                      = 0
+     nstenergy                    = 100
+     nstxout-compressed           = 1000
+     x-compression-precision      = 1000
+     nstcalcenergy                = 100
+grpopts:
+   nrdf:       12997
+   ref-t:           0
+   tau-t:           0
+annealing:          No
+annealing-npoints:           0
+   acc:	           0           0           0
+   nfreeze:           N           N           N
+   energygrp-flags[  0]: 0
+
+Can not increase nstlist because an NVE ensemble is used
+
+Initializing Domain Decomposition on 8 ranks
+Dynamic load balancing: auto
+Using update groups, nr 2000, average size 3.0 atoms, max. radius 0.127 nm
+Minimum cell size due to atom displacement: 0.200 nm
+Scaling the initial minimum size with 1/0.8 (option -dds) = 1.25
+Using 0 separate PME ranks because: there are too few total ranks for efficient splitting
+Optimizing the DD grid for 8 cells with a minimum initial size of 0.250 nm
+The maximum allowed number of cells is: X 18 Y 18 Z 18
+Domain decomposition grid 4 x 2 x 1, separate PME ranks 0
+PME domain decomposition: 4 x 2 x 1
+Domain decomposition rank 0, coordinates 0 0 0
+
+The initial number of communication pulses is: X 2 Y 1
+The initial domain decomposition cell size is: X 1.14 nm Y 2.28 nm
+
+When dynamic load balancing gets turned on, these settings will change to:
+The maximum number of communication pulses is: X 2 Y 1
+The minimum size for domain decomposition cells is 0.727 nm
+The requested allowed shrink of DD cells (option -dds) is: 0.80
+The allowed shrink of domain decomposition cells is: X 0.64 Y 0.64
+
+Local state does not use filler particles
+
+Using 8 MPI processes
+Using 1 OpenMP thread per MPI process
+
+System total charge: 0.000
+Will do PME sum in reciprocal space for electrostatic interactions.
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+U. Essmann, L. Perera, M. L. Berkowitz, T. Darden, H. Lee, L. G. Pedersen 
+A smooth particle mesh Ewald method
+J. Chem. Phys. (1995)
+https://doi.org/10.1063/1.470117
+-------- -------- --- Thank You --- -------- --------
+
+Using a Gaussian width (1/beta) of 0.289108 nm for Ewald
+Potential shift: LJ r^-12: -1.000e+00 r^-6: -1.000e+00, Ewald -1.000e-06
+Initialized non-bonded Coulomb Ewald tables, spacing: 8.87e-04 size: 1129
+
+Long Range LJ corr.: <C6> 1.0694e-03
+
+
+Using SIMD2xMM 4x4 nonbonded short-range kernels
+
+Using a 4x4 pair-list setup:
+  updated every 10 steps, buffer 0.200 nm, rlist 1.200 nm
+
+The average pressure is off by at most 0.00 bar due to missing LJ interactions
+
+Using Lorentz-Berthelot Lennard-Jones combination rule
+
+Linking all bonded interactions to atoms
+
+
+NOTE: The number of threads is not equal to the number of (logical) cpus
+      and the -pin option is set to auto: will not pin threads to cpus.
+      This can lead to significant performance degradation.
+      Consider using -pin on (and -pinoffset in case you run multiple jobs).
+
+Initializing LINear Constraint Solver
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+B. Hess, H. Bekker, H. J. C. Berendsen, J. G. E. M. Fraaije
+LINCS: A Linear Constraint Solver for molecular simulations
+J. Comp. Chem. (1997)
+https://doi.org/10.1002/(sici)1096-987x(199709)18:12<1463::aid-jcc4>3.0.co;2-h
+-------- -------- --- Thank You --- -------- --------
+
+The number of constraints is 2000
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Miyamoto, P. A. Kollman
+SETTLE: An Analytical Version of the SHAKE and RATTLE Algorithms for Rigid
+Water Models
+J. Comp. Chem. (1992)
+https://doi.org/10.1002/jcc.540130805
+-------- -------- --- Thank You --- -------- --------
+
+
+Intra-simulation communication will occur every 100 steps.
+
+OCTP Order-n module active (nb=15, nbe=20).
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. H. Jamali, L. Wolff, T. M. Becker, M. de Groen, M. Ramdin, R. Hartkamp, A.
+Bardow, T. J. H. Vlugt, O. A. Moultos
+OCTP: A Tool for On-the-Fly Calculation of Transport Properties of Fluids with
+the Order-n Algorithm in LAMMPS
+J. Chem. Inf. Model. (2019)
+https://doi.org/10.1021/acs.jcim.8b00939
+-------- -------- --- Thank You --- -------- --------
+
+There are: 6000 Atoms
+Atom distribution over 8 domains: av 750 stddev 18 min 723 max 786
+Center of mass motion removal mode is Linear
+We have the following groups for center of mass motion removal:
+  0:  rest
+
+Started mdrun on rank 0 Mon Dec  7 01:26:15 2026
+
+           Step           Time
+              0        0.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33529e+03    4.54617e+03   -1.69551e+03   -9.00662e+04    1.88654e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39937e+04    1.61570e+04   -6.78367e+04    2.99029e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.93507e+02    1.11760e-06
+
+
+DD  step 9 load imb.: force  7.5%
+
+step 30 Turning on dynamic load balancing, because the performance loss due to load imbalance is 2.7 %.
+
+DD  step 99999  vol min/aver 0.923  load imb.: force  1.7%
+           Step           Time
+         100000      100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38697e+03    4.85736e+03   -1.69551e+03   -9.02754e+04    1.85663e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38700e+04    1.60387e+04   -6.78313e+04    2.96839e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -7.59155e+01    1.08944e-06
+
+
+DD  step 199999  vol min/aver 0.917  load imb.: force  2.6%
+           Step           Time
+         200000      200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.32804e+03    5.09252e+03   -1.69551e+03   -9.03518e+04    1.86807e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37587e+04    1.59295e+04   -6.78292e+04    2.94819e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.67513e+02    1.10916e-06
+
+
+DD  step 299999  vol min/aver 0.962  load imb.: force  2.4%
+           Step           Time
+         300000      300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.34872e+03    4.60912e+03   -1.69551e+03   -9.01010e+04    1.84127e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39974e+04    1.61710e+04   -6.78264e+04    2.99287e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.26807e+02    1.11035e-06
+
+Writing checkpoint, step 330010 at Mon Dec  7 01:41:15 2026
+
+
+
+DD  step 399999  vol min/aver 0.933  load imb.: force  2.0%
+           Step           Time
+         400000      400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40163e+03    5.10110e+03   -1.69551e+03   -9.06263e+04    1.84075e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39783e+04    1.61576e+04   -6.78207e+04    2.99041e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.16659e+02    1.13092e-06
+
+
+DD  step 499999  vol min/aver 0.889  load imb.: force  1.2%
+           Step           Time
+         500000      500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44517e+03    5.33468e+03   -1.69551e+03   -9.08617e+04    1.82729e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39501e+04    1.61320e+04   -6.78181e+04    2.98566e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.80361e+02    1.15960e-06
+
+
+DD  step 599999  vol min/aver 0.911  load imb.: force  1.5%
+           Step           Time
+         600000      600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39447e+03    4.82871e+03   -1.69551e+03   -9.01226e+04    1.80686e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37881e+04    1.59700e+04   -6.78181e+04    2.95568e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.84680e+01    1.10524e-06
+
+Writing checkpoint, step 660210 at Mon Dec  7 01:56:15 2026
+
+
+
+DD  step 699999  vol min/aver 0.930  load imb.: force  2.1%
+           Step           Time
+         700000      700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.48753e+03    4.91828e+03   -1.69551e+03   -9.07384e+04    1.81049e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.42176e+04    1.64072e+04   -6.78104e+04    3.03660e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.08842e+02    1.12870e-06
+
+
+DD  step 799999  vol min/aver 0.977  load imb.: force  2.0%
+           Step           Time
+         800000      800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47036e+03    5.18285e+03   -1.69551e+03   -9.06905e+04    1.81264e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39202e+04    1.61109e+04   -6.78093e+04    2.98176e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.00161e+02    1.12392e-06
+
+
+DD  step 899999  vol min/aver 0.929  load imb.: force  3.0%
+           Step           Time
+         900000      900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41487e+03    4.62923e+03   -1.69551e+03   -8.99679e+04    1.78900e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38303e+04    1.60263e+04   -6.78040e+04    2.96610e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -9.34613e+01    1.13563e-06
+
+Writing checkpoint, step 990110 at Mon Dec  7 02:11:15 2026
+
+
+
+DD  step 999999  vol min/aver 0.943  load imb.: force  1.9%
+           Step           Time
+        1000000     1000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37905e+03    4.63468e+03   -1.69551e+03   -9.01429e+04    1.84083e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39839e+04    1.61823e+04   -6.78015e+04    2.99498e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -5.84618e+01    1.10773e-06
+
+
+DD  step 1099999  vol min/aver 0.872  load imb.: force  4.2%
+           Step           Time
+        1100000     1100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38436e+03    4.73610e+03   -1.69551e+03   -9.00218e+04    1.81328e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37835e+04    1.59880e+04   -6.77956e+04    2.95901e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -9.21886e+01    1.11593e-06
+
+
+DD  step 1199999  vol min/aver 0.953  load imb.: force  1.3%
+           Step           Time
+        1200000     1200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44447e+03    4.95849e+03   -1.69551e+03   -9.01957e+04    1.82475e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36635e+04    1.58726e+04   -6.77909e+04    2.93765e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.33227e+02    1.15039e-06
+
+
+DD  step 1299999  vol min/aver 0.922  load imb.: force  1.4%
+           Step           Time
+        1300000     1300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.25820e+03    4.46847e+03   -1.69551e+03   -8.97636e+04    1.86501e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38674e+04    1.60783e+04   -6.77891e+04    2.97573e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.52073e+02    1.08876e-06
+
+Writing checkpoint, step 1319510 at Mon Dec  7 02:26:15 2026
+
+
+
+DD  step 1399999  vol min/aver 0.903  load imb.: force  1.9%
+           Step           Time
+        1400000     1400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33561e+03    4.72106e+03   -1.69551e+03   -9.03393e+04    1.87239e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.41058e+04    1.63193e+04   -6.77865e+04    3.02032e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.72620e+02    1.12860e-06
+
+
+DD  step 1499999  vol min/aver 0.919  load imb.: force  2.3%
+           Step           Time
+        1500000     1500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41756e+03    4.79367e+03   -1.69551e+03   -9.02175e+04    1.82403e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38778e+04    1.60971e+04   -6.77807e+04    2.97920e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -5.18154e+01    1.15594e-06
+
+
+DD  step 1599999  vol min/aver 0.958  load imb.: force  4.2%
+           Step           Time
+        1600000     1600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40046e+03    5.05536e+03   -1.69551e+03   -9.07618e+04    1.81102e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.41905e+04    1.64144e+04   -6.77761e+04    3.03793e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    7.11707e+01    1.12043e-06
+
+Writing checkpoint, step 1648210 at Mon Dec  7 02:41:15 2026
+
+
+
+DD  step 1699999  vol min/aver 0.951  load imb.: force  2.3%
+           Step           Time
+        1700000     1700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41026e+03    4.49504e+03   -1.69551e+03   -8.99221e+04    1.86471e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38476e+04    1.60751e+04   -6.77725e+04    2.97514e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.35256e+02    1.11166e-06
+
+
+DD  step 1799999  vol min/aver 0.945  load imb.: force  1.8%
+           Step           Time
+        1800000     1800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41132e+03    4.48472e+03   -1.69551e+03   -9.00968e+04    1.82149e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.40747e+04    1.63060e+04   -6.77688e+04    3.01786e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.22502e+02    1.09797e-06
+
+
+DD  step 1899999  vol min/aver 0.932  load imb.: force  2.2%
+           Step           Time
+        1900000     1900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37180e+03    4.74357e+03   -1.69551e+03   -9.00129e+04    1.89055e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37025e+04    1.59385e+04   -6.77640e+04    2.94986e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.05463e+02    1.10345e-06
+
+Writing checkpoint, step 1977110 at Mon Dec  7 02:56:15 2026
+
+
+
+DD  step 1999999  vol min/aver 0.964  load imb.: force  3.1%
+           Step           Time
+        2000000     2000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39960e+03    5.21551e+03   -1.69551e+03   -9.05797e+04    1.87167e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37884e+04    1.60290e+04   -6.77594e+04    2.96660e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.52459e+02    1.09321e-06
+
+
+DD  step 2099999  vol min/aver 0.893  load imb.: force  1.8%
+           Step           Time
+        2100000     2100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40485e+03    4.59391e+03   -1.69551e+03   -8.98424e+04    1.87576e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36634e+04    1.59098e+04   -6.77536e+04    2.94453e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.26970e+02    1.07912e-06
+
+
+DD  step 2199999  vol min/aver 0.907  load imb.: force  2.5%
+           Step           Time
+        2200000     2200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40822e+03    5.27012e+03   -1.69551e+03   -9.08873e+04    1.91305e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39914e+04    1.62417e+04   -6.77497e+04    3.00597e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.59966e+02    1.09941e-06
+
+
+DD  step 2299999  vol min/aver 0.922  load imb.: force  1.0%
+           Step           Time
+        2300000     2300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.36980e+03    5.25199e+03   -1.69551e+03   -9.07957e+04    1.89029e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39791e+04    1.62315e+04   -6.77476e+04    3.00407e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.02756e+02    1.13294e-06
+
+Writing checkpoint, step 2307210 at Mon Dec  7 03:11:15 2026
+
+
+
+DD  step 2399999  vol min/aver 0.967  load imb.: force  3.0%
+           Step           Time
+        2400000     2400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37630e+03    4.85771e+03   -1.69551e+03   -9.06008e+04    1.90705e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.41552e+04    1.64133e+04   -6.77419e+04    3.03773e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.36819e+02    1.09196e-06
+
+
+DD  step 2499999  vol min/aver 0.910  load imb.: force  0.8%
+           Step           Time
+        2500000     2500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40262e+03    4.91739e+03   -1.69551e+03   -9.07726e+04    1.93158e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.42166e+04    1.64778e+04   -6.77387e+04    3.04967e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.63007e+01    1.11888e-06
+
+
+DD  step 2599999  vol min/aver 0.948  load imb.: force  4.0%
+           Step           Time
+        2600000     2600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43794e+03    4.95203e+03   -1.69551e+03   -9.01786e+04    1.88821e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35959e+04    1.58602e+04   -6.77357e+04    2.93536e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.14710e+02    1.06947e-06
+
+Writing checkpoint, step 2637510 at Mon Dec  7 03:26:15 2026
+
+
+
+DD  step 2699999  vol min/aver 0.954  load imb.: force  1.9%
+           Step           Time
+        2700000     2700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38082e+03    4.60352e+03   -1.69551e+03   -9.00562e+04    1.79687e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39705e+04    1.62357e+04   -6.77348e+04    3.00485e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.10984e+02    1.10385e-06
+
+
+DD  step 2799999  vol min/aver 0.908  load imb.: force  1.5%
+           Step           Time
+        2800000     2800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38579e+03    4.87754e+03   -1.69551e+03   -9.02686e+04    1.83382e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38669e+04    1.61353e+04   -6.77316e+04    2.98627e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.19248e+02    1.10356e-06
+
+
+DD  step 2899999  vol min/aver 0.953  load imb.: force  1.7%
+           Step           Time
+        2900000     2900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.34584e+03    5.03410e+03   -1.69551e+03   -9.06001e+04    1.91546e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.40002e+04    1.62709e+04   -6.77293e+04    3.01137e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.28890e+02    1.16489e-06
+
+Writing checkpoint, step 2966910 at Mon Dec  7 03:41:15 2026
+
+
+
+DD  step 2999999  vol min/aver 0.950  load imb.: force  2.5%
+           Step           Time
+        3000000     3000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.35648e+03    5.04172e+03   -1.69551e+03   -9.04223e+04    1.81118e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39084e+04    1.61787e+04   -6.77297e+04    2.99430e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -9.36884e+00    1.10443e-06
+
+
+DD  step 3099999  vol min/aver 0.933  load imb.: force  2.8%
+           Step           Time
+        3100000     3100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.35149e+03    5.04886e+03   -1.69551e+03   -9.08583e+04    1.88787e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.42656e+04    1.65408e+04   -6.77248e+04    3.06133e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.59932e+01    1.11925e-06
+
+
+DD  step 3199999  vol min/aver 0.891  load imb.: force  1.3%
+           Step           Time
+        3200000     3200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.45118e+03    5.33381e+03   -1.69551e+03   -9.08933e+04    1.80601e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39978e+04    1.62788e+04   -6.77190e+04    3.01284e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.00452e+02    1.09040e-06
+
+Writing checkpoint, step 3295610 at Mon Dec  7 03:56:15 2026
+
+
+
+DD  step 3299999  vol min/aver 0.893  load imb.: force  1.9%
+           Step           Time
+        3300000     3300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.30724e+03    4.57613e+03   -1.69551e+03   -8.95592e+04    1.80786e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35634e+04    1.58461e+04   -6.77173e+04    2.93275e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.92285e+02    1.08581e-06
+
+
+DD  step 3399999  vol min/aver 0.938  load imb.: force  3.7%
+           Step           Time
+        3400000     3400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41006e+03    4.65361e+03   -1.69551e+03   -9.00727e+04    1.79177e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39127e+04    1.62003e+04   -6.77125e+04    2.99830e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -9.52959e+01    1.11533e-06
+
+
+DD  step 3499999  vol min/aver 0.927  load imb.: force  1.4%
+           Step           Time
+        3500000     3500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42964e+03    5.27148e+03   -1.69551e+03   -9.08481e+04    1.82398e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.40185e+04    1.63095e+04   -6.77091e+04    3.01851e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.80960e+02    1.14669e-06
+
+
+DD  step 3599999  vol min/aver 0.892  load imb.: force  1.4%
+           Step           Time
+        3600000     3600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.50210e+03    4.80367e+03   -1.69551e+03   -9.00888e+04    1.80955e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36690e+04    1.59641e+04   -6.77049e+04    2.95459e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.15151e+00    1.15559e-06
+
+Writing checkpoint, step 3625510 at Mon Dec  7 04:11:15 2026
+
+
+
+DD  step 3699999  vol min/aver 0.926  load imb.: force  1.5%
+           Step           Time
+        3700000     3700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43846e+03    4.69932e+03   -1.69551e+03   -9.02306e+04    1.86213e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39262e+04    1.62231e+04   -6.77031e+04    3.00252e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -5.24667e+01    1.13836e-06
+
+
+DD  step 3799999  vol min/aver 0.941  load imb.: force  2.6%
+           Step           Time
+        3800000     3800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.35052e+03    5.27951e+03   -1.69551e+03   -9.07442e+04    1.96121e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38484e+04    1.61515e+04   -6.76969e+04    2.98927e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.13910e+02    1.08192e-06
+
+
+DD  step 3899999  vol min/aver 0.930  load imb.: force  3.4%
+           Step           Time
+        3900000     3900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44254e+03    4.80643e+03   -1.69551e+03   -9.03044e+04    1.78373e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39672e+04    1.62754e+04   -6.76918e+04    3.01220e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.82515e+01    1.11007e-06
+
+Writing checkpoint, step 3955510 at Mon Dec  7 04:26:15 2026
+
+
+
+DD  step 3999999  vol min/aver 0.946  load imb.: force  1.6%
+           Step           Time
+        4000000     4000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43383e+03    4.72659e+03   -1.69551e+03   -8.99938e+04    1.87804e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36509e+04    1.59652e+04   -6.76856e+04    2.95480e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.42224e+02    1.12053e-06
+
+
+DD  step 4099999  vol min/aver 0.861  load imb.: force  3.6%
+           Step           Time
+        4100000     4100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38151e+03    4.72043e+03   -1.69551e+03   -9.01132e+04    1.80532e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39014e+04    1.62155e+04   -6.76859e+04    3.00112e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.06324e+01    1.11542e-06
+
+
+DD  step 4199999  vol min/aver 0.913  load imb.: force  1.6%
+           Step           Time
+        4200000     4200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.51105e+03    4.73566e+03   -1.69551e+03   -9.03167e+04    1.80961e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39559e+04    1.62787e+04   -6.76772e+04    3.01281e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.35194e+02    1.11883e-06
+
+Writing checkpoint, step 4285410 at Mon Dec  7 04:41:15 2026
+
+
+
+DD  step 4299999  vol min/aver 0.909  load imb.: force  4.4%
+           Step           Time
+        4300000     4300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39641e+03    5.18666e+03   -1.69551e+03   -9.07608e+04    1.84009e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.40332e+04    1.63581e+04   -6.76750e+04    3.02751e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    9.59168e+01    1.10966e-06
+
+
+DD  step 4399999  vol min/aver 0.927  load imb.: force  2.5%
+           Step           Time
+        4400000     4400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42511e+03    4.50625e+03   -1.69551e+03   -8.97666e+04    1.87107e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36597e+04    1.59900e+04   -6.76697e+04    2.95938e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.07534e+02    1.10919e-06
+
+
+DD  step 4499999  vol min/aver 0.937  load imb.: force  2.2%
+           Step           Time
+        4500000     4500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.54433e+03    5.21245e+03   -1.69551e+03   -9.09136e+04    1.87923e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39731e+04    1.63104e+04   -6.76627e+04    3.01869e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.45226e+02    1.07992e-06
+
+
+DD  step 4599999  vol min/aver 0.903  load imb.: force  4.2%
+           Step           Time
+        4600000     4600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41922e+03    4.71419e+03   -1.69551e+03   -8.99614e+04    1.82206e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37015e+04    1.60422e+04   -6.76593e+04    2.96904e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -4.92624e+01    1.10836e-06
+
+Writing checkpoint, step 4616010 at Mon Dec  7 04:56:15 2026
+
+
+
+step 4647400 Turning off dynamic load balancing, because it is degrading performance.
+Atom distribution over 8 domains: av 750 stddev 17 min 729 max 789
+
+DD  step 4699999 load imb.: force  7.0%
+           Step           Time
+        4700000     4700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40930e+03    5.17750e+03   -1.69551e+03   -9.05053e+04    1.89616e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37178e+04    1.60613e+04   -6.76565e+04    2.97257e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.22817e+02    1.11892e-06
+
+
+DD  step 4799999 load imb.: force  5.5%
+           Step           Time
+        4800000     4800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42389e+03    5.22056e+03   -1.69551e+03   -9.05115e+04    1.78810e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37745e+04    1.61217e+04   -6.76528e+04    2.98376e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.00118e+02    1.07778e-06
+
+
+DD  step 4899999 load imb.: force  4.9%
+           Step           Time
+        4900000     4900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.45165e+03    4.35542e+03   -1.69551e+03   -9.01357e+04    1.82087e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.42033e+04    1.65547e+04   -6.76486e+04    3.06390e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.22181e+02    1.03771e-06
+
+Writing checkpoint, step 4941010 at Mon Dec  7 05:11:15 2026
+
+
+
+DD  step 4999999 load imb.: force  4.1%
+           Step           Time
+        5000000     5000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.53562e+03    4.73970e+03   -1.69551e+03   -9.01443e+04    1.84703e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37174e+04    1.60740e+04   -6.76435e+04    2.97492e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.99974e+01    1.10601e-06
+
+
+DD  step 5099999 load imb.: force 10.5%
+           Step           Time
+        5100000     5100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.50404e+03    4.81654e+03   -1.69551e+03   -9.03246e+04    1.84007e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38594e+04    1.62195e+04   -6.76399e+04    3.00186e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    6.04803e+01    1.11587e-06
+
+
+DD  step 5199999 load imb.: force  4.2%
+           Step           Time
+        5200000     5200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39292e+03    4.62773e+03   -1.69551e+03   -9.00457e+04    1.89029e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38302e+04    1.61912e+04   -6.76390e+04    2.99663e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.47050e+01    1.09632e-06
+
+Writing checkpoint, step 5267810 at Mon Dec  7 05:26:15 2026
+
+
+
+DD  step 5299999 load imb.: force  4.4%
+           Step           Time
+        5300000     5300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37315e+03    4.65032e+03   -1.69551e+03   -8.97976e+04    1.84559e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36241e+04    1.59889e+04   -6.76352e+04    2.95918e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.03862e+02    1.11083e-06
+
+
+DD  step 5399999 load imb.: force  5.8%
+           Step           Time
+        5400000     5400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.35912e+03    4.55466e+03   -1.69551e+03   -8.98592e+04    1.82887e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38121e+04    1.61805e+04   -6.76316e+04    2.99463e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.45553e+02    1.10927e-06
+
+
+DD  step 5499999 load imb.: force  4.8%
+           Step           Time
+        5500000     5500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42169e+03    4.57284e+03   -1.69551e+03   -8.98651e+04    1.80064e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37654e+04    1.61378e+04   -6.76276e+04    2.98673e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.93361e+02    1.08255e-06
+
+Writing checkpoint, step 5593810 at Mon Dec  7 05:41:15 2026
+
+
+
+DD  step 5599999 load imb.: force  3.1%
+           Step           Time
+        5600000     5600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38849e+03    5.16207e+03   -1.69551e+03   -9.05801e+04    1.90964e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38154e+04    1.61897e+04   -6.76257e+04    2.99634e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.01926e+02    1.09455e-06
+
+
+DD  step 5699999 load imb.: force  4.2%
+           Step           Time
+        5700000     5700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42212e+03    4.56645e+03   -1.69551e+03   -9.01224e+04    1.88892e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39404e+04    1.63190e+04   -6.76215e+04    3.02026e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.83512e+02    1.13883e-06
+
+
+DD  step 5799999 load imb.: force 10.7%
+           Step           Time
+        5800000     5800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33254e+03    4.75639e+03   -1.69551e+03   -9.02600e+04    1.86687e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39998e+04    1.63795e+04   -6.76203e+04    3.03147e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -6.11004e+01    1.09473e-06
+
+
+DD  step 5899999 load imb.: force  7.9%
+           Step           Time
+        5900000     5900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38410e+03    4.93285e+03   -1.69551e+03   -9.04848e+04    1.86395e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39994e+04    1.63858e+04   -6.76136e+04    3.03264e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    6.45844e+01    1.10316e-06
+
+Writing checkpoint, step 5919610 at Mon Dec  7 05:56:15 2026
+
+
+
+DD  step 5999999 load imb.: force 13.0%
+           Step           Time
+        6000000     6000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44948e+03    5.23763e+03   -1.69551e+03   -9.04440e+04    1.83332e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36191e+04    1.60072e+04   -6.76118e+04    2.96257e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.74957e+02    1.10008e-06
+
+
+DD  step 6099999 load imb.: force  3.9%
+           Step           Time
+        6100000     6100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44346e+03    5.17542e+03   -1.69551e+03   -9.05129e+04    1.83283e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37567e+04    1.61519e+04   -6.76048e+04    2.98935e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.24718e+02    1.15425e-06
+
+
+DD  step 6199999 load imb.: force  4.7%
+           Step           Time
+        6200000     6200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33156e+03    4.57632e+03   -1.69551e+03   -8.97680e+04    1.91714e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36385e+04    1.60390e+04   -6.75995e+04    2.96846e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.48350e+02    1.12132e-06
+
+Writing checkpoint, step 6243210 at Mon Dec  7 06:11:15 2026
+
+
+
+DD  step 6299999 load imb.: force  5.3%
+           Step           Time
+        6300000     6300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.46588e+03    5.22575e+03   -1.69551e+03   -9.06074e+04    1.81626e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37950e+04    1.61992e+04   -6.75958e+04    2.99811e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.60581e+02    1.14833e-06
+
+
+DD  step 6399999 load imb.: force  5.4%
+           Step           Time
+        6400000     6400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39677e+03    4.98899e+03   -1.69551e+03   -9.03538e+04    1.85245e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38111e+04    1.62166e+04   -6.75945e+04    3.00132e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    9.88160e+01    1.15382e-06
+
+
+DD  step 6499999 load imb.: force  8.6%
+           Step           Time
+        6500000     6500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39357e+03    4.94753e+03   -1.69551e+03   -9.06320e+04    1.88472e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.41017e+04    1.65115e+04   -6.75902e+04    3.05590e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.05108e+02    1.11896e-06
+
+Writing checkpoint, step 6568810 at Mon Dec  7 06:26:15 2026
+
+
+
+DD  step 6599999 load imb.: force  3.5%
+           Step           Time
+        6600000     6600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.53425e+03    4.98321e+03   -1.69551e+03   -9.05742e+04    1.90745e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38448e+04    1.62574e+04   -6.75874e+04    3.00886e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    5.86643e+01    1.15735e-06
+
+
+DD  step 6699999 load imb.: force 10.7%
+           Step           Time
+        6700000     6700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.36855e+03    5.27581e+03   -1.69551e+03   -9.09602e+04    1.87521e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.41361e+04    1.65494e+04   -6.75867e+04    3.06292e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.72795e+02    1.15627e-06
+
+
+DD  step 6799999 load imb.: force  4.4%
+           Step           Time
+        6800000     6800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.32416e+03    5.21398e+03   -1.69551e+03   -9.05375e+04    1.91734e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37775e+04    1.61965e+04   -6.75810e+04    2.99759e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.16883e+02    1.12378e-06
+
+Writing checkpoint, step 6894110 at Mon Dec  7 06:41:15 2026
+
+
+
+DD  step 6899999 load imb.: force  7.8%
+           Step           Time
+        6900000     6900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43186e+03    4.47028e+03   -1.69551e+03   -8.99167e+04    1.89102e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38190e+04    1.62391e+04   -6.75799e+04    3.00549e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.94647e+02    1.07804e-06
+
+
+DD  step 6999999 load imb.: force  7.5%
+           Step           Time
+        7000000     7000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43491e+03    4.56412e+03   -1.69551e+03   -8.96195e+04    1.79382e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35222e+04    1.59480e+04   -6.75742e+04    2.95161e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.84178e+02    1.11238e-06
+
+
+DD  step 7099999 load imb.: force 11.7%
+           Step           Time
+        7100000     7100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39297e+03    4.57730e+03   -1.69551e+03   -8.98184e+04    1.77407e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37695e+04    1.61975e+04   -6.75720e+04    2.99779e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.56303e+02    1.06311e-06
+
+
+DD  step 7199999 load imb.: force  6.1%
+           Step           Time
+        7200000     7200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39353e+03    4.48869e+03   -1.69551e+03   -9.00162e+04    1.89620e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39333e+04    1.63717e+04   -6.75615e+04    3.03004e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.34896e+02    1.12586e-06
+
+Writing checkpoint, step 7217410 at Mon Dec  7 06:56:15 2026
+
+
+
+DD  step 7299999 load imb.: force  7.0%
+           Step           Time
+        7300000     7300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.23714e+03    4.89808e+03   -1.69551e+03   -8.97904e+04    1.91307e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34377e+04    1.58765e+04   -6.75611e+04    2.93838e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.26342e+02    1.07087e-06
+
+
+DD  step 7399999 load imb.: force  9.5%
+           Step           Time
+        7400000     7400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40884e+03    4.86258e+03   -1.69551e+03   -9.02549e+04    1.81102e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38679e+04    1.63115e+04   -6.75565e+04    3.01888e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.20823e+01    1.14911e-06
+
+
+DD  step 7499999 load imb.: force 14.6%
+           Step           Time
+        7500000     7500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39451e+03    4.64243e+03   -1.69551e+03   -8.99354e+04    1.83716e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37568e+04    1.62043e+04   -6.75525e+04    2.99905e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.41755e+02    1.11472e-06
+
+Writing checkpoint, step 7539610 at Mon Dec  7 07:11:15 2026
+
+
+
+DD  step 7599999 load imb.: force  6.2%
+           Step           Time
+        7600000     7600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.53411e+03    4.67324e+03   -1.69551e+03   -9.01861e+04    1.81564e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38587e+04    1.63110e+04   -6.75477e+04    3.01879e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -7.23167e+01    1.14125e-06
+
+
+DD  step 7699999 load imb.: force  5.8%
+           Step           Time
+        7700000     7700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37995e+03    4.88812e+03   -1.69551e+03   -8.99618e+04    1.81774e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35715e+04    1.60309e+04   -6.75407e+04    2.96694e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.49942e+02    1.10127e-06
+
+
+DD  step 7799999 load imb.: force  5.5%
+           Step           Time
+        7800000     7800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39173e+03    4.75694e+03   -1.69551e+03   -8.99597e+04    1.86323e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36433e+04    1.61084e+04   -6.75349e+04    2.98129e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    6.96701e+00    1.08689e-06
+
+Writing checkpoint, step 7864610 at Mon Dec  7 07:26:15 2026
+
+
+
+DD  step 7899999 load imb.: force  5.4%
+           Step           Time
+        7900000     7900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.32943e+03    4.99044e+03   -1.69551e+03   -9.01086e+04    1.89366e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35905e+04    1.60574e+04   -6.75332e+04    2.97185e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.29642e+01    1.09363e-06
+
+
+DD  step 7999999 load imb.: force  5.2%
+           Step           Time
+        8000000     8000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47240e+03    5.39431e+03   -1.69551e+03   -9.07629e+04    1.82539e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37663e+04    1.62393e+04   -6.75270e+04    3.00552e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.66620e+02    1.09958e-06
+
+
+DD  step 8099999 load imb.: force  6.6%
+           Step           Time
+        8100000     8100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.31481e+03    4.80658e+03   -1.69551e+03   -8.99346e+04    1.86468e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36440e+04    1.61165e+04   -6.75276e+04    2.98279e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    6.68292e+01    1.11083e-06
+
+Writing checkpoint, step 8190710 at Mon Dec  7 07:41:15 2026
+
+
+
+DD  step 8199999 load imb.: force  7.7%
+           Step           Time
+        8200000     8200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37469e+03    4.91884e+03   -1.69551e+03   -9.02500e+04    1.86997e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37820e+04    1.62590e+04   -6.75230e+04    3.00916e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.31248e+02    1.11543e-06
+
+
+DD  step 8299999 load imb.: force  7.9%
+           Step           Time
+        8300000     8300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44510e+03    4.75947e+03   -1.69551e+03   -9.01097e+04    1.88892e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37117e+04    1.61943e+04   -6.75174e+04    2.99720e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.58804e+01    1.13187e-06
+
+
+DD  step 8399999 load imb.: force  6.8%
+           Step           Time
+        8400000     8400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47717e+03    5.02664e+03   -1.69551e+03   -9.01353e+04    1.84373e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34832e+04    1.59714e+04   -6.75118e+04    2.95594e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.55710e+02    1.14892e-06
+
+
+DD  step 8499999 load imb.: force  3.7%
+           Step           Time
+        8500000     8500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40983e+03    4.84592e+03   -1.69551e+03   -9.02991e+04    1.87926e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38596e+04    1.63489e+04   -6.75107e+04    3.02582e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.35191e+01    1.11214e-06
+
+Writing checkpoint, step 8513310 at Mon Dec  7 07:56:15 2026
+
+
+
+DD  step 8599999 load imb.: force  5.0%
+           Step           Time
+        8600000     8600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.29319e+03    4.96668e+03   -1.69551e+03   -9.02677e+04    1.84948e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38539e+04    1.63447e+04   -6.75092e+04    3.02503e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    5.07427e+01    1.10397e-06
+
+
+DD  step 8699999 load imb.: force 11.6%
+           Step           Time
+        8700000     8700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33557e+03    4.86370e+03   -1.69551e+03   -9.01701e+04    1.89071e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37757e+04    1.62697e+04   -6.75060e+04    3.01115e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.97467e+01    1.12519e-06
+
+
+DD  step 8799999 load imb.: force  7.8%
+           Step           Time
+        8800000     8800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.30015e+03    5.29089e+03   -1.69551e+03   -9.05345e+04    1.79723e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38417e+04    1.63417e+04   -6.75000e+04    3.02448e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.55567e+02    1.12475e-06
+
+Writing checkpoint, step 8838110 at Mon Dec  7 08:11:15 2026
+
+
+
+DD  step 8899999 load imb.: force  4.5%
+           Step           Time
+        8900000     8900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.36792e+03    5.27181e+03   -1.69551e+03   -9.04902e+04    1.83457e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37114e+04    1.62144e+04   -6.74971e+04    3.00091e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.52267e+02    1.11365e-06
+
+
+DD  step 8999999 load imb.: force  5.8%
+           Step           Time
+        9000000     9000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41408e+03    4.69981e+03   -1.69551e+03   -8.99537e+04    1.90379e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36315e+04    1.61410e+04   -6.74906e+04    2.98732e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.87592e+01    1.11955e-06
+
+
+DD  step 9099999 load imb.: force  7.9%
+           Step           Time
+        9100000     9100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41733e+03    5.16276e+03   -1.69551e+03   -9.04351e+04    1.87316e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36774e+04    1.61930e+04   -6.74844e+04    2.99695e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.22246e+02    1.06518e-06
+
+Writing checkpoint, step 9161610 at Mon Dec  7 08:26:15 2026
+
+
+
+DD  step 9199999 load imb.: force  8.4%
+           Step           Time
+        9200000     9200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33803e+03    4.78485e+03   -1.69551e+03   -8.99145e+04    1.82062e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36665e+04    1.61823e+04   -6.74842e+04    2.99497e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.27338e+01    1.10981e-06
+
+
+DD  step 9299999 load imb.: force  8.8%
+           Step           Time
+        9300000     9300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43667e+03    5.10301e+03   -1.69551e+03   -9.02651e+04    1.95003e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34709e+04    1.59912e+04   -6.74798e+04    2.95960e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.30270e+02    1.15766e-06
+
+
+DD  step 9399999 load imb.: force  8.4%
+           Step           Time
+        9400000     9400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.50449e+03    5.36343e+03   -1.69551e+03   -9.03277e+04    1.76076e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33945e+04    1.59217e+04   -6.74728e+04    2.94674e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.20591e+02    1.11656e-06
+
+Writing checkpoint, step 9485310 at Mon Dec  7 08:41:15 2026
+
+
+
+DD  step 9499999 load imb.: force  4.8%
+           Step           Time
+        9500000     9500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41733e+03    5.50080e+03   -1.69551e+03   -9.07013e+04    1.90136e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35773e+04    1.61052e+04   -6.74722e+04    2.98070e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.25872e+02    1.15564e-06
+
+
+DD  step 9599999 load imb.: force  2.8%
+           Step           Time
+        9600000     9600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.36183e+03    5.18369e+03   -1.69551e+03   -9.06734e+04    1.87283e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39505e+04    1.64786e+04   -6.74719e+04    3.04982e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.96603e+02    1.12652e-06
+
+
+DD  step 9699999 load imb.: force  4.1%
+           Step           Time
+        9700000     9700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.51332e+03    5.38604e+03   -1.69551e+03   -9.06309e+04    1.79179e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36352e+04    1.61724e+04   -6.74628e+04    2.99314e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.17600e+02    1.06740e-06
+
+
+DD  step 9799999 load imb.: force  6.7%
+           Step           Time
+        9800000     9800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40937e+03    4.28635e+03   -1.69551e+03   -8.96513e+04    1.85367e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37975e+04    1.63337e+04   -6.74638e+04    3.02299e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.45804e+02    1.10703e-06
+
+Writing checkpoint, step 9811010 at Mon Dec  7 08:56:15 2026
+
+
+
+DD  step 9899999 load imb.: force 11.7%
+           Step           Time
+        9900000     9900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43582e+03    5.31544e+03   -1.69551e+03   -9.03993e+04    1.93187e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34117e+04    1.59538e+04   -6.74579e+04    2.95268e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.89330e+02    1.13654e-06
+
+
+DD  step 9999999 load imb.: force  9.2%
+           Step           Time
+       10000000    10000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.46188e+03    5.01736e+03   -1.69551e+03   -9.04934e+04    1.86250e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38472e+04    1.63904e+04   -6.74567e+04    3.03349e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.20891e+01    1.12900e-06
+
+
+DD  step 10099999 load imb.: force  8.5%
+           Step           Time
+       10100000    10100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40062e+03    4.65435e+03   -1.69551e+03   -8.99195e+04    1.83050e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37295e+04    1.62808e+04   -6.74487e+04    3.01320e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.51928e+02    1.13831e-06
+
+Writing checkpoint, step 10133810 at Mon Dec  7 09:11:15 2026
+
+
+
+DD  step 10199999 load imb.: force  9.9%
+           Step           Time
+       10200000    10200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42299e+03    5.20863e+03   -1.69551e+03   -9.05544e+04    1.84563e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37726e+04    1.63260e+04   -6.74467e+04    3.02156e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.49653e+02    1.16826e-06
+
+
+DD  step 10299999 load imb.: force  3.1%
+           Step           Time
+       10300000    10300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41956e+03    4.49853e+03   -1.69551e+03   -8.97897e+04    1.81070e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37564e+04    1.63133e+04   -6.74431e+04    3.01922e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.61921e+02    1.11899e-06
+
+
+DD  step 10399999 load imb.: force  8.9%
+           Step           Time
+       10400000    10400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.34592e+03    4.29896e+03   -1.69551e+03   -8.93966e+04    1.80457e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36426e+04    1.62013e+04   -6.74413e+04    2.99849e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.40751e+02    1.12592e-06
+
+Writing checkpoint, step 10457010 at Mon Dec  7 09:26:15 2026
+
+
+
+DD  step 10499999 load imb.: force  8.7%
+           Step           Time
+       10500000    10500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42545e+03    4.65515e+03   -1.69551e+03   -9.02240e+04    1.86550e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39734e+04    1.65376e+04   -6.74359e+04    3.06072e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.87672e+01    1.11756e-06
+
+
+DD  step 10599999 load imb.: force  7.0%
+           Step           Time
+       10600000    10600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.35698e+03    5.16675e+03   -1.69551e+03   -9.01991e+04    1.83255e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35384e+04    1.61075e+04   -6.74309e+04    2.98113e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    7.49504e+01    1.13140e-06
+
+
+DD  step 10699999 load imb.: force  3.9%
+           Step           Time
+       10700000    10700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38127e+03    5.16037e+03   -1.69551e+03   -9.05550e+04    1.86424e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38446e+04    1.64185e+04   -6.74261e+04    3.03868e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.28132e+02    1.13446e-06
+
+Writing checkpoint, step 10781110 at Mon Dec  7 09:41:15 2026
+
+
+
+DD  step 10799999 load imb.: force  8.8%
+           Step           Time
+       10800000    10800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40977e+03    4.69805e+03   -1.69551e+03   -8.98580e+04    1.87518e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35705e+04    1.61482e+04   -6.74224e+04    2.98865e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.55705e+02    1.09884e-06
+
+
+DD  step 10899999 load imb.: force 12.5%
+           Step           Time
+       10900000    10900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43994e+03    5.09278e+03   -1.69551e+03   -9.06275e+04    1.83921e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39511e+04    1.65325e+04   -6.74186e+04    3.05979e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.13911e+02    1.13873e-06
+
+
+DD  step 10999999 load imb.: force  5.8%
+           Step           Time
+       11000000    11000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42576e+03    4.99484e+03   -1.69551e+03   -9.03558e+04    1.84086e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37898e+04    1.63740e+04   -6.74158e+04    3.03046e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    9.93254e+01    1.13233e-06
+
+
+DD  step 11099999 load imb.: force  6.5%
+           Step           Time
+       11100000    11100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41919e+03    4.88011e+03   -1.69551e+03   -9.03055e+04    1.84205e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38597e+04    1.64461e+04   -6.74136e+04    3.04379e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.34076e+02    1.11085e-06
+
+Writing checkpoint, step 11103510 at Mon Dec  7 09:56:15 2026
+
+
+
+DD  step 11199999 load imb.: force  6.1%
+           Step           Time
+       11200000    11200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.31090e+03    5.24331e+03   -1.69551e+03   -9.02879e+04    1.85575e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35735e+04    1.61592e+04   -6.74143e+04    2.99070e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.78517e+02    1.17485e-06
+
+
+DD  step 11299999 load imb.: force  3.5%
+           Step           Time
+       11300000    11300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42897e+03    5.20528e+03   -1.69551e+03   -9.04427e+04    1.86775e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36362e+04    1.62305e+04   -6.74057e+04    3.00389e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.64010e+02    1.12266e-06
+
+
+DD  step 11399999 load imb.: force  8.1%
+           Step           Time
+       11400000    11400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.50939e+03    5.23943e+03   -1.69551e+03   -9.05611e+04    1.92414e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35836e+04    1.61864e+04   -6.73972e+04    2.99573e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.61588e+02    1.12966e-06
+
+Writing checkpoint, step 11427210 at Mon Dec  7 10:11:15 2026
+
+
+
+DD  step 11499999 load imb.: force  1.9%
+           Step           Time
+       11500000    11500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.27630e+03    5.07551e+03   -1.69551e+03   -9.03117e+04    1.81916e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38363e+04    1.64388e+04   -6.73975e+04    3.04244e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.14889e+02    1.14059e-06
+
+
+DD  step 11599999 load imb.: force  5.8%
+           Step           Time
+       11600000    11600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39119e+03    4.54496e+03   -1.69551e+03   -8.96804e+04    1.83272e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36070e+04    1.62141e+04   -6.73930e+04    3.00085e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -8.23755e+01    1.13499e-06
+
+
+DD  step 11699999 load imb.: force  3.2%
+           Step           Time
+       11700000    11700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.45974e+03    4.45218e+03   -1.69551e+03   -8.99100e+04    1.82326e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38703e+04    1.64843e+04   -6.73860e+04    3.05086e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.10334e+02    1.10106e-06
+
+Writing checkpoint, step 11751610 at Mon Dec  7 10:26:15 2026
+
+
+
+DD  step 11799999 load imb.: force  6.7%
+           Step           Time
+       11800000    11800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38557e+03    4.66533e+03   -1.69551e+03   -8.99911e+04    1.85993e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37758e+04    1.63958e+04   -6.73800e+04    3.03448e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.17208e+02    1.06209e-06
+
+
+DD  step 11899999 load imb.: force  4.2%
+           Step           Time
+       11900000    11900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.31893e+03    4.13713e+03   -1.69551e+03   -8.91194e+04    1.82516e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35337e+04    1.61584e+04   -6.73754e+04    2.99054e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.36456e+02    1.14029e-06
+
+
+DD  step 11999999 load imb.: force  5.6%
+           Step           Time
+       12000000    12000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44103e+03    4.31156e+03   -1.69551e+03   -8.94444e+04    1.85695e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35304e+04    1.61599e+04   -6.73705e+04    2.99082e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.44176e+02    1.15178e-06
+
+Writing checkpoint, step 12077410 at Mon Dec  7 10:41:15 2026
+
+
+
+DD  step 12099999 load imb.: force  9.7%
+           Step           Time
+       12100000    12100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47319e+03    5.06761e+03   -1.69551e+03   -9.00717e+04    1.81464e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34118e+04    1.60458e+04   -6.73659e+04    2.96972e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.28364e+02    1.11540e-06
+
+
+DD  step 12199999 load imb.: force  4.5%
+           Step           Time
+       12200000    12200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42444e+03    5.40224e+03   -1.69551e+03   -9.09628e+04    1.80018e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.40314e+04    1.66687e+04   -6.73627e+04    3.08500e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.72220e+02    1.09599e-06
+
+
+DD  step 12299999 load imb.: force 10.2%
+           Step           Time
+       12300000    12300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47538e+03    4.24550e+03   -1.69551e+03   -8.95614e+04    1.90381e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36322e+04    1.62728e+04   -6.73594e+04    3.01172e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.13600e+02    1.13967e-06
+
+Writing checkpoint, step 12363810 at Mon Dec  7 10:57:01 2026
+
+
+
+DD  step 12399999 load imb.: force  5.3%
+           Step           Time
+       12400000    12400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33506e+03    5.43811e+03   -1.69551e+03   -9.05656e+04    1.83695e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36510e+04    1.62935e+04   -6.73575e+04    3.01555e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.59955e+02    1.13988e-06
+
+
+DD  step 12499999 load imb.: force  5.8%
+           Step           Time
+       12500000    12500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.52839e+03    4.73108e+03   -1.69551e+03   -8.98283e+04    1.86982e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33945e+04    1.60422e+04   -6.73523e+04    2.96904e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.29699e+02    1.13575e-06
+
+
+DD  step 12599999 load imb.: force  6.9%
+           Step           Time
+       12600000    12600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38366e+03    5.08437e+03   -1.69551e+03   -9.02952e+04    1.88408e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36386e+04    1.62876e+04   -6.73510e+04    3.01446e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.38512e+02    1.11038e-06
+
+Writing checkpoint, step 12668010 at Mon Dec  7 11:11:15 2026
+
+
+
+DD  step 12699999 load imb.: force  8.0%
+           Step           Time
+       12700000    12700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43639e+03    4.52054e+03   -1.69551e+03   -8.96911e+04    1.81366e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36161e+04    1.62705e+04   -6.73455e+04    3.01130e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.66231e+02    1.13976e-06
+
+
+DD  step 12799999 load imb.: force  9.5%
+           Step           Time
+       12800000    12800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39657e+03    5.20906e+03   -1.69551e+03   -9.02758e+04    1.88935e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34763e+04    1.61322e+04   -6.73441e+04    2.98570e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.40615e+02    1.10840e-06
+
+
+DD  step 12899999 load imb.: force 10.4%
+           Step           Time
+       12900000    12900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39400e+03    4.62184e+03   -1.69551e+03   -8.96837e+04    1.87160e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34918e+04    1.61495e+04   -6.73422e+04    2.98891e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    5.79320e+01    1.11064e-06
+
+Writing checkpoint, step 12992910 at Mon Dec  7 11:26:15 2026
+
+
+
+DD  step 12999999 load imb.: force  6.6%
+           Step           Time
+       13000000    13000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41748e+03    4.54317e+03   -1.69551e+03   -8.96714e+04    1.86394e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35423e+04    1.62081e+04   -6.73342e+04    2.99974e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.95593e+01    1.09351e-06
+
+
+DD  step 13099999 load imb.: force  9.3%
+           Step           Time
+       13100000    13100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.35292e+03    4.66214e+03   -1.69551e+03   -8.97684e+04    1.81981e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36291e+04    1.62953e+04   -6.73337e+04    3.01589e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.83316e+02    1.12128e-06
+
+
+DD  step 13199999 load imb.: force  2.5%
+           Step           Time
+       13200000    13200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.29048e+03    5.20135e+03   -1.69551e+03   -9.01212e+04    1.86568e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34592e+04    1.61245e+04   -6.73347e+04    2.98427e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.43603e+02    1.13880e-06
+
+
+DD  step 13299999 load imb.: force  6.2%
+           Step           Time
+       13300000    13300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42421e+03    4.65644e+03   -1.69551e+03   -8.98813e+04    1.86367e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36325e+04    1.63037e+04   -6.73288e+04    3.01745e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.39202e+02    1.12999e-06
+
+Writing checkpoint, step 13320510 at Mon Dec  7 11:41:15 2026
+
+
+
+DD  step 13399999 load imb.: force  6.7%
+           Step           Time
+       13400000    13400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38452e+03    4.88406e+03   -1.69551e+03   -9.03371e+04    1.91239e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38517e+04    1.65262e+04   -6.73254e+04    3.05863e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -7.87270e+01    1.05757e-06
+
+
+DD  step 13499999 load imb.: force  3.7%
+           Step           Time
+       13500000    13500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.46545e+03    5.32967e+03   -1.69551e+03   -9.02931e+04    1.90940e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.32841e+04    1.59678e+04   -6.73163e+04    2.95527e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.88873e+02    1.18115e-06
+
+
+DD  step 13599999 load imb.: force  6.1%
+           Step           Time
+       13600000    13600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.34537e+03    5.23643e+03   -1.69551e+03   -9.05210e+04    1.87110e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37636e+04    1.64465e+04   -6.73170e+04    3.04388e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.25321e+02    1.13240e-06
+
+Writing checkpoint, step 13647110 at Mon Dec  7 11:56:15 2026
+
+
+
+DD  step 13699999 load imb.: force  7.2%
+           Step           Time
+       13700000    13700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43792e+03    4.73835e+03   -1.69551e+03   -8.99314e+04    1.90118e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35494e+04    1.62419e+04   -6.73076e+04    3.00600e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.41288e+00    1.20776e-06
+
+
+DD  step 13799999 load imb.: force 10.2%
+           Step           Time
+       13800000    13800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37573e+03    5.18928e+03   -1.69551e+03   -9.03094e+04    1.87755e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35624e+04    1.62566e+04   -6.73058e+04    3.00872e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.44098e+02    1.06967e-06
+
+
+DD  step 13899999 load imb.: force  7.8%
+           Step           Time
+       13900000    13900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37014e+03    5.19521e+03   -1.69551e+03   -9.03884e+04    1.85081e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36677e+04    1.63617e+04   -6.73060e+04    3.02817e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.35676e+02    1.11905e-06
+
+Writing checkpoint, step 13970310 at Mon Dec  7 12:11:15 2026
+
+
+
+DD  step 13999999 load imb.: force  4.9%
+           Step           Time
+       14000000    14000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.54947e+03    4.44152e+03   -1.69551e+03   -8.95583e+04    1.84702e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34158e+04    1.61212e+04   -6.72946e+04    2.98367e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.92078e+02    1.11465e-06
+
+
+DD  step 14099999 load imb.: force  6.9%
+           Step           Time
+       14100000    14100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40900e+03    4.46834e+03   -1.69551e+03   -8.96656e+04    1.89476e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35891e+04    1.62963e+04   -6.72927e+04    3.01607e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.21397e+02    1.14724e-06
+
+
+DD  step 14199999 load imb.: force  8.3%
+           Step           Time
+       14200000    14200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42933e+03    4.51625e+03   -1.69551e+03   -8.96181e+04    1.85558e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35125e+04    1.62218e+04   -6.72907e+04    3.00227e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.47873e+02    1.10585e-06
+
+Writing checkpoint, step 14293310 at Mon Dec  7 12:26:15 2026
+
+
+
+DD  step 14299999 load imb.: force  1.7%
+           Step           Time
+       14300000    14300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42252e+03    4.80809e+03   -1.69551e+03   -8.99364e+04    1.85082e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35505e+04    1.62620e+04   -6.72885e+04    3.00972e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.67958e+01    1.13492e-06
+
+
+DD  step 14399999 load imb.: force  4.8%
+           Step           Time
+       14400000    14400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47477e+03    5.13021e+03   -1.69551e+03   -9.02277e+04    1.82602e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34922e+04    1.62068e+04   -6.72854e+04    2.99951e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.25020e+02    1.10371e-06
+
+
+DD  step 14499999 load imb.: force  6.4%
+           Step           Time
+       14500000    14500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40435e+03    4.78623e+03   -1.69551e+03   -8.98756e+04    1.82090e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35596e+04    1.62777e+04   -6.72819e+04    3.01264e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -9.25324e+01    1.11504e-06
+
+
+DD  step 14599999 load imb.: force  4.7%
+           Step           Time
+       14600000    14600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.32523e+03    5.26357e+03   -1.69551e+03   -9.04424e+04    1.82807e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37210e+04    1.64465e+04   -6.72745e+04    3.04387e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.03989e+02    1.10317e-06
+
+Writing checkpoint, step 14619710 at Mon Dec  7 12:41:15 2026
+
+
+
+DD  step 14699999 load imb.: force  2.6%
+           Step           Time
+       14700000    14700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33399e+03    4.80579e+03   -1.69551e+03   -9.01796e+04    1.79462e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39407e+04    1.66683e+04   -6.72724e+04    3.08492e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.83888e+02    1.10353e-06
+
+
+DD  step 14799999 load imb.: force  9.6%
+           Step           Time
+       14800000    14800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.35767e+03    4.12720e+03   -1.69551e+03   -8.95601e+04    1.85897e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.39118e+04    1.66473e+04   -6.72645e+04    3.08103e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -4.03931e+02    1.10991e-06
+
+
+DD  step 14899999 load imb.: force  2.5%
+           Step           Time
+       14900000    14900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.36983e+03    4.83250e+03   -1.69551e+03   -8.99751e+04    1.80806e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36602e+04    1.64041e+04   -6.72560e+04    3.03603e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -7.52125e+01    1.13545e-06
+
+Writing checkpoint, step 14945110 at Mon Dec  7 12:56:15 2026
+
+
+
+DD  step 14999999 load imb.: force  7.0%
+           Step           Time
+       15000000    15000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40668e+03    4.84328e+03   -1.69551e+03   -9.01689e+04    1.84183e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37726e+04    1.65200e+04   -6.72526e+04    3.05747e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.96053e+00    1.12481e-06
+
+
+DD  step 15099999 load imb.: force  3.5%
+           Step           Time
+       15100000    15100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44912e+03    5.13068e+03   -1.69551e+03   -9.00749e+04    1.92089e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.32697e+04    1.60250e+04   -6.72447e+04    2.96585e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.06512e+02    1.08651e-06
+
+
+DD  step 15199999 load imb.: force 10.0%
+           Step           Time
+       15200000    15200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.34447e+03    4.31459e+03   -1.69551e+03   -8.94619e+04    1.85921e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36391e+04    1.63952e+04   -6.72439e+04    3.03438e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.74117e+02    1.13066e-06
+
+Writing checkpoint, step 15268410 at Mon Dec  7 13:11:15 2026
+
+
+
+DD  step 15299999 load imb.: force  6.3%
+           Step           Time
+       15300000    15300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.46314e+03    4.92318e+03   -1.69551e+03   -8.99182e+04    1.85795e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33694e+04    1.61331e+04   -6.72363e+04    2.98587e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    5.60498e+01    1.13784e-06
+
+
+DD  step 15399999 load imb.: force  5.0%
+           Step           Time
+       15400000    15400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47135e+03    4.68344e+03   -1.69551e+03   -8.96825e+04    1.84143e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33818e+04    1.61459e+04   -6.72359e+04    2.98823e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -6.28412e+01    1.12482e-06
+
+
+DD  step 15499999 load imb.: force  4.5%
+           Step           Time
+       15500000    15500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.49549e+03    4.71186e+03   -1.69551e+03   -9.00202e+04    1.81118e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36972e+04    1.64667e+04   -6.72306e+04    3.04760e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -7.45812e+01    1.11902e-06
+
+Writing checkpoint, step 15594210 at Mon Dec  7 13:26:15 2026
+
+
+
+DD  step 15599999 load imb.: force  4.5%
+           Step           Time
+       15600000    15600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.46804e+03    4.76321e+03   -1.69551e+03   -9.01891e+04    1.84294e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.38104e+04    1.65829e+04   -6.72276e+04    3.06911e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.00556e+01    1.10261e-06
+
+
+DD  step 15699999 load imb.: force  3.8%
+           Step           Time
+       15700000    15700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.36926e+03    4.02938e+03   -1.69551e+03   -8.92239e+04    1.81596e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37048e+04    1.64809e+04   -6.72239e+04    3.05024e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -5.14748e+02    1.14098e-06
+
+
+DD  step 15799999 load imb.: force  6.3%
+           Step           Time
+       15800000    15800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37686e+03    4.43049e+03   -1.69551e+03   -8.91008e+04    1.82265e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.31663e+04    1.59476e+04   -6.72186e+04    2.95154e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -8.64935e+01    1.13587e-06
+
+
+DD  step 15899999 load imb.: force  4.0%
+           Step           Time
+       15900000    15900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.32908e+03    4.47131e+03   -1.69551e+03   -8.94986e+04    1.90705e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34867e+04    1.62710e+04   -6.72157e+04    3.01139e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.60591e+02    1.08404e-06
+
+Writing checkpoint, step 15918910 at Mon Dec  7 13:41:15 2026
+
+
+
+DD  step 15999999 load imb.: force  6.4%
+           Step           Time
+       16000000    16000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.52689e+03    4.65636e+03   -1.69551e+03   -8.99338e+04    1.79043e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36556e+04    1.64481e+04   -6.72076e+04    3.04416e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -6.77514e+01    1.09748e-06
+
+
+DD  step 16099999 load imb.: force  5.4%
+           Step           Time
+       16100000    16100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.46224e+03    4.79601e+03   -1.69551e+03   -8.99502e+04    1.91712e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34704e+04    1.62663e+04   -6.72041e+04    3.01052e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.33803e+02    1.11486e-06
+
+
+DD  step 16199999 load imb.: force  5.8%
+           Step           Time
+       16200000    16200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42749e+03    4.72847e+03   -1.69551e+03   -8.98859e+04    1.87881e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35467e+04    1.63448e+04   -6.72019e+04    3.02505e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.92913e+01    1.13029e-06
+
+Writing checkpoint, step 16246210 at Mon Dec  7 13:56:15 2026
+
+
+
+DD  step 16299999 load imb.: force  5.9%
+           Step           Time
+       16300000    16300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43240e+03    4.74349e+03   -1.69551e+03   -8.98514e+04    1.86517e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35058e+04    1.63072e+04   -6.71987e+04    3.01808e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -4.61293e+01    1.11300e-06
+
+
+DD  step 16399999 load imb.: force  2.5%
+           Step           Time
+       16400000    16400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40206e+03    4.54029e+03   -1.69551e+03   -8.95919e+04    1.83748e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35076e+04    1.63151e+04   -6.71925e+04    3.01955e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.18679e+02    1.16062e-06
+
+
+DD  step 16499999 load imb.: force  9.5%
+           Step           Time
+       16500000    16500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.36478e+03    4.51540e+03   -1.69551e+03   -8.96020e+04    1.86861e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35488e+04    1.63595e+04   -6.71893e+04    3.02776e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.48295e+02    1.17449e-06
+
+Writing checkpoint, step 16573810 at Mon Dec  7 14:11:15 2026
+
+
+
+DD  step 16599999 load imb.: force  4.7%
+           Step           Time
+       16600000    16600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41955e+03    4.68768e+03   -1.69551e+03   -8.96465e+04    1.89760e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33372e+04    1.61536e+04   -6.71836e+04    2.98965e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.07576e+02    1.11319e-06
+
+
+DD  step 16699999 load imb.: force  6.9%
+           Step           Time
+       16700000    16700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40200e+03    4.81310e+03   -1.69551e+03   -8.98620e+04    1.91627e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34262e+04    1.62490e+04   -6.71772e+04    3.00731e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    8.35010e+01    1.11138e-06
+
+
+DD  step 16799999 load imb.: force  4.6%
+           Step           Time
+       16800000    16800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.34060e+03    4.87191e+03   -1.69551e+03   -8.98850e+04    1.89042e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34776e+04    1.62994e+04   -6.71782e+04    3.01664e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.09994e+02    1.16676e-06
+
+
+DD  step 16899999 load imb.: force  9.5%
+           Step           Time
+       16900000    16900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38459e+03    5.37847e+03   -1.69551e+03   -9.03838e+04    1.92185e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33944e+04    1.62216e+04   -6.71727e+04    3.00225e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    5.12569e+02    1.10281e-06
+
+Writing checkpoint, step 16901010 at Mon Dec  7 14:26:15 2026
+
+
+
+DD  step 16999999 load imb.: force  3.2%
+           Step           Time
+       17000000    17000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.31909e+03    4.53875e+03   -1.69551e+03   -8.95184e+04    1.88537e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34707e+04    1.63006e+04   -6.71701e+04    3.01687e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -9.89264e+01    1.12626e-06
+
+
+DD  step 17099999 load imb.: force  6.0%
+           Step           Time
+       17100000    17100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.35226e+03    4.62158e+03   -1.69551e+03   -8.97548e+04    1.88465e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35918e+04    1.64263e+04   -6.71655e+04    3.04013e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.27362e+01    1.10871e-06
+
+
+DD  step 17199999 load imb.: force  5.2%
+           Step           Time
+       17200000    17200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44534e+03    4.83292e+03   -1.69551e+03   -9.00053e+04    1.93561e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34869e+04    1.63291e+04   -6.71578e+04    3.02214e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.08701e+02    1.08401e-06
+
+Writing checkpoint, step 17228810 at Mon Dec  7 14:41:15 2026
+
+
+
+DD  step 17299999 load imb.: force  2.5%
+           Step           Time
+       17300000    17300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40867e+03    4.57814e+03   -1.69551e+03   -8.95378e+04    1.83642e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34101e+04    1.62568e+04   -6.71533e+04    3.00876e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    8.59231e+01    1.07303e-06
+
+
+DD  step 17399999 load imb.: force  5.3%
+           Step           Time
+       17400000    17400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41290e+03    4.77326e+03   -1.69551e+03   -8.96868e+04    1.80486e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33913e+04    1.62393e+04   -6.71520e+04    3.00552e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.36914e+01    1.10670e-06
+
+
+DD  step 17499999 load imb.: force 12.0%
+           Step           Time
+       17500000    17500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.53745e+03    5.00229e+03   -1.69551e+03   -9.03425e+04    1.84834e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36499e+04    1.65059e+04   -6.71440e+04    3.05487e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.20104e+02    1.15072e-06
+
+Writing checkpoint, step 17557410 at Mon Dec  7 14:56:15 2026
+
+
+
+DD  step 17599999 load imb.: force  8.9%
+           Step           Time
+       17600000    17600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37400e+03    5.31513e+03   -1.69551e+03   -9.05709e+04    1.95035e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36269e+04    1.64854e+04   -6.71415e+04    3.05107e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.57562e+02    1.10010e-06
+
+
+DD  step 17699999 load imb.: force  8.1%
+           Step           Time
+       17700000    17700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.33438e+03    5.29293e+03   -1.69551e+03   -9.03144e+04    1.89151e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34911e+04    1.63531e+04   -6.71380e+04    3.02658e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.16053e+02    1.15355e-06
+
+
+DD  step 17799999 load imb.: force  5.4%
+           Step           Time
+       17800000    17800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.52015e+03    4.63771e+03   -1.69551e+03   -8.96495e+04    1.86701e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33202e+04    1.61878e+04   -6.71323e+04    2.99600e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.93656e+01    1.09830e-06
+
+Writing checkpoint, step 17883510 at Mon Dec  7 15:11:15 2026
+
+
+
+DD  step 17899999 load imb.: force  8.1%
+           Step           Time
+       17900000    17900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.46691e+03    4.80125e+03   -1.69551e+03   -8.96532e+04    1.87562e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.32049e+04    1.60795e+04   -6.71254e+04    2.97595e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.10823e+02    1.13620e-06
+
+
+DD  step 17999999 load imb.: force  8.6%
+           Step           Time
+       18000000    18000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39806e+03    4.59412e+03   -1.69551e+03   -8.96569e+04    1.84846e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.35118e+04    1.63862e+04   -6.71256e+04    3.03271e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -9.96366e+01    1.08955e-06
+
+
+DD  step 18099999 load imb.: force  7.7%
+           Step           Time
+       18100000    18100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38408e+03    4.10174e+03   -1.69551e+03   -8.92777e+04    1.86412e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36233e+04    1.65020e+04   -6.71213e+04    3.05415e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.96714e+02    1.12911e-06
+
+
+DD  step 18199999 load imb.: force  4.3%
+           Step           Time
+       18200000    18200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38499e+03    4.66489e+03   -1.69551e+03   -8.98820e+04    1.83846e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36892e+04    1.65685e+04   -6.71207e+04    3.06646e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -4.42655e+01    1.16254e-06
+
+Writing checkpoint, step 18208210 at Mon Dec  7 15:26:15 2026
+
+
+
+DD  step 18299999 load imb.: force  5.5%
+           Step           Time
+       18300000    18300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37576e+03    4.97854e+03   -1.69551e+03   -8.98868e+04    1.90316e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33248e+04    1.62101e+04   -6.71147e+04    3.00012e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.63935e+02    1.12783e-06
+
+
+DD  step 18399999 load imb.: force  7.4%
+           Step           Time
+       18400000    18400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41180e+03    4.40595e+03   -1.69551e+03   -8.96601e+04    1.82229e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37156e+04    1.66053e+04   -6.71103e+04    3.07326e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.48945e+02    1.09275e-06
+
+
+DD  step 18499999 load imb.: force  3.1%
+           Step           Time
+       18500000    18500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.42326e+03    4.81640e+03   -1.69551e+03   -8.98844e+04    1.90400e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34363e+04    1.63273e+04   -6.71090e+04    3.02180e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.98417e+02    1.11128e-06
+
+Writing checkpoint, step 18535910 at Mon Dec  7 15:41:15 2026
+
+
+
+DD  step 18599999 load imb.: force  6.1%
+           Step           Time
+       18600000    18600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37304e+03    4.55961e+03   -1.69551e+03   -8.94725e+04    1.95021e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.32851e+04    1.61824e+04   -6.71028e+04    2.99499e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.76966e+01    1.13566e-06
+
+
+DD  step 18699999 load imb.: force  5.3%
+           Step           Time
+       18700000    18700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40853e+03    4.44125e+03   -1.69551e+03   -8.97016e+04    1.85941e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36879e+04    1.65877e+04   -6.71003e+04    3.07000e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.89173e+02    1.08842e-06
+
+
+DD  step 18799999 load imb.: force 11.6%
+           Step           Time
+       18800000    18800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.37037e+03    4.90944e+03   -1.69551e+03   -8.97531e+04    1.84749e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33213e+04    1.62260e+04   -6.70953e+04    3.00306e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.07985e+02    1.12192e-06
+
+Writing checkpoint, step 18862710 at Mon Dec  7 15:56:15 2026
+
+
+
+DD  step 18899999 load imb.: force  8.4%
+           Step           Time
+       18900000    18900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.41943e+03    4.81435e+03   -1.69551e+03   -8.98825e+04    1.97008e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33742e+04    1.62842e+04   -6.70899e+04    3.01384e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.96345e+02    1.11297e-06
+
+
+DD  step 18999999 load imb.: force  9.2%
+           Step           Time
+       19000000    19000.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.39610e+03    4.54207e+03   -1.69551e+03   -8.94605e+04    1.83584e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33820e+04    1.62973e+04   -6.70847e+04    3.01626e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -6.98527e+01    1.15724e-06
+
+
+DD  step 19099999 load imb.: force  6.3%
+           Step           Time
+       19100000    19100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40996e+03    4.87048e+03   -1.69551e+03   -9.00344e+04    1.81720e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36322e+04    1.65516e+04   -6.70807e+04    3.06331e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    4.33090e+01    1.05136e-06
+
+Writing checkpoint, step 19189610 at Mon Dec  7 16:11:15 2026
+
+
+
+DD  step 19199999 load imb.: force  6.1%
+           Step           Time
+       19200000    19200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38420e+03    4.29404e+03   -1.69551e+03   -8.89893e+04    1.89116e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.31154e+04    1.60433e+04   -6.70721e+04    2.96925e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.13726e+02    1.10414e-06
+
+
+DD  step 19299999 load imb.: force  3.4%
+           Step           Time
+       19300000    19300.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47539e+03    4.26486e+03   -1.69551e+03   -8.90969e+04    1.87384e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.31783e+04    1.61132e+04   -6.70651e+04    2.98219e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.79353e+02    1.10643e-06
+
+
+DD  step 19399999 load imb.: force  4.2%
+           Step           Time
+       19400000    19400.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.43243e+03    5.31440e+03   -1.69551e+03   -9.03982e+04    1.86364e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34832e+04    1.64203e+04   -6.70629e+04    3.03902e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.41967e+02    1.11571e-06
+
+
+DD  step 19499999 load imb.: force  6.9%
+           Step           Time
+       19500000    19500.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.38996e+03    4.95390e+03   -1.69551e+03   -8.98710e+04    1.79094e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34317e+04    1.63713e+04   -6.70603e+04    3.02996e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.65124e+02    1.13045e-06
+
+Writing checkpoint, step 19517410 at Mon Dec  7 16:26:15 2026
+
+
+
+DD  step 19599999 load imb.: force  3.1%
+           Step           Time
+       19600000    19600.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.44239e+03    4.41451e+03   -1.69551e+03   -8.93563e+04    1.85495e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.33400e+04    1.62820e+04   -6.70580e+04    3.01343e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -1.04852e+02    1.11441e-06
+
+
+DD  step 19699999 load imb.: force  7.6%
+           Step           Time
+       19700000    19700.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.29327e+03    4.70707e+03   -1.69551e+03   -8.95935e+04    1.81562e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.34730e+04    1.64198e+04   -6.70532e+04    3.03893e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -3.48163e+01    1.11930e-06
+
+
+DD  step 19799999 load imb.: force  3.2%
+           Step           Time
+       19800000    19800.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40997e+03    4.26412e+03   -1.69551e+03   -8.90607e+04    1.89056e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.31916e+04    1.61416e+04   -6.70499e+04    2.98745e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+   -2.45246e+02    1.12301e-06
+
+Writing checkpoint, step 19844910 at Mon Dec  7 16:41:15 2026
+
+
+
+DD  step 19899999 load imb.: force  6.3%
+           Step           Time
+       19900000    19900.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.36229e+03    4.70796e+03   -1.69551e+03   -8.94558e+04    1.85537e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.32257e+04    1.61792e+04   -6.70464e+04    2.99441e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    2.11041e+01    1.12544e-06
+
+
+DD  step 19999999 load imb.: force  5.2%
+           Step           Time
+       20000000    20000.00000
+
+Writing checkpoint, step 20000000 at Mon Dec  7 16:48:21 2026
+
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.47370e+03    4.98224e+03   -1.69551e+03   -9.04603e+04    1.95729e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.37426e+04    1.67028e+04   -6.70398e+04    3.09131e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    1.37781e+02    1.13537e-06
+
+
+Energy conservation over simulation part #1 of length 20000 ps, time 0 to 20000 ps
+  Conserved energy drift: 6.64e-06 kJ/mol/ps per atom
+
+
+	<======  ###############  ==>
+	<====  A V E R A G E S  ====>
+	<==  ###############  ======>
+
+	Statistics over 20000001 steps using 200001 frames
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.40258e+03    4.85651e+03   -1.69551e+03   -9.01078e+04    1.85693e+03
+      Potential    Kinetic En.   Total Energy    Temperature Pres. DC (bar)
+   -8.36873e+04    1.62382e+04   -6.74491e+04    3.00531e+02   -2.97143e+02
+ Pressure (bar)   Constr. rmsd
+    3.59569e+01    0.00000e+00
+
+   Total Virial (kJ/mol)
+    5.30654e+03   -2.61267e-01   -3.23791e-01
+   -2.55899e-01    5.30834e+03   -1.49129e+00
+   -3.28454e-01   -1.50502e+00    5.31495e+03
+
+   Pressure (bar)
+    3.72118e+01    5.10190e-02    2.63183e-01
+    4.91410e-02    3.64292e+01    4.88451e-01
+    2.64814e-01    4.93255e-01    3.42296e+01
+
+
+	M E G A - F L O P S   A C C O U N T I N G
+
+ NB=Nonbonded  NxM=N-by-M cluster kernels
+ RF=Reaction-Field  LJ=Lennard-Jones  QSTab=quadratic-spline table
+ V&F=Potential and force  F=Force only
+
+ Computing:                               M-Number         M-Flops  % Flops
+-----------------------------------------------------------------------------
+ Pair Search distance check         3687809.148810    33190282.339     0.7
+ NxM Ewald Elec. + LJ [F]          30646288.481664  2022655039.790    41.6
+ NxM Ewald Elec. + LJ [V&F]          309564.134024    33123362.341     0.7
+ NxM Ewald Elec. [F]               18823736.176192  1148247906.748    23.6
+ NxM Ewald Elec. [V&F]               190135.055608    15971344.671     0.3
+ Calc Weights                        360000.018000    12960000.648     0.3
+ Spread Q Bspline                  25920001.296000    51840002.592     1.1
+ Gather F Bspline                  25920001.296000   155520007.776     3.2
+ 3D-FFT                           153106607.655330  1224852861.243    25.2
+ Solve PME                          2232000.111600   142848007.142     2.9
+ Reset In Box                         11999.994000       35999.982     0.0
+ CG-CoM                               12000.006000       36000.018     0.0
+ Angles                               20000.001000     3360000.168     0.1
+ Virial                               25440.006360      457920.114     0.0
+ Stop-CM                               1200.006000       12000.060     0.0
+ Calc-Ekin                             2400.012000       64800.324     0.0
+ Lincs                                40000.002000     2400000.120     0.0
+ Lincs-Mat                           240000.012000      960000.048     0.0
+ Constraint-V                        140000.007000     1260000.063     0.0
+ Constraint-Vir                       20000.005000      480000.120     0.0
+ Settle                               20000.001000     7400000.370     0.2
+-----------------------------------------------------------------------------
+ Total                                              4857675536.677   100.0
+-----------------------------------------------------------------------------
+
+
+    D O M A I N   D E C O M P O S I T I O N   S T A T I S T I C S
+
+ av. #atoms communicated per step for force:  2 x 13669.4
+
+
+Dynamic load balancing report:
+ DLB was off during the run due to low measured imbalance.
+ Average load imbalance: 3.3%.
+ The balanceable part of the MD step is 33%, load imbalance is computed from this.
+ Part of the total run time spent waiting due to load imbalance: 1.1%.
+
+
+      R E A L   C Y C L E   A N D   T I M E   A C C O U N T I N G
+
+On 8 MPI ranks
+
+ Activity:              Num   Num      Call    Wall time         Giga-Cycles
+                        Ranks Threads  Count      (s)         total sum    %
+--------------------------------------------------------------------------------
+ Domain decomp.            8    1    2000000    1133.960      23586.849   2.0
+ DD comm. load             8    1      61829       0.457          9.509   0.0
+ DD comm. bounds           8    1      46474       0.635         13.217   0.0
+ Neighbor search           8    1    2000001    2924.978      60840.810   5.3
+ Comm. coord.              8    1   18000000     807.360      16793.435   1.5
+ Force                     8    1   20000001   18516.178     385144.474  33.5
+ Wait + Comm. F            8    1   20000001     583.568      12138.464   1.1
+ PME mesh                  8    1   20000001   30022.818     624487.522  54.3
+ NB X/F buffer ops.        8    1   58000002     327.506       6812.269   0.6
+ Write traj.               8    1      20062      19.405        403.631   0.0
+ Update                    8    1   20000001     126.865       2638.856   0.2
+ Constraints               8    1   20000001     512.354      10657.189   0.9
+ Kinetic energy            8    1     400001       3.027         62.963   0.0
+ Comm. energies            8    1     200001       5.474        113.854   0.0
+ Rest                                            344.180       7159.083   0.6
+--------------------------------------------------------------------------------
+ Total                                         55328.765    1150862.125 100.0
+--------------------------------------------------------------------------------
+ Breakdown of PME mesh activities
+--------------------------------------------------------------------------------
+ PME redist. X/F           8    1   40000002    2425.551      50452.507   4.4
+ PME spread                8    1   20000001    7918.317     164704.391  14.3
+ PME gather                8    1   20000001    7521.172     156443.604  13.6
+ PME 3D-FFT                8    1   40000002    7890.751     164131.023  14.3
+ PME 3D-FFT Comm.          8    1   80000004    2839.481      59062.437   5.1
+ PME solve Elec            8    1   20000001    1383.757      28782.734   2.5
+--------------------------------------------------------------------------------
+
+               Core t (s)   Wall t (s)        (%)
+       Time:   442630.098    55328.765      800.0
+                         15h22:08
+                 (ns/day)    (hour/ns)    (ms/step)  (Matom*steps/s) 
+Performance:       31.231        0.768        2.766            2.169 
+Finished mdrun on rank 0 Mon Dec  7 16:48:23 2026
+

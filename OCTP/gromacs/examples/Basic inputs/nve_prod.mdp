@@ -1,0 +1,44 @@
+; NVE production (20 ns) with on-the-fly OCTP Order-n transport properties, started with the
+; velocities scaled to the mean NVT total energy; xtc every 1 ps for the gmx msd validation
+cutoff-scheme            = Verlet
+nstlist                  = 10
+verlet-buffer-tolerance  = -1
+rlist                    = 1.2             ; = LAMMPS neighbor skin 2 A
+pbc                      = xyz
+coulombtype              = PME
+rcoulomb                 = 1.0
+ewald-rtol               = 1e-6            ; LAMMPS pppm 1e-6
+fourierspacing           = 0.08
+pme-order                = 6
+vdwtype                  = Cut-off
+rvdw                     = 1.0
+DispCorr                 = EnerPres        ; = LAMMPS pair_modify tail yes
+constraints              = none            ; water via settles, methanol bonds via [ constraints ]
+constraint-algorithm     = lincs
+lincs-order              = 4               ; GROMACS default: lincs-iter 2 drifts in NVE
+lincs-iter               = 1
+nstcalcenergy            = 100
+nstenergy                = 100
+nstlog                   = 100000
+integrator               = md
+dt                       = 0.001
+nsteps                   = 20000000
+continuation             = yes
+tcoupl                   = no
+pcoupl                   = no              ; OCTP requires a constant box volume
+gen-vel                  = no
+nstxout-compressed       = 1000
+compressed-x-grps        = System
+; OCTP on-the-fly Order-n transport properties (same sampling as the LAMMPS methanol-water input)
+ordern-diffusivity       = yes
+ordern-onsager           = yes
+ordern-elec-cond         = yes             ; live charges (= LAMMPS dipole/charge without charges)
+ordern-viscosity         = yes
+ordern-dxyz              = no
+ordern-nstpos            = 1000            ; = LAMMPS Ndiff (LAMMPS Nelec = 100: GROMACS has one nstpos)
+ordern-nstvisc           = 5               ; = LAMMPS Nvisc
+ordern-nstout            = 100000          ; = LAMMPS Nwrit
+ordern-diff-file         = selfdiffusivity.dat
+ordern-onsager-file      = onsagercoefficient.dat
+ordern-elec-file         = electricalconductivity.dat
+ordern-visc-file         = viscosity.dat

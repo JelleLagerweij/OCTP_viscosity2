@@ -1,0 +1,2451 @@
+                    :-) GROMACS - gmx mdrun, 2028.0-dev (-:
+
+Copyright 1991-2028 The GROMACS Authors.
+GROMACS is free software; you can redistribute it and/or modify it
+under the terms of the GNU Lesser General Public License
+as published by the Free Software Foundation; either version 2.1
+of the License, or (at your option) any later version.
+
+                         Current GROMACS contributors:
+       Mark Abraham           Andrey Alekseenko           Brian Andrews       
+        Paul Bauer              Cathrine Bergh              Hugh Bird         
+      Eliane Briand               Ania Brown                Yiqi Chen         
+      Mahesh Doijade            Giacomo Fiorin          Stefan Fleischmann    
+      Sergey Gorelov         Gilles Gouaillardet            Alan Gray         
+   Farzaneh Jalalypour         Petter Johansson          Carsten Kutzner      
+    Grzegorz Łazarski         Justin A. Lemkul          Magnus Lundborg      
+        Julio Maia               Pascal Merz             Vedran Miletić      
+      Dmitry Morozov           Lukas Müllender           Szilárd Páll      
+ Andrea Pasquadibisceglie     Michele Pellegrino         Nicola Piasentin     
+     Daniele Rapetti         Muhammad Umair Sadiq         Hubert Santuz       
+      Michael Shirts           Tatiana Shugaeva          Alexey Shvetsov      
+     Bálint Soproni            Philip Turner            Alessandra Villa     
+        Yang Zhang        
+
+                         Previous GROMACS contributors:
+        Emile Apol             Rossen Apostolov           James Barnett       
+      Vladimir Basov        Herman J.C. Berendsen         Pär Bjelkmar       
+      Christian Blau          Viacheslav Bolnykh            Kevin Boyd        
+    Aldert van Buuren          Carlo Camilloni           Rudi van Drunen      
+      Anton Feenstra           Oliver Fleetwood            Vytas Gapsys       
+       Gaurav Garg             Gerrit Groenhof            Bert de Groot       
+      Anca Hamuraru           Vincent Hindriksen          Victor Holanda      
+     M. Eric Irrgang           Aleksei Iupinov              Joe Jordan        
+    Christoph Junghans        Prashanth Kanduri        Dimitrios Karkoulis    
+       Peter Kasson             Sebastian Kehl           Sebastian Keller     
+        Jiri Kraus               Per Larsson              Viveca Lindahl      
+      Erik Marklund           Pieter Meulenhoff           Teemu Murtola       
+       Julien Nabet              Sander Pronk             Roland Schulz       
+      Alfons Sijbers         David van der Spoel          Peter Tieleman      
+      Carsten Uphoff             Jon Vincent             Teemu Virolainen     
+    Christian Wennberg     Sebastian Wingbermühle         Maarten Wolf       
+      Artem Zhmurov       
+
+                  Coordinated by the GROMACS project leaders:
+                           Berk Hess and Erik Lindahl
+
+GROMACS:      gmx mdrun, version 2028.0-dev
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Process ID:   787102
+Command line:
+  gmx_mpi mdrun -deffnm em -ntomp 1 -cpi em.cpt
+
+GROMACS version:     2028.0-dev
+Precision:           mixed
+Memory model:        64 bit
+MPI library:         MPI
+MPI version:         Open MPI v4.1.6, package: Debian OpenMPI, ident: 4.1.6, repo rev: v4.1.6, Sep 30, 2023
+OpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)
+GPU support:         disabled
+SIMD instructions:   AVX_256
+CPU FFT library:     fftw-3.3.10-sse2-avx
+GPU FFT library:     none
+Multi-GPU FFT:       none
+RDTSCP:              enabled
+TNG support:         enabled
+Hwloc support:       disabled
+Tracing support:     disabled
+Colvars support:     enabled (version 2026-09-10)
+CP2K support:        disabled
+Torch support:       disabled
+Plumed support:      enabled
+C compiler:          /usr/bin/gcc GNU 13.3.0
+C compiler flags:    -Wno-array-bounds -fexcess-precision=fast -funroll-all-loops -mavx -Wall -Wno-unused -Wunused-value -Wunused-parameter -Wextra -Wno-sign-compare -Wpointer-arith -Wpedantic -Wundef -Werror=stringop-truncation -Wshadow -Wno-missing-field-initializers -O3 -DNDEBUG
+C++ compiler:        /usr/bin/g++ GNU 13.3.0
+C++ compiler flags:  -Wno-array-bounds -fexcess-precision=fast -funroll-all-loops -mavx -Wall -Wextra -Wpointer-arith -Wmissing-declarations -Wpedantic -Wundef -Wstringop-truncation -Wshadow -Wno-missing-field-initializers -Wno-old-style-cast -Wno-cast-qual -Wno-suggest-override -Wno-suggest-destructor-override -Wno-zero-as-null-pointer-constant -Wno-stringop-truncation SHELL:-fopenmp -Wno-cast-function-type-strict -O3 -DNDEBUG
+BLAS library:        External - detected on the system
+LAPACK library:      External - detected on the system
+
+
+Running on 1 node with total 16 cores, 16 processing units
+Hardware detected on host c153 (the node of MPI rank 0):
+  CPU info:
+    Vendor: Intel
+    Brand:  Intel(R) Xeon(R) CPU E5-2650 v2 @ 2.60GHz
+    Family: 6   Model: 62   Stepping: 4
+    Features: aes apic avx clfsh cmov cx8 cx16 f16c htt intel lahf mmx msr nonstop_tsc pcid pclmuldq pdcm pdpe1gb popcnt pse rdrnd rdtscp sse2 sse3 sse4.1 sse4.2 ssse3 tdt x2apic
+  Hardware topology: Basic
+    Packages, cores, and logical processors:
+    [indices refer to OS logical processors]
+      Package  0: [   0] [   1] [   2] [   3] [   4] [   5] [   6] [   7]
+      Package  1: [   8] [   9] [  10] [  11] [  12] [  13] [  14] [  15]
+    CPU limit set by OS: -1   Recommended max number of threads: 16
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+M. J. Abraham, T. Murtola, R. Schulz, S. Páll, J. C. Smith, B. Hess, E.
+Lindahl
+GROMACS: High performance molecular simulations through multi-level
+parallelism from laptops to supercomputers
+SoftwareX (2015)
+https://doi.org/10.1016/j.softx.2015.06.001
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Páll, M. J. Abraham, C. Kutzner, B. Hess, E. Lindahl
+Tackling Exascale Software Challenges in Molecular Dynamics Simulations with
+GROMACS
+In S. Markidis & E. Laure (Eds.), Solving Software Challenges for Exascale (2015)
+https://doi.org/10.1007/978-3-319-15976-8_1
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Pronk, S. Páll, R. Schulz, P. Larsson, P. Bjelkmar, R. Apostolov, M. R.
+Shirts, J. C. Smith, P. M. Kasson, D. van der Spoel, B. Hess, E. Lindahl
+GROMACS 4.5: a high-throughput and highly parallel open source molecular
+simulation toolkit
+Bioinformatics (2013)
+https://doi.org/10.1093/bioinformatics/btt055
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+B. Hess, C. Kutzner, D. van der Spoel, E. Lindahl
+GROMACS 4: Algorithms for highly efficient, load-balanced, and scalable
+molecular simulation
+J. Chem. Theory Comput. (2008)
+https://doi.org/10.1021/ct700301q
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+D. van der Spoel, E. Lindahl, B. Hess, G. Groenhof, A. E. Mark, H. J. C.
+Berendsen
+GROMACS: Fast, Flexible and Free
+J. Comp. Chem. (2005)
+https://doi.org/10.1002/jcc.20291
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+E. Lindahl, B. Hess, D. van der Spoel
+GROMACS 3.0: A package for molecular simulation and trajectory analysis
+J. Mol. Mod. (2001)
+https://doi.org/10.1007/s008940100045
+-------- -------- --- Thank You --- -------- --------
+
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+H. J. C. Berendsen, D. van der Spoel and R. van Drunen
+GROMACS: A message-passing parallel molecular dynamics implementation
+Comp. Phys. Comm. (1995)
+https://doi.org/10.1016/0010-4655(95)00042-E
+-------- -------- --- Thank You --- -------- --------
+
+
+The number of OpenMP threads was set by environment variable OMP_NUM_THREADS to 1 (and the command-line setting agreed with that)
+
+Input Parameters:
+   integrator                     = steep
+   tinit                          = 0
+   dt                             = 0.001
+   nsteps                         = 10000
+   init-step                      = 0
+   simulation-part                = 1
+   mts                            = false
+   mass-repartition-factor        = 1
+   comm-mode                      = Linear
+   nstcomm                        = 100
+   bd-fric                        = 0
+   ld-seed                        = 187425384
+   emtol                          = 500
+   emstep                         = 0.001
+   niter                          = 20
+   fcstep                         = 0
+   nstcgsteep                     = 1000
+   nbfgscorr                      = 10
+   rtpi                           = 0.05
+   nstxout                        = 0
+   nstvout                        = 0
+   nstfout                        = 0
+   nstlog                         = 100000
+   nstcalcenergy                  = 100
+   nstenergy                      = 100
+   nstxout-compressed             = 0
+   compressed-x-precision         = 1000
+   cutoff-scheme                  = Verlet
+   nstlist                        = 10
+   pbc                            = xyz
+   periodic-molecules             = false
+   verlet-buffer-tolerance        = -1
+   verlet-buffer-pressure-tolerance = -1
+   rlist                          = 1.2
+   coulombtype                    = PME
+   coulomb-modifier               = Potential-shift
+   rcoulomb-switch                = 0
+   rcoulomb                       = 1
+   epsilon-r                      = 1
+   epsilon-rf                     = inf
+   vdw-type                       = Cut-off
+   vdw-modifier                   = Potential-shift
+   rvdw-switch                    = 0
+   rvdw                           = 1
+   DispCorr                       = EnerPres
+   table-extension                = 1
+   fourierspacing                 = 0.08
+   fourier-nx                     = 60
+   fourier-ny                     = 60
+   fourier-nz                     = 60
+   pme-order                      = 6
+   ewald-rtol                     = 1e-06
+   ewald-rtol-lj                  = 0.001
+   lj-pme-comb-rule               = Geometric
+   ewald-geometry                 = 3d
+   epsilon-surface                = 0
+   ensemble-temperature-setting   = not available
+   tcoupl                         = No
+   nsttcouple                     = -1
+   nh-chain-length                = 0
+   print-nose-hoover-chain-variables = false
+   pcoupl                         = No
+   refcoord-scaling               = No
+   posres-com: not available
+   posres-comB: not available
+   QMMM                           = false
+qm-opts:
+   ngQM                           = 0
+   constraint-algorithm           = Lincs
+   continuation                   = false
+   Shake-SOR                      = false
+   shake-tol                      = 0.0001
+   lincs-order                    = 4
+   lincs-iter                     = 1
+   lincs-warnangle                = 30
+   nwall                          = 0
+   wall-type                      = 9-3
+   wall-r-linpot                  = -1
+   wall-atomtype[0]               = -1
+   wall-atomtype[1]               = -1
+   wall-density[0]                = 0
+   wall-density[1]                = 0
+   wall-ewald-zfac                = 3
+   pull                           = false
+   awh                            = false
+   rotation                       = false
+   interactiveMD                  = false
+   disre                          = No
+   disre-weighting                = Conservative
+   disre-mixed                    = false
+   dr-fc                          = 1000
+   dr-tau                         = 0
+   nstdisreout                    = 100
+   orire-fc                       = 0
+   orire-tau                      = 0
+   nstorireout                    = 100
+   free-energy                    = no
+   cos-acceleration               = 0
+   deform (3x3):
+      deform[    0]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+      deform[    1]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+      deform[    2]={ 0.00000e+00,  0.00000e+00,  0.00000e+00}
+   simulated-tempering            = false
+   swapcoords                     = no
+   userint1                       = 0
+   userint2                       = 0
+   userint3                       = 0
+   userint4                       = 0
+   userreal1                      = 0
+   userreal2                      = 0
+   userreal3                      = 0
+   userreal4                      = 0
+   applied-forces:
+     electric-field:
+       x:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+       y:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+       z:
+         E0                       = 0
+         omega                    = 0
+         t0                       = 0
+         sigma                    = 0
+     density-guided-simulation:
+       active                     = false
+       group                      = protein
+       similarity-measure         = inner-product
+       atom-spreading-weight      = unity
+       force-constant             = 1e+09
+       gaussian-transform-spreading-width = 0.2
+       gaussian-transform-spreading-range-in-multiples-of-width = 4
+       reference-density-filename = reference.mrc
+       nst                        = 1
+       normalize-densities        = true
+       adaptive-force-scaling     = false
+       adaptive-force-scaling-time-constant = 4
+       shift-vector               = 
+       transformation-matrix      = 
+     qmmm-cp2k:
+       active                     = false
+       qmgroup                    = System
+       qmmethod                   = PBE
+       dftb-electrostatic-coupling = point-charge
+       qmfilenames                = 
+       qmcharge                   = 0
+       qmmultiplicity             = 1
+     colvars:
+       active                     = false
+       configfile                 = 
+       seed                       = -1
+     nnpot:
+       active                     = false
+       modelfile                  = model.pt
+       input-group                = System
+       link-type                  = H
+       link-distance              = 0.1
+       pair-cutoff                = 0
+       embedding                  = mechanical
+       nnp-charge                 = 0
+     ordern:
+       diffusivity                = false
+       onsager                    = false
+       elec-cond                  = false
+       viscosity                  = false
+       dxyz                       = false
+       start                      = 0
+       nstpos                     = 100
+       nstvisc                    = 2
+       nstout                     = 10000
+       diff-file                  = selfdiffusivity.dat
+       onsager-file               = onsagercoefficient.dat
+       elec-file                  = electricalconductivity.dat
+       elec-charges               = 
+       visc-file                  = viscosity.dat
+       format                     = %g
+       title                      = 
+   fast-multipole-method:
+     fmm:
+       backend                    = inactive
+       exafmm-order               = 6
+       exafmm-direct-range        = 2
+       exafmm-direct-provider     = GROMACS
+       exafmm-tree-type           = uniform
+       exafmm-tree-depth          = 0
+       exafmm-max-particles-per-cell = 0
+       fmsolvr-order              = 8
+       fmsolvr-direct-range       = 1
+       fmsolvr-direct-provider    = FMM
+       fmsolvr-dipole-compensation = true
+       fmsolvr-tree-depth         = 3
+       fmsolvr-sparse             = false
+   output-control:
+     nstlog                       = 100000
+     nstxout                      = 0
+     nstvout                      = 0
+     nstfout                      = 0
+     nstenergy                    = 100
+     nstxout-compressed           = 0
+     x-compression-precision      = 1000
+     nstcalcenergy                = 100
+grpopts:
+   nrdf:       12997
+   ref-t:           0
+   tau-t:           0
+annealing:          No
+annealing-npoints:           0
+   acc:	           0           0           0
+   nfreeze:           N           N           N
+   energygrp-flags[  0]: 0
+
+
+Initializing Domain Decomposition on 8 ranks
+NOTE: disabling dynamic load balancing as it is only supported with dynamics, not with integrator 'steep'.
+Dynamic load balancing: off
+Using update groups, nr 2000, average size 3.0 atoms, max. radius 0.127 nm
+Minimum cell size due to atom displacement: 0.200 nm
+Using 0 separate PME ranks because: there are too few total ranks for efficient splitting
+Optimizing the DD grid for 8 cells with a minimum initial size of 0.200 nm
+The maximum allowed number of cells is: X 23 Y 23 Z 23
+Domain decomposition grid 4 x 2 x 1, separate PME ranks 0
+PME domain decomposition: 4 x 2 x 1
+Domain decomposition rank 0, coordinates 0 0 0
+
+The initial number of communication pulses is: X 2 Y 1
+The initial domain decomposition cell size is: X 1.18 nm Y 2.35 nm
+
+Local state does not use filler particles
+
+Using 8 MPI processes
+Using 1 OpenMP thread per MPI process
+
+System total charge: 0.000
+Will do PME sum in reciprocal space for electrostatic interactions.
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+U. Essmann, L. Perera, M. L. Berkowitz, T. Darden, H. Lee, L. G. Pedersen 
+A smooth particle mesh Ewald method
+J. Chem. Phys. (1995)
+https://doi.org/10.1063/1.470117
+-------- -------- --- Thank You --- -------- --------
+
+Using a Gaussian width (1/beta) of 0.289108 nm for Ewald
+Potential shift: LJ r^-12: -1.000e+00 r^-6: -1.000e+00, Ewald -1.000e-06
+Initialized non-bonded Coulomb Ewald tables, spacing: 8.87e-04 size: 1129
+
+Long Range LJ corr.: <C6> 1.0694e-03
+
+
+Using SIMD2xMM 4x4 nonbonded short-range kernels
+
+Using a 4x4 pair-list setup:
+  updated every 10 steps, buffer 0.200 nm, rlist 1.200 nm
+
+Using Lorentz-Berthelot Lennard-Jones combination rule
+Removing pbc first time
+
+Linking all bonded interactions to atoms
+
+
+NOTE: The number of threads is not equal to the number of (logical) cpus
+      and the -pin option is set to auto: will not pin threads to cpus.
+      This can lead to significant performance degradation.
+      Consider using -pin on (and -pinoffset in case you run multiple jobs).
+
+Initializing LINear Constraint Solver
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+B. Hess, H. Bekker, H. J. C. Berendsen, J. G. E. M. Fraaije
+LINCS: A Linear Constraint Solver for molecular simulations
+J. Comp. Chem. (1997)
+https://doi.org/10.1002/(sici)1096-987x(199709)18:12<1463::aid-jcc4>3.0.co;2-h
+-------- -------- --- Thank You --- -------- --------
+
+The number of constraints is 2000
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+S. Miyamoto, P. A. Kollman
+SETTLE: An Analytical Version of the SHAKE and RATTLE Algorithms for Rigid
+Water Models
+J. Comp. Chem. (1992)
+https://doi.org/10.1002/jcc.540130805
+-------- -------- --- Thank You --- -------- --------
+
+
+Note that activating steepest-descent energy minimization via the integrator .mdp option and the command gmx mdrun may be available in a different form in a future version of GROMACS, e.g. gmx minimize and an .mdp option.
+Initiating Steepest Descents
+
+Atom distribution over 8 domains: av 750 stddev 61 min 663 max 867
+Started Steepest Descents on rank 0 Sun Dec  6 23:49:22 2026
+
+
+Steepest Descents:
+   Tolerance (Fmax)   =  5.00000e+02
+   Number of steps    =        10000
+           Step           Time
+              0        0.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.39618e+00    4.48673e+05   -1.54881e+03   -1.06106e+04    1.08486e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    4.47368e+05   -2.48039e+02    3.17437e+05    1.23582e-06
+
+           Step           Time
+              1        1.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.56140e+00    4.40967e+05   -1.54881e+03   -1.06115e+04    1.08488e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    4.39661e+05   -2.48039e+02    3.12367e+05    1.12436e-06
+
+           Step           Time
+              2        2.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.37440e+00    4.31545e+05   -1.54881e+03   -1.06126e+04    1.08488e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    4.30239e+05   -2.48039e+02    3.06166e+05    1.13280e-06
+
+           Step           Time
+              3        3.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    8.41018e+00    4.20020e+05   -1.54881e+03   -1.06140e+04    1.08488e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    4.18714e+05   -2.48039e+02    2.98575e+05    1.17790e-06
+
+           Step           Time
+              4        4.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.27217e+01    4.05922e+05   -1.54881e+03   -1.06156e+04    1.08486e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    4.04619e+05   -2.48039e+02    2.89281e+05    1.20548e-06
+
+           Step           Time
+              5        5.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.12706e+01    3.88696e+05   -1.54881e+03   -1.06176e+04    1.08482e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    3.87399e+05   -2.48039e+02    2.77914e+05    1.22676e-06
+
+           Step           Time
+              6        6.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.78035e+01    3.67689e+05   -1.54881e+03   -1.06201e+04    1.08470e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    3.66405e+05   -2.48039e+02    2.64033e+05    1.29933e-06
+
+           Step           Time
+              7        7.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.97892e+01    3.42102e+05   -1.54881e+03   -1.06238e+04    1.08446e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    3.40844e+05   -2.48039e+02    2.47100e+05    1.27816e-06
+
+           Step           Time
+              8        8.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.30559e+02    3.11878e+05   -1.54881e+03   -1.06306e+04    1.08396e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    3.10668e+05   -2.48039e+02    2.27060e+05    1.31711e-06
+
+           Step           Time
+              9        9.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.36420e+02    2.79141e+05   -1.54881e+03   -1.06445e+04    1.08302e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    2.78015e+05   -2.48039e+02    2.05303e+05    1.31711e-06
+
+           Step           Time
+             10       10.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.09862e+02    2.45321e+05   -1.54881e+03   -1.06752e+04    1.08137e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    2.44321e+05   -2.48039e+02    1.82764e+05    1.47036e-06
+
+           Step           Time
+             11       11.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.88800e+02    2.10623e+05   -1.54881e+03   -1.07428e+04    1.07854e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    2.09806e+05   -2.48039e+02    1.59558e+05    1.77228e-06
+
+           Step           Time
+             12       12.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.11653e+03    1.76151e+05   -1.54881e+03   -1.08846e+04    1.07371e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    1.75571e+05   -2.48039e+02    1.36393e+05    2.56063e-06
+
+           Step           Time
+             13       13.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.73252e+03    1.42805e+05   -1.54881e+03   -1.11665e+04    1.06553e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    1.42478e+05   -2.48039e+02    1.13842e+05    4.32017e-06
+
+           Step           Time
+             14       14.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.45583e+03    1.13353e+05   -1.54881e+03   -1.16620e+04    1.05255e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    1.13123e+05   -2.48039e+02    9.37549e+04    6.75180e-06
+
+           Step           Time
+             15       15.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.07851e+03    8.83437e+04   -1.54881e+03   -1.24577e+04    1.03281e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    8.77438e+04   -2.48039e+02    7.65145e+04    9.84632e-06
+
+           Step           Time
+             16       16.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.26498e+03    6.67414e+04   -1.54881e+03   -1.37232e+04    1.00196e+04
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    6.47540e+04   -2.48039e+02    6.14231e+04    1.78783e-05
+
+           Step           Time
+             17       17.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.57589e+03    4.77046e+04   -1.54881e+03   -1.58034e+04    9.50582e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    4.24340e+04   -2.48039e+02    4.78865e+04    4.77592e-05
+
+
+DD  step 17 load imb.: force 28.8%
+           Step           Time
+             18       18.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.28563e+03    3.26009e+04   -1.54881e+03   -1.89463e+04    8.69991e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    2.20913e+04   -2.48039e+02    3.68509e+04    1.06267e-04
+
+           Step           Time
+             19       19.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.57033e+02    2.07380e+04   -1.54881e+03   -2.34858e+04    7.50776e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+    3.76814e+03   -2.48039e+02    2.78547e+04    1.72008e-04
+
+           Step           Time
+             20       20.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.15605e+02    1.33319e+04   -1.54881e+03   -2.86124e+04    6.25618e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -1.00575e+04   -2.48039e+02    2.19492e+04    1.95836e-04
+
+           Step           Time
+             21       21.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.12164e+02    1.17863e+04   -1.54881e+03   -2.98218e+04    5.95713e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -1.32150e+04   -2.48039e+02    2.06796e+04    9.33514e-05
+
+           Step           Time
+             22       22.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.51291e+02    9.69818e+03   -1.54881e+03   -3.23244e+04    5.41213e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -1.83116e+04   -2.48039e+02    1.89204e+04    4.35072e-04
+
+           Step           Time
+             23       23.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.73249e+02    8.58304e+03   -1.54881e+03   -3.33407e+04    5.19666e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -2.07366e+04   -2.48039e+02    1.79748e+04    3.71130e-04
+
+           Step           Time
+             24       24.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.51534e+02    6.70669e+03   -1.54881e+03   -3.62577e+04    4.62978e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -2.59185e+04   -2.48039e+02    1.63294e+04    1.05123e-03
+
+           Step           Time
+             25       25.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.04120e+02    5.85737e+03   -1.54881e+03   -3.72376e+04    4.45609e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -2.80688e+04   -2.48039e+02    1.55819e+04    2.30560e-03
+
+           Step           Time
+             26       26.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.30994e+02    4.89640e+03   -1.54881e+03   -3.91881e+04    4.14233e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -3.10672e+04   -2.48039e+02    1.46423e+04    1.99915e-03
+
+           Step           Time
+             27       27.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    8.93683e+02    4.35045e+03   -1.54881e+03   -4.04400e+04    3.95971e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -3.27849e+04   -2.48039e+02    1.41258e+04    7.06664e-03
+
+           Step           Time
+             28       28.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.14069e+02    5.05986e+03   -1.54881e+03   -4.13060e+04    3.84842e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -3.35324e+04   -2.48039e+02    1.44612e+04    2.33488e-03
+
+           Step           Time
+             29       29.00000
+
+           Step           Time
+             30       30.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.50383e+02    3.62356e+03   -1.54881e+03   -4.15158e+04    3.81601e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -3.50746e+04   -2.48039e+02    1.34941e+04    7.93135e-04
+
+           Step           Time
+             31       31.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.80503e+02    2.97109e+03   -1.54881e+03   -4.31161e+04    3.61907e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -3.76942e+04   -2.48039e+02    1.28765e+04    5.92607e-04
+
+
+step 32: One or more water molecules can not be settled.
+Check for bad contacts and/or reduce the timestep if appropriate.
+Wrote pdb files with previous and current coordinates
+           Step           Time
+             32       32.00000
+
+           Step           Time
+             33       33.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.05661e+02    2.43481e+03   -1.54881e+03   -4.38901e+04    3.53486e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -3.91636e+04   -2.48039e+02    1.23902e+04    2.34733e-04
+
+
+step 34: One or more water molecules can not be settled.
+Check for bad contacts and/or reduce the timestep if appropriate.
+Wrote pdb files with previous and current coordinates
+           Step           Time
+             34       34.00000
+
+           Step           Time
+             35       35.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.47628e+02    1.32224e+03   -1.54881e+03   -4.71143e+04    3.22813e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -4.36651e+04   -2.48039e+02    1.12327e+04    5.10314e-04
+
+           Step           Time
+             36       36.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.17968e+02    1.07315e+03   -1.54881e+03   -4.79096e+04    3.15759e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -4.48097e+04   -2.48039e+02    1.09993e+04    2.29015e-03
+
+           Step           Time
+             37       37.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.72294e+02    8.00810e+02   -1.54881e+03   -4.88270e+04    3.09194e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -4.61108e+04   -2.48039e+02    1.06791e+04    6.24582e-04
+
+           Step           Time
+             38       38.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    8.44910e+02    5.12628e+02   -1.54881e+03   -5.00144e+04    3.00962e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -4.71961e+04   -2.48039e+02    1.03807e+04    4.53953e-03
+
+           Step           Time
+             39       39.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.30476e+02    3.65966e+02   -1.54881e+03   -5.05667e+04    2.97037e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -4.84487e+04   -2.48039e+02    1.01900e+04    2.25194e-03
+
+           Step           Time
+             40       40.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.05283e+03    4.60116e+01   -1.54881e+03   -5.27674e+04    2.84277e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.03746e+04   -2.48039e+02    9.77392e+03    8.40559e-03
+
+           Step           Time
+             41       41.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    9.90185e+02    1.44352e+02   -1.54881e+03   -5.36110e+04    2.80451e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.12208e+04   -2.48039e+02    9.79983e+03    4.43230e-03
+
+           Step           Time
+             42       42.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.20138e+03    5.05976e+02   -1.54881e+03   -5.43123e+04    2.76339e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.13904e+04   -2.48039e+02    9.99640e+03    1.12936e-02
+
+Constraint error in algorithm Lincs at step 43
+Wrote pdb files with previous and current coordinates
+           Step           Time
+             43       43.00000
+
+           Step           Time
+             44       44.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.63721e+02   -1.19246e+02   -1.54881e+03   -5.46395e+04    2.73330e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.31106e+04   -2.48039e+02    9.48172e+03    1.65099e-03
+
+           Step           Time
+             45       45.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.36737e+02   -2.95750e+02   -1.54881e+03   -5.53959e+04    2.69842e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.39053e+04   -2.48039e+02    9.25042e+03    2.68725e-03
+
+           Step           Time
+             46       46.00000
+
+           Step           Time
+             47       47.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.19467e+02   -4.73844e+02   -1.54881e+03   -5.59149e+04    2.67246e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.47456e+04   -2.48039e+02    9.08859e+03    3.58624e-03
+
+           Step           Time
+             48       48.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.07435e+02   -5.55283e+02   -1.54881e+03   -5.65736e+04    2.64024e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.55301e+04   -2.48039e+02    8.94808e+03    1.73595e-03
+
+           Step           Time
+             49       49.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    8.52093e+02   -5.64809e+02   -1.54881e+03   -5.71734e+04    2.62244e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.58124e+04   -2.48039e+02    8.89988e+03    4.19397e-03
+
+           Step           Time
+             50       50.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.09515e+02   -6.40360e+02   -1.54881e+03   -5.77686e+04    2.58924e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.68590e+04   -2.48039e+02    8.77373e+03    2.62972e-03
+
+           Step           Time
+             51       51.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.13668e+03   -6.05178e+02   -1.54881e+03   -5.86122e+04    2.56430e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.70652e+04   -2.48039e+02    8.72529e+03    1.10395e-02
+
+           Step           Time
+             52       52.00000
+
+           Step           Time
+             53       53.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.29497e+02   -6.84150e+02   -1.54881e+03   -5.90849e+04    2.53747e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.83509e+04   -2.48039e+02    8.60712e+03    1.34964e-03
+
+           Step           Time
+             54       54.00000
+
+           Step           Time
+             55       55.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.42220e+02   -7.13850e+02   -1.54881e+03   -5.95809e+04    2.51982e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.88816e+04   -2.48039e+02    8.55349e+03    1.88803e-03
+
+           Step           Time
+             56       56.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.67414e+02   -7.32752e+02   -1.54881e+03   -6.01678e+04    2.49615e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.94858e+04   -2.48039e+02    8.47204e+03    7.71141e-04
+
+           Step           Time
+             57       57.00000
+
+           Step           Time
+             58       58.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.18637e+02   -7.52566e+02   -1.54881e+03   -6.04868e+04    2.48544e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -5.99841e+04   -2.48039e+02    8.43789e+03    8.05183e-04
+
+           Step           Time
+             59       59.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.06877e+02   -7.56501e+02   -1.54881e+03   -6.12592e+04    2.45563e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.07020e+04   -2.48039e+02    8.35909e+03    4.19525e-04
+
+           Step           Time
+             60       60.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.66213e+02   -7.58280e+02   -1.54881e+03   -6.16059e+04    2.44871e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.10981e+04   -2.48039e+02    8.33145e+03    1.75538e-03
+
+           Step           Time
+             61       61.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.90085e+02   -7.56132e+02   -1.54881e+03   -6.21252e+04    2.42776e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.16123e+04   -2.48039e+02    8.28270e+03    6.83492e-04
+
+           Step           Time
+             62       62.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.88569e+02   -7.40376e+02   -1.54881e+03   -6.25198e+04    2.42312e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.16973e+04   -2.48039e+02    8.26093e+03    3.98912e-03
+
+           Step           Time
+             63       63.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.68713e+02   -7.52232e+02   -1.54881e+03   -6.28414e+04    2.40629e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.23675e+04   -2.48039e+02    8.22228e+03    9.75305e-04
+
+           Step           Time
+             64       64.00000
+
+           Step           Time
+             65       65.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.66480e+02   -7.28545e+02   -1.54881e+03   -6.31901e+04    2.40079e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.27001e+04   -2.48039e+02    8.20917e+03    1.99202e-03
+
+           Step           Time
+             66       66.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.66536e+02   -7.19795e+02   -1.54881e+03   -6.36535e+04    2.38275e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.31728e+04   -2.48039e+02    8.17387e+03    7.00067e-04
+
+           Step           Time
+             67       67.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    7.21059e+02   -6.83876e+02   -1.54881e+03   -6.40904e+04    2.38014e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.32219e+04   -2.48039e+02    8.16146e+03    3.58794e-03
+
+           Step           Time
+             68       68.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.57979e+02   -6.86982e+02   -1.54881e+03   -6.44010e+04    2.36267e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.39161e+04   -2.48039e+02    8.13155e+03    9.69760e-04
+
+           Step           Time
+             69       69.00000
+
+           Step           Time
+             70       70.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.94982e+02   -6.52805e+02   -1.54881e+03   -6.47657e+04    2.35949e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.42129e+04   -2.48039e+02    8.12462e+03    2.37935e-03
+
+           Step           Time
+             71       71.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.43613e+02   -6.37884e+02   -1.54881e+03   -6.51499e+04    2.34376e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.46492e+04   -2.48039e+02    8.10165e+03    7.00594e-04
+
+           Step           Time
+             72       72.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    7.96093e+02   -5.76309e+02   -1.54881e+03   -6.56843e+04    2.34277e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.46706e+04   -2.48039e+02    8.09971e+03    3.49379e-03
+
+           Step           Time
+             73       73.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.38694e+02   -5.76401e+02   -1.54881e+03   -6.59791e+04    2.32435e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.54412e+04   -2.48039e+02    8.07408e+03    8.79198e-04
+
+           Step           Time
+             74       74.00000
+
+           Step           Time
+             75       75.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.60861e+02   -5.26912e+02   -1.54881e+03   -6.64056e+04    2.32288e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.56975e+04   -2.48039e+02    8.07328e+03    3.05803e-03
+
+           Step           Time
+             76       76.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.10737e+02   -5.12105e+02   -1.54881e+03   -6.67026e+04    2.30879e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.61440e+04   -2.48039e+02    8.05859e+03    8.83736e-04
+
+           Step           Time
+             77       77.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    9.74593e+02   -3.83661e+02   -1.54881e+03   -6.75760e+04    2.30652e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.62273e+04   -2.48039e+02    8.07692e+03    4.14509e-03
+
+           Step           Time
+             78       78.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.24193e+02   -3.92279e+02   -1.54881e+03   -6.78535e+04    2.28545e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.71849e+04   -2.48039e+02    8.04765e+03    1.16338e-03
+
+           Step           Time
+             79       79.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    8.45132e+02    3.16502e+02   -1.54881e+03   -6.91372e+04    2.29676e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.72276e+04   -2.48039e+02    8.43085e+03    1.42727e-02
+
+           Step           Time
+             80       80.00000
+
+           Step           Time
+             81       81.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    1.03228e+03   -2.58735e+01   -1.54881e+03   -6.93014e+04    2.28256e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.75613e+04   -2.48039e+02    8.18974e+03    4.47277e-05
+
+           Step           Time
+             82       82.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.89592e+02   -1.69877e+01   -1.54881e+03   -6.94152e+04    2.27594e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.84154e+04   -2.48039e+02    8.19060e+03    5.07882e-03
+
+           Step           Time
+             83       83.00000
+
+           Step           Time
+             84       84.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.08642e+02   -3.58532e+01   -1.54881e+03   -6.99579e+04    2.26534e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.88685e+04   -2.48039e+02    8.13487e+03    2.74548e-04
+
+           Step           Time
+             85       85.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.74852e+02   -3.06115e+01   -1.54881e+03   -7.02595e+04    2.25379e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.91103e+04   -2.48039e+02    8.11414e+03    3.41601e-03
+
+           Step           Time
+             86       86.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.99767e+02    2.31123e+00   -1.54881e+03   -7.05516e+04    2.24591e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.94524e+04   -2.48039e+02    8.11513e+03    1.61319e-03
+
+           Step           Time
+             87       87.00000
+
+           Step           Time
+             88       88.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.08738e+02    1.29087e+01   -1.54881e+03   -7.07377e+04    2.24405e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -6.97208e+04   -2.48039e+02    8.10810e+03    1.03303e-03
+
+           Step           Time
+             89       89.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.27192e+02    9.21114e+01   -1.54881e+03   -7.12618e+04    2.22900e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.00623e+04   -2.48039e+02    8.12301e+03    6.54249e-04
+
+           Step           Time
+             90       90.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.04180e+02    1.14786e+02   -1.54881e+03   -7.14670e+04    2.22998e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.02669e+04   -2.48039e+02    8.12344e+03    2.89919e-03
+
+           Step           Time
+             91       91.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.77241e+02    1.69185e+02   -1.54881e+03   -7.17874e+04    2.21907e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.04707e+04   -2.48039e+02    8.13703e+03    1.72976e-03
+
+           Step           Time
+             92       92.00000
+
+           Step           Time
+             93       93.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.82830e+02    1.71096e+02   -1.54881e+03   -7.19006e+04    2.21997e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.07755e+04   -2.48039e+02    8.12986e+03    6.60777e-04
+
+           Step           Time
+             94       94.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.42251e+02    4.49090e+02   -1.54881e+03   -7.35027e+04    2.19964e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.18606e+04   -2.48039e+02    8.20441e+03    9.45367e-04
+
+           Step           Time
+             95       95.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.59646e+02    4.64780e+02   -1.54881e+03   -7.36185e+04    2.19334e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.21496e+04   -2.48039e+02    8.20713e+03    1.34472e-03
+
+           Step           Time
+             96       96.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.54476e+02    5.32601e+02   -1.54881e+03   -7.39826e+04    2.18976e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.22546e+04   -2.48039e+02    8.22808e+03    2.68574e-03
+
+           Step           Time
+             97       97.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.23119e+02    5.59953e+02   -1.54881e+03   -7.41475e+04    2.20143e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.23118e+04   -2.48039e+02    8.23811e+03    5.81936e-03
+
+           Step           Time
+             98       98.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.12242e+02    6.20060e+02   -1.54881e+03   -7.44879e+04    2.17943e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.27250e+04   -2.48039e+02    8.25378e+03    4.05100e-03
+
+           Step           Time
+             99       99.00000
+
+           Step           Time
+            100      100.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.81052e+02    6.20412e+02   -1.54881e+03   -7.46153e+04    2.17794e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.29847e+04   -2.48039e+02    8.24420e+03    1.97747e-03
+
+           Step           Time
+            101      101.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.74181e+02    6.75740e+02   -1.54881e+03   -7.49214e+04    2.17436e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.30459e+04   -2.48039e+02    8.26023e+03    2.14204e-03
+
+           Step           Time
+            102      102.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.40867e+02    6.95991e+02   -1.54881e+03   -7.50763e+04    2.17655e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.31117e+04   -2.48039e+02    8.26027e+03    7.63380e-03
+
+           Step           Time
+            103      103.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    6.34914e+02    7.65048e+02   -1.54881e+03   -7.54109e+04    2.16940e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.33904e+04   -2.48039e+02    8.28334e+03    4.24247e-03
+
+           Step           Time
+            104      104.00000
+
+           Step           Time
+            105      105.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.23223e+02    7.97269e+02   -1.54881e+03   -7.54950e+04    2.17817e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.36451e+04   -2.48039e+02    8.30019e+03    3.41536e-04
+
+           Step           Time
+            106      106.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    5.73017e+02    8.42012e+02   -1.54881e+03   -7.57814e+04    2.15634e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.37588e+04   -2.48039e+02    8.31001e+03    3.03308e-03
+
+           Step           Time
+            107      107.00000
+
+           Step           Time
+            108      108.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.77662e+02    8.37388e+02   -1.54881e+03   -7.58558e+04    2.15636e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.41332e+04   -2.48039e+02    8.30070e+03    3.37120e-04
+
+           Step           Time
+            109      109.00000
+
+           Step           Time
+            110      110.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.91738e+02    9.06077e+02   -1.54881e+03   -7.63420e+04    2.15251e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.45404e+04   -2.48039e+02    8.31207e+03    2.76701e-05
+
+           Step           Time
+            111      111.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.11742e+02    9.88209e+02   -1.54881e+03   -7.67340e+04    2.14182e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.47410e+04   -2.48039e+02    8.34170e+03    8.97043e-04
+
+           Step           Time
+            112      112.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.94494e+02    1.00959e+03   -1.54881e+03   -7.68995e+04    2.14226e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.50020e+04   -2.48039e+02    8.34386e+03    2.36608e-04
+
+           Step           Time
+            113      113.00000
+
+           Step           Time
+            114      114.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.47776e+02    1.06411e+03   -1.54881e+03   -7.71796e+04    2.13376e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.51828e+04   -2.48039e+02    8.36178e+03    2.10822e-04
+
+           Step           Time
+            115      115.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.19950e+02    1.09598e+03   -1.54881e+03   -7.73673e+04    2.13689e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.53633e+04   -2.48039e+02    8.37007e+03    2.21041e-04
+
+           Step           Time
+            116      116.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.30887e+02    1.15053e+03   -1.54881e+03   -7.76178e+04    2.12681e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.54584e+04   -2.48039e+02    8.39030e+03    7.10643e-04
+
+           Step           Time
+            117      117.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.65502e+02    1.17998e+03   -1.54881e+03   -7.78021e+04    2.13201e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.56734e+04   -2.48039e+02    8.39720e+03    6.12655e-04
+
+           Step           Time
+            118      118.00000
+
+           Step           Time
+            119      119.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.12806e+02    1.20255e+03   -1.54881e+03   -7.79490e+04    2.12206e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.58604e+04   -2.48039e+02    8.40227e+03    2.86734e-04
+
+           Step           Time
+            120      120.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.56320e+02    1.25280e+03   -1.54881e+03   -7.81809e+04    2.12497e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.59956e+04   -2.48039e+02    8.42040e+03    1.78698e-04
+
+           Step           Time
+            121      121.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.91990e+02    1.28796e+03   -1.54881e+03   -7.83546e+04    2.11652e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.61069e+04   -2.48039e+02    8.43295e+03    9.72820e-04
+
+           Step           Time
+            122      122.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.65553e+02    1.32267e+03   -1.54881e+03   -7.85361e+04    2.11876e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.62779e+04   -2.48039e+02    8.44336e+03    3.43228e-04
+
+           Step           Time
+            123      123.00000
+
+           Step           Time
+            124      124.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.03646e+02    1.33985e+03   -1.54881e+03   -7.86668e+04    2.11184e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.64602e+04   -2.48039e+02    8.44636e+03    3.44762e-04
+
+           Step           Time
+            125      125.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.54329e+02    1.39449e+03   -1.54881e+03   -7.88996e+04    2.11166e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.65880e+04   -2.48039e+02    8.46716e+03    1.86499e-04
+
+           Step           Time
+            126      126.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.88359e+02    1.42972e+03   -1.54881e+03   -7.90659e+04    2.10704e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.66895e+04   -2.48039e+02    8.48108e+03    1.17594e-03
+
+           Step           Time
+            127      127.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.54020e+02    1.46167e+03   -1.54881e+03   -7.92307e+04    2.10561e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.68582e+04   -2.48039e+02    8.49027e+03    3.43094e-04
+
+           Step           Time
+            128      128.00000
+
+           Step           Time
+            129      129.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.08953e+02    1.48138e+03   -1.54881e+03   -7.93645e+04    2.10181e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.70211e+04   -2.48039e+02    8.49531e+03    3.93115e-04
+
+           Step           Time
+            130      130.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.54323e+02    1.53328e+03   -1.54881e+03   -7.95730e+04    2.09952e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.71347e+04   -2.48039e+02    8.51575e+03    1.99713e-04
+
+           Step           Time
+            131      131.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.16249e+02    1.57291e+03   -1.54881e+03   -7.97429e+04    2.09830e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.72043e+04   -2.48039e+02    8.53307e+03    1.33263e-03
+
+           Step           Time
+            132      132.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.59475e+02    1.60133e+03   -1.54881e+03   -7.98920e+04    2.09390e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.73861e+04   -2.48039e+02    8.54068e+03    4.00499e-04
+
+           Step           Time
+            133      133.00000
+
+           Step           Time
+            134      134.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.27415e+02    1.62263e+03   -1.54881e+03   -8.00316e+04    2.09252e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.75378e+04   -2.48039e+02    8.54679e+03    4.41609e-04
+
+           Step           Time
+            135      135.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.71643e+02    1.67216e+03   -1.54881e+03   -8.02129e+04    2.08841e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.76295e+04   -2.48039e+02    8.56737e+03    2.39922e-04
+
+           Step           Time
+            136      136.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.92117e+02    1.71630e+03   -1.54881e+03   -8.03837e+04    2.09147e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.76326e+04   -2.48039e+02    8.58819e+03    1.52697e-03
+
+           Step           Time
+            137      137.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.98715e+02    1.74168e+03   -1.54881e+03   -8.05220e+04    2.08322e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.78472e+04   -2.48039e+02    8.59421e+03    7.39475e-04
+
+           Step           Time
+            138      138.00000
+
+           Step           Time
+            139      139.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.19580e+02    1.75294e+03   -1.54881e+03   -8.06509e+04    2.08314e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.80441e+04   -2.48039e+02    8.59401e+03    3.31881e-04
+
+           Step           Time
+            140      140.00000
+
+           Step           Time
+            141      141.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.83214e+02    1.78159e+03   -1.54881e+03   -8.07701e+04    2.07796e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.81761e+04   -2.48039e+02    8.60496e+03    4.55769e-05
+
+           Step           Time
+            142      142.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.83995e+02    1.84784e+03   -1.54881e+03   -8.10357e+04    2.07973e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.82729e+04   -2.48039e+02    8.63387e+03    1.29853e-04
+
+           Step           Time
+            143      143.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.06917e+02    1.87213e+03   -1.54881e+03   -8.11513e+04    2.07176e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.84493e+04   -2.48039e+02    8.64209e+03    2.93000e-04
+
+           Step           Time
+            144      144.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.54077e+02    1.90673e+03   -1.54881e+03   -8.13194e+04    2.07476e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.85327e+04   -2.48039e+02    8.65490e+03    1.74748e-04
+
+           Step           Time
+            145      145.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.87108e+02    1.95251e+03   -1.54881e+03   -8.14655e+04    2.06679e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.86079e+04   -2.48039e+02    8.67672e+03    9.59512e-04
+
+           Step           Time
+            146      146.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.56069e+02    1.96593e+03   -1.54881e+03   -8.15928e+04    2.07129e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.87483e+04   -2.48039e+02    8.67746e+03    3.32370e-04
+
+           Step           Time
+            147      147.00000
+
+           Step           Time
+            148      148.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.02900e+02    1.99470e+03   -1.54881e+03   -8.17097e+04    2.06261e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.88983e+04   -2.48039e+02    8.68922e+03    3.27400e-04
+
+           Step           Time
+            149      149.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.48729e+02    2.02937e+03   -1.54881e+03   -8.18748e+04    2.06651e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.89790e+04   -2.48039e+02    8.70213e+03    1.83446e-04
+
+           Step           Time
+            150      150.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.89569e+02    2.07594e+03   -1.54881e+03   -8.20159e+04    2.05779e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.90414e+04   -2.48039e+02    8.72507e+03    1.10435e-03
+
+           Step           Time
+            151      151.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.49780e+02    2.08681e+03   -1.54881e+03   -8.21371e+04    2.06330e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.91860e+04   -2.48039e+02    8.72426e+03    3.44473e-04
+
+           Step           Time
+            152      152.00000
+
+           Step           Time
+            153      153.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.08672e+02    2.11806e+03   -1.54881e+03   -8.22532e+04    2.05413e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.93211e+04   -2.48039e+02    8.73797e+03    3.64449e-04
+
+           Step           Time
+            154      154.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.51060e+02    2.14801e+03   -1.54881e+03   -8.24044e+04    2.05932e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.93949e+04   -2.48039e+02    8.74853e+03    1.98148e-04
+
+           Step           Time
+            155      155.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.13553e+02    2.19813e+03   -1.54881e+03   -8.25414e+04    2.04999e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.94285e+04   -2.48039e+02    8.77434e+03    1.22897e-03
+
+           Step           Time
+            156      156.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.59874e+02    2.20525e+03   -1.54881e+03   -8.26599e+04    2.05670e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.95869e+04   -2.48039e+02    8.77112e+03    4.20424e-04
+
+           Step           Time
+            157      157.00000
+
+           Step           Time
+            158      158.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.24401e+02    2.23936e+03   -1.54881e+03   -8.27742e+04    2.04651e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.97128e+04   -2.48039e+02    8.78683e+03    4.00249e-04
+
+           Step           Time
+            159      159.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.69693e+02    2.26460e+03   -1.54881e+03   -8.29143e+04    2.05355e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.97752e+04   -2.48039e+02    8.79495e+03    2.50764e-04
+
+           Step           Time
+            160      160.00000
+
+           Step           Time
+            161      161.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.74357e+02    2.28146e+03   -1.54881e+03   -8.29985e+04    2.04470e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -7.99468e+04   -2.48039e+02    8.80093e+03    1.54827e-04
+
+           Step           Time
+            162      162.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.17600e+02    2.34287e+03   -1.54881e+03   -8.32508e+04    2.04577e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.00934e+04   -2.48039e+02    8.82565e+03    1.12399e-04
+
+           Step           Time
+            163      163.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.00608e+02    2.37483e+03   -1.54881e+03   -8.33636e+04    2.03937e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.01975e+04   -2.48039e+02    8.84147e+03    4.94616e-04
+
+           Step           Time
+            164      164.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.22080e+02    2.39959e+03   -1.54881e+03   -8.34930e+04    2.04389e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.02762e+04   -2.48039e+02    8.84878e+03    2.25759e-04
+
+           Step           Time
+            165      165.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.85161e+02    2.44693e+03   -1.54881e+03   -8.36298e+04    2.03561e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.03109e+04   -2.48039e+02    8.87381e+03    1.51851e-03
+
+           Step           Time
+            166      166.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.20608e+02    2.45291e+03   -1.54881e+03   -8.37245e+04    2.04182e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.04580e+04   -2.48039e+02    8.87028e+03    4.00759e-04
+
+           Step           Time
+            167      167.00000
+
+           Step           Time
+            168      168.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.13188e+02    2.48793e+03   -1.54881e+03   -8.38392e+04    2.03331e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.05536e+04   -2.48039e+02    8.88756e+03    5.31322e-04
+
+           Step           Time
+            169      169.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.30508e+02    2.50861e+03   -1.54881e+03   -8.39570e+04    2.03959e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.06271e+04   -2.48039e+02    8.89334e+03    2.30252e-04
+
+           Step           Time
+            170      170.00000
+
+           Step           Time
+            171      171.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.73774e+02    2.52830e+03   -1.54881e+03   -8.40397e+04    2.03207e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.07543e+04   -2.48039e+02    8.90186e+03    1.99777e-04
+
+           Step           Time
+            172      172.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.18659e+02    2.58163e+03   -1.54881e+03   -8.42580e+04    2.03479e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.08717e+04   -2.48039e+02    8.92364e+03    1.36760e-04
+
+           Step           Time
+            173      173.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.01058e+02    2.61060e+03   -1.54881e+03   -8.43601e+04    2.02759e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.09696e+04   -2.48039e+02    8.93780e+03    6.01392e-04
+
+           Step           Time
+            174      174.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.24891e+02    2.63311e+03   -1.54881e+03   -8.44778e+04    2.03340e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.10352e+04   -2.48039e+02    8.94283e+03    2.66531e-04
+
+           Step           Time
+            175      175.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.93408e+02    2.67554e+03   -1.54881e+03   -8.45989e+04    2.02420e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.10546e+04   -2.48039e+02    8.96519e+03    1.87074e-03
+
+           Step           Time
+            176      176.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.19694e+02    2.67984e+03   -1.54881e+03   -8.46855e+04    2.03158e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.12032e+04   -2.48039e+02    8.96145e+03    4.96971e-04
+
+           Step           Time
+            177      177.00000
+
+           Step           Time
+            178      178.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.17697e+02    2.71253e+03   -1.54881e+03   -8.47917e+04    2.02240e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.12879e+04   -2.48039e+02    8.97754e+03    6.83092e-04
+
+           Step           Time
+            179      179.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.26759e+02    2.72819e+03   -1.54881e+03   -8.48955e+04    2.02970e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.13597e+04   -2.48039e+02    8.98109e+03    2.61810e-04
+
+           Step           Time
+            180      180.00000
+
+           Step           Time
+            181      181.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.74953e+02    2.74728e+03   -1.54881e+03   -8.49744e+04    2.02161e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.14794e+04   -2.48039e+02    8.98933e+03    2.47387e-04
+
+           Step           Time
+            182      182.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.20355e+02    2.78732e+03   -1.54881e+03   -8.51497e+04    2.02587e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.15649e+04   -2.48039e+02    9.00515e+03    1.58191e-04
+
+           Step           Time
+            183      183.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.09270e+02    2.81579e+03   -1.54881e+03   -8.52465e+04    2.01773e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.16525e+04   -2.48039e+02    9.01917e+03    7.49732e-04
+
+           Step           Time
+            184      184.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.25872e+02    2.83174e+03   -1.54881e+03   -8.53484e+04    2.02479e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.17148e+04   -2.48039e+02    9.02290e+03    2.95010e-04
+
+           Step           Time
+            185      185.00000
+
+           Step           Time
+            186      186.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.69729e+02    2.84733e+03   -1.54881e+03   -8.54207e+04    2.01745e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.18350e+04   -2.48039e+02    9.02929e+03    2.59367e-04
+
+           Step           Time
+            187      187.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.25328e+02    2.90456e+03   -1.54881e+03   -8.56603e+04    2.02050e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.19587e+04   -2.48039e+02    9.05302e+03    1.97574e-04
+
+           Step           Time
+            188      188.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.91642e+02    2.92528e+03   -1.54881e+03   -8.57462e+04    2.01329e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.20648e+04   -2.48039e+02    9.06233e+03    7.63614e-04
+
+           Step           Time
+            189      189.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.41747e+02    2.95081e+03   -1.54881e+03   -8.58669e+04    2.02023e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.21029e+04   -2.48039e+02    9.07178e+03    3.91665e-04
+
+           Step           Time
+            190      190.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.71071e+02    2.97817e+03   -1.54881e+03   -8.59636e+04    2.01041e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.21527e+04   -2.48039e+02    9.08498e+03    2.31840e-03
+
+           Step           Time
+            191      191.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.37483e+02    2.98851e+03   -1.54881e+03   -8.60426e+04    2.01890e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.22465e+04   -2.48039e+02    9.08655e+03    7.37485e-04
+
+           Step           Time
+            192      192.00000
+
+           Step           Time
+            193      193.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.85254e+02    3.00608e+03   -1.54881e+03   -8.61248e+04    2.01034e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.23719e+04   -2.48039e+02    9.08837e+03    7.93630e-04
+
+           Step           Time
+            194      194.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.61365e+02    3.04036e+03   -1.54881e+03   -8.62674e+04    2.01728e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.23972e+04   -2.48039e+02    9.10304e+03    4.76384e-04
+
+           Step           Time
+            195      195.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.58486e+02    3.06287e+03   -1.54881e+03   -8.63559e+04    2.00703e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.24764e+04   -2.48039e+02    9.11318e+03    2.37567e-03
+
+           Step           Time
+            196      196.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.62585e+02    3.07797e+03   -1.54881e+03   -8.64364e+04    2.01617e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.25285e+04   -2.48039e+02    9.11821e+03    8.58368e-04
+
+           Step           Time
+            197      197.00000
+
+           Step           Time
+            198      198.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.73564e+02    3.09032e+03   -1.54881e+03   -8.65108e+04    2.00761e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.26881e+04   -2.48039e+02    9.12193e+03    7.65932e-04
+
+           Step           Time
+            199      199.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.10760e+02    3.15132e+03   -1.54881e+03   -8.67311e+04    2.01345e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.27043e+04   -2.48039e+02    9.15020e+03    6.66645e-04
+
+           Step           Time
+            200      200.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.23622e+02    3.16502e+03   -1.54881e+03   -8.68130e+04    2.00342e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.28697e+04   -2.48039e+02    9.15452e+03    1.96884e-03
+
+           Step           Time
+            201      201.00000
+
+           Step           Time
+            202      202.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.62261e+02    3.17283e+03   -1.54881e+03   -8.68762e+04    2.00610e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.29838e+04   -2.48039e+02    9.15564e+03    9.15206e-05
+
+           Step           Time
+            203      203.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    4.09588e+02    3.27926e+03   -1.54881e+03   -8.72170e+04    1.99771e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.30793e+04   -2.48039e+02    9.20718e+03    7.44390e-04
+
+           Step           Time
+            204      204.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.74264e+02    3.27110e+03   -1.54881e+03   -8.72831e+04    2.00393e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.32826e+04   -2.48039e+02    9.19789e+03    3.19791e-04
+
+           Step           Time
+            205      205.00000
+
+           Step           Time
+            206      206.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.66696e+02    3.32363e+03   -1.54881e+03   -8.74242e+04    1.99478e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.32880e+04   -2.48039e+02    9.22338e+03    3.16399e-04
+
+           Step           Time
+            207      207.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.05560e+02    3.32646e+03   -1.54881e+03   -8.75058e+04    2.00355e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.34190e+04   -2.48039e+02    9.22192e+03    7.35314e-04
+
+           Step           Time
+            208      208.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.38626e+02    3.35561e+03   -1.54881e+03   -8.75838e+04    1.99293e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.34454e+04   -2.48039e+02    9.23479e+03    3.25535e-04
+
+           Step           Time
+            209      209.00000
+
+           Step           Time
+            210      210.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.64277e+02    3.35817e+03   -1.54881e+03   -8.76495e+04    1.99727e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.35786e+04   -2.48039e+02    9.23343e+03    2.44585e-04
+
+           Step           Time
+            211      211.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.25868e+02    3.43834e+03   -1.54881e+03   -8.79405e+04    1.98992e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.37352e+04   -2.48039e+02    9.26886e+03    1.83174e-04
+
+           Step           Time
+            212      212.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.87347e+02    3.45350e+03   -1.54881e+03   -8.80242e+04    1.99539e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.38368e+04   -2.48039e+02    9.27552e+03    7.51532e-04
+
+           Step           Time
+            213      213.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.44037e+02    3.47955e+03   -1.54881e+03   -8.81129e+04    1.98722e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.38509e+04   -2.48039e+02    9.28580e+03    4.04766e-04
+
+           Step           Time
+            214      214.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.63469e+02    3.50137e+03   -1.54881e+03   -8.82021e+04    1.99674e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.38893e+04   -2.48039e+02    9.29774e+03    2.25877e-03
+
+           Step           Time
+            215      215.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.52291e+02    3.51395e+03   -1.54881e+03   -8.82532e+04    1.98531e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.39505e+04   -2.48039e+02    9.30041e+03    8.17955e-04
+
+           Step           Time
+            216      216.00000
+
+           Step           Time
+            217      217.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.73393e+02    3.52206e+03   -1.54881e+03   -8.83243e+04    1.99134e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.40863e+04   -2.48039e+02    9.30286e+03    7.20800e-04
+
+           Step           Time
+            218      218.00000
+
+           Step           Time
+            219      219.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.69411e+02    3.53974e+03   -1.54881e+03   -8.84005e+04    1.98628e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.41538e+04   -2.48039e+02    9.30930e+03    5.72614e-05
+
+           Step           Time
+            220      220.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.04864e+02    3.57157e+03   -1.54881e+03   -8.85183e+04    1.99211e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.41986e+04   -2.48039e+02    9.32514e+03    3.09648e-04
+
+           Step           Time
+            221      221.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.73708e+02    3.58207e+03   -1.54881e+03   -8.85709e+04    1.98382e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.42801e+04   -2.48039e+02    9.32757e+03    1.33621e-04
+
+           Step           Time
+            222      222.00000
+
+           Step           Time
+            223      223.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.76964e+02    3.60024e+03   -1.54881e+03   -8.86510e+04    1.98885e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.43337e+04   -2.48039e+02    9.33598e+03    1.13959e-04
+
+           Step           Time
+            224      224.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.79425e+02    3.61922e+03   -1.54881e+03   -8.87204e+04    1.98170e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.43889e+04   -2.48039e+02    9.34379e+03    7.37341e-05
+
+           Step           Time
+            225      225.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.15691e+02    3.64428e+03   -1.54881e+03   -8.88191e+04    1.99057e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.44174e+04   -2.48039e+02    9.35607e+03    3.62627e-04
+
+           Step           Time
+            226      226.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.91055e+02    3.65740e+03   -1.54881e+03   -8.88712e+04    1.97956e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.44920e+04   -2.48039e+02    9.36071e+03    1.69260e-04
+
+           Step           Time
+            227      227.00000
+
+           Step           Time
+            228      228.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.78134e+02    3.66949e+03   -1.54881e+03   -8.89420e+04    1.98607e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.45571e+04   -2.48039e+02    9.36506e+03    1.34934e-04
+
+           Step           Time
+            229      229.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.93340e+02    3.69267e+03   -1.54881e+03   -8.90144e+04    1.97771e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.45995e+04   -2.48039e+02    9.37619e+03    8.93988e-05
+
+           Step           Time
+            230      230.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.23836e+02    3.71268e+03   -1.54881e+03   -8.91038e+04    1.98828e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.46278e+04   -2.48039e+02    9.38486e+03    4.28540e-04
+
+           Step           Time
+            231      231.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.05112e+02    3.72721e+03   -1.54881e+03   -8.91519e+04    1.97597e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.46924e+04   -2.48039e+02    9.39165e+03    2.03594e-04
+
+           Step           Time
+            232      232.00000
+
+           Step           Time
+            233      233.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.78015e+02    3.73600e+03   -1.54881e+03   -8.92209e+04    1.98298e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.47727e+04   -2.48039e+02    9.39317e+03    1.58177e-04
+
+           Step           Time
+            234      234.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.02352e+02    3.76177e+03   -1.54881e+03   -8.92939e+04    1.97431e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.48043e+04   -2.48039e+02    9.40685e+03    9.97951e-05
+
+           Step           Time
+            235      235.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.30269e+02    3.77972e+03   -1.54881e+03   -8.93825e+04    1.98555e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.48358e+04   -2.48039e+02    9.41338e+03    5.05820e-04
+
+           Step           Time
+            236      236.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.11577e+02    3.79393e+03   -1.54881e+03   -8.94239e+04    1.97287e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.48944e+04   -2.48039e+02    9.42121e+03    2.06993e-04
+
+           Step           Time
+            237      237.00000
+
+           Step           Time
+            238      238.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.79570e+02    3.80169e+03   -1.54881e+03   -8.94946e+04    1.98013e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.49820e+04   -2.48039e+02    9.42126e+03    1.86164e-04
+
+           Step           Time
+            239      239.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.11868e+02    3.82856e+03   -1.54881e+03   -8.95644e+04    1.97133e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.50014e+04   -2.48039e+02    9.43647e+03    1.16026e-04
+
+           Step           Time
+            240      240.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.42450e+02    3.84589e+03   -1.54881e+03   -8.96544e+04    1.98333e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.50316e+04   -2.48039e+02    9.44197e+03    6.07497e-04
+
+           Step           Time
+            241      241.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.19654e+02    3.85898e+03   -1.54881e+03   -8.96891e+04    1.97011e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.50891e+04   -2.48039e+02    9.46140e+03    2.34868e-04
+
+           Step           Time
+            242      242.00000
+
+           Step           Time
+            243      243.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.83280e+02    3.86622e+03   -1.54881e+03   -8.97625e+04    1.97771e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.51841e+04   -2.48039e+02    9.46049e+03    2.26433e-04
+
+           Step           Time
+            244      244.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.23801e+02    3.89333e+03   -1.54881e+03   -8.98253e+04    1.96865e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.51883e+04   -2.48039e+02    9.47673e+03    1.41061e-04
+
+           Step           Time
+            245      245.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.62735e+02    3.91073e+03   -1.54881e+03   -8.99172e+04    1.98178e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.52108e+04   -2.48039e+02    9.48202e+03    7.70482e-04
+
+           Step           Time
+            246      246.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    3.29997e+02    3.92213e+03   -1.54881e+03   -8.99456e+04    1.96760e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.52747e+04   -2.48039e+02    9.48954e+03    2.83299e-04
+
+           Step           Time
+            247      247.00000
+
+           Step           Time
+            248      248.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.89607e+02    3.92910e+03   -1.54881e+03   -9.00224e+04    1.97575e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.53768e+04   -2.48039e+02    9.48802e+03    2.90614e-04
+
+           Step           Time
+            249      249.00000
+
+           Step           Time
+            250      250.00000
+
+   Energies (kJ/mol)
+          Angle        LJ (SR)  Disper. corr.   Coulomb (SR)   Coul. recip.
+    2.61131e+02    3.93855e+03   -1.54881e+03   -9.00572e+04    1.96972e+03
+      Potential Pres. DC (bar) Pressure (bar)   Constr. rmsd
+   -8.54366e+04   -2.48039e+02    9.49279e+03    2.07783e-05
+
+
+Steepest Descents converged to Fmax < 500 in 251 steps
+Potential Energy  = -8.5436562e+04
+Maximum force     =  4.7325439e+02 on atom 5805
+Norm of force     =  2.9709240e+01
+
+    D O M A I N   D E C O M P O S I T I O N   S T A T I S T I C S
+
+ av. #atoms communicated per step for force:  2 x 13080.1
+
+Finished mdrun on rank 0 Sun Dec  6 23:49:24 2026
+

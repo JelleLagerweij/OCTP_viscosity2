@@ -1,51 +1,58 @@
+; Equimolar methanol-water: SPC/E water + TraPPE-UA methanol (Lorentz-Berthelot mixing).
+; Same parameters as the LAMMPS forcefield.data of the methanol_water/lammps_* runs.
 [ defaults ]
 ; nbfunc  comb-rule  gen-pairs  fudgeLJ  fudgeQQ
-1         2          yes        0.5      0.8333
+  1        2          no         1.0      1.0
 
 [ atomtypes ]
-; name  at.num   mass      charge   ptype   sigma      epsilon
-OW      8        15.99940  -0.8476  A       0.316557   0.650194
-HW      1         1.00800   0.4238  A       0.000000   0.000000
-NA     11        22.98977   1.0000  A       0.258400   0.418400
-CL     17        35.45300  -1.0000  A       0.440100   0.418400
+; name    at.num  mass     charge  ptype  sigma    epsilon
+  OW_SPCE  8      15.999   0.0     A      0.3166   0.64998440
+  HW_SPCE  1       1.008   0.0     A      0.0      0.0
+  CH3      6      15.035   0.0     A      0.375    0.81483400
+  OM       8      15.999   0.0     A      0.302    0.77324504
+  HM       1       1.008   0.0     A      0.0      0.0
 
 [ moleculetype ]
 ; name  nrexcl
-SOL     2
+  SOL   2
 
 [ atoms ]
-; nr  type  resnr  residue  atom  cgnr   charge     mass
-1     OW    1      SOL      OW    1     -0.8476     15.99940
-2     HW    1      SOL      HW1   1      0.4238      1.00800
-3     HW    1      SOL      HW2   1      0.4238      1.00800
+; nr  type     resnr  res  atom  cgnr  charge   mass
+  1   OW_SPCE  1      SOL  OW    1     -0.8476  15.999
+  2   HW_SPCE  1      SOL  HW1   1      0.4238   1.008
+  3   HW_SPCE  1      SOL  HW2   1      0.4238   1.008
 
 [ settles ]
 ; OW  funct  doh   dhh
-1     1      0.1   0.16330
+  1   1      0.1   0.16329809
 
 [ exclusions ]
-1  2  3
-2  1  3
-3  1  2
+1 2 3
+2 1 3
+3 1 2
 
 [ moleculetype ]
 ; name  nrexcl
-NA      1
+  MET   2
 
 [ atoms ]
-1     NA    1      NA       NA    1      1.0000     22.98977
+; nr  type  resnr  res  atom  cgnr  charge   mass
+  1   CH3   1      MET  C     1      0.265   15.035
+  2   OM    1      MET  OM    1     -0.700   15.999
+  3   HM    1      MET  HM    1      0.435    1.008
 
-[ moleculetype ]
-; name  nrexcl
-CL      1
+[ constraints ]
+; i  j  funct  length (nm)
+  1  2  1      0.143
+  2  3  1      0.0945
 
-[ atoms ]
-1     CL    1      CL       CL    1     -1.0000     35.45300
+[ angles ]
+; i  j  k  funct  theta0  k (kJ/mol/rad^2) = 2 * 55 kcal/mol/rad^2
+  1  2  3  1      108.5   460.240
 
 [ system ]
-Aqueous NaCl Electrolyte (SPC/E + Joung-Cheatham-like ions)
+Equimolar methanol-water: 1000 SPC/E + 1000 TraPPE-UA methanol
 
 [ molecules ]
-SOL    384
-NA      12
-CL      12
+SOL  1000
+MET  1000

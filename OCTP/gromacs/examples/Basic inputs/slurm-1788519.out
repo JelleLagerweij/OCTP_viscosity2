@@ -1,0 +1,2476 @@
+Node: c153  partition: parallel-16  model name	: Intel(R) Xeon(R) CPU E5-2650 v2 @ 2.60GHz
+                    :-) GROMACS - gmx grompp, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi grompp -f em.mdp -c conf.gro -p topol.top -o em.tpr -maxwarn 0
+
+
+NOTE 1 [file em.mdp]:
+  With Verlet lists and no buffer tolerance, the optimal nstlist is >= 10,
+  with GPUs >= 20. Note that with the Verlet scheme, nstlist has no effect
+  on the accuracy of your simulation.
+
+
+NOTE 2 [file em.mdp]:
+  verlet-buffer-pressure-tolerance is ignored when verlet-buffer-tolerance
+  < 0
+
+Number of degrees of freedom in T-Coupling group rest is 12997.00
+The integrator does not provide a ensemble temperature, there is no system ensemble temperature
+
+NOTE 3 [file em.mdp]:
+  The optimal PME mesh load for parallel simulations is below 0.5
+  and for highly parallel simulations between 0.25 and 0.33,
+  for higher performance, increase the cut-off and the PME grid spacing.
+
+
+
+There were 3 NOTEs
+
+GROMACS reminds you: "It's Unacceptable That Chocolate Makes You Fat" (MI 3)
+
+Setting the LD random seed to 187425384
+
+Generated 15 of the 15 non-bonded parameter combinations
+
+Excluding 2 bonded neighbours molecule type 'SOL'
+
+Excluding 2 bonded neighbours molecule type 'MET'
+Analysing residue names:
+There are:  1000      Water residues
+There are:  1000    Protein residues
+Analysing Protein...
+
+The largest distance between excluded atoms is 0.196 nm between atom 3613 and 3615
+Calculating fourier grid dimensions for X Y Z
+Using a fourier grid of 60x60x60, spacing 0.078 0.078 0.078
+
+Estimate for the relative computational load of the PME mesh part: 0.54
+
+This run will generate roughly 1 Mb of data
+                    :-) GROMACS - gmx mdrun, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi mdrun -deffnm em -ntomp 1 -cpi em.cpt
+
+Reading file em.tpr, VERSION 2028.0-dev (single precision)
+Using 8 MPI processes
+Using 1 OpenMP thread per MPI process
+
+
+NOTE: The number of threads is not equal to the number of (logical) cpus
+      and the -pin option is set to auto: will not pin threads to cpus.
+      This can lead to significant performance degradation.
+      Consider using -pin on (and -pinoffset in case you run multiple jobs).
+
+Steepest Descents:
+   Tolerance (Fmax)   =  5.00000e+02
+   Number of steps    =        10000
+
+Step 24, time 0.024 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 24, time 0.024 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002417, max 0.034709 (between atoms 4217 and 4218)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4216   4217   30.4    0.1429   0.1405      0.1430
+rms 0.001339, max 0.015275 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   37.3    0.0934   0.0959      0.0945
+
+Step 25, time 0.025 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 25, time 0.025 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006813, max 0.090575 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   39.7    0.0959   0.0859      0.0945
+rms 0.001348, max 0.020222 (between atoms 4217 and 4218)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4216   4217   34.7    0.1405   0.1420      0.1430
+
+Step 26, time 0.026 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 26, time 0.026 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001862, max 0.027429 (between atoms 4450 and 4451)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   49.4    0.0859   0.0943      0.0945
+rms 0.005296, max 0.068540 (between atoms 4217 and 4218)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5851   5852   32.7    0.1428   0.1442      0.1430
+   4216   4217   46.3    0.1420   0.1375      0.1430
+
+Step 27, time 0.027 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.018458, max 0.278314 (between atoms 5852 and 5853)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+
+Step 27, time 0.027 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.007484, max 0.100834 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   50.5    0.0943   0.0850      0.0945
+   5851   5852   89.3    0.1442   0.1290      0.1430
+   5852   5853   87.9    0.0975   0.0682      0.0945
+
+Step 28, time 0.028 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006519, max 0.096973 (between atoms 4217 and 4218)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5852   5853   57.9    0.0682   0.0938      0.0945
+   4216   4217   64.1    0.1438   0.1381      0.1430
+
+Step 29, time 0.029 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.023895, max 0.381081 (between atoms 4217 and 4218)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5851   5852   35.8    0.1408   0.1432      0.1430
+   3563   3564   30.4    0.0945   0.0946      0.0945
+   4216   4217   83.3    0.1381   0.1408      0.1430
+   5810   5811   64.1    0.0945   0.0969      0.0945
+
+Step 31, time 0.031 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 31, time 0.031 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000792, max 0.009777 (between atoms 4450 and 4451)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4450   4451   41.7    0.1430   0.1416      0.1430
+rms 0.001480, max 0.014891 (between atoms 5851 and 5852)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5852   5853   34.1    0.0943   0.0954      0.0945
+
+Step 32, time 0.032 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 32, time 0.032 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.008159, max 0.122529 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4450   4451   59.6    0.1416   0.1422      0.1430
+
+step 32: One or more water molecules can not be settled.
+Check for bad contacts and/or reduce the timestep if appropriate.
+rms 0.003526, max 0.051682 (between atoms 5852 and 5853)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5852   5853   42.4    0.0954   0.0896      0.0945
+Wrote pdb files with previous and current coordinates
+
+Step 34, time 0.034 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 34, time 0.034 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.014145, max 0.147603 (between atoms 4450 and 4451)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4373   4374   90.0    0.0945   0.1015      0.0945
+   5381   5382   30.4    0.0945   0.0934      0.0945
+   4451   4452   73.7    0.0953   0.1068      0.0945
+   4450   4451   44.3    0.1429   0.1641      0.1430
+
+step 34: One or more water molecules can not be settled.
+Check for bad contacts and/or reduce the timestep if appropriate.
+
+Step 34, time 0.034 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000621, max 0.006641 (between atoms 4856 and 4857)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3710   3711   34.7    0.0945   0.0945      0.0945
+
+Step 34, time 0.034 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000700, max 0.005298 (between atoms 4837 and 4838)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4838   4839   34.5    0.0945   0.0942      0.0945
+rms 0.005696, max 0.082867 (between atoms 5852 and 5853)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5852   5853   41.8    0.0940   0.1023      0.0945
+   5851   5852   37.3    0.1426   0.1479      0.1430
+   4103   4104   35.5    0.0945   0.0945      0.0945
+Wrote pdb files with previous and current coordinates
+
+Step 35, time 0.035 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001346, max 0.014512 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4373   4374   30.6    0.0945   0.0951      0.0945
+
+Step 36, time 0.036 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006705, max 0.090333 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   47.7    0.0959   0.0860      0.0945
+
+Step 37, time 0.037 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001849, max 0.027788 (between atoms 4450 and 4451)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   45.7    0.0860   0.0946      0.0945
+
+Step 38, time 0.038 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.013500, max 0.151455 (between atoms 4450 and 4451)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   89.8    0.0946   0.0817      0.0945
+
+Step 39, time 0.039 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006698, max 0.095072 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   84.1    0.0817   0.0855      0.0945
+
+Step 40, time 0.04 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.024994, max 0.301242 (between atoms 4450 and 4451)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4451   4452   89.9    0.0855   0.1157      0.0945
+   4450   4451   50.4    0.1477   0.0999      0.1430
+
+Step 41, time 0.041 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 41, time 0.041 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.012096, max 0.191142 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4345   4346   33.0    0.1439   0.1157      0.1430
+   4346   4347   89.8    0.0953   0.0990      0.0945
+rms 0.001279, max 0.017254 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4450   4451   50.0    0.0999   0.1442      0.1430
+   4451   4452   56.7    0.1157   0.0961      0.0945
+
+Step 42, time 0.042 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 42, time 0.042 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.007482, max 0.098371 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5381   5382   58.1    0.0944   0.0969      0.0945
+   4451   4452   77.3    0.0961   0.0852      0.0945
+rms 0.030189, max 0.474400 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   90.3    0.0990   0.1393      0.0945
+   4345   4346   54.5    0.1157   0.1519      0.1430
+   5846   5847   55.2    0.0950   0.0846      0.0945
+
+Step 43, time 0.043 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 43, time 0.043 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.012243, max 0.160252 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4345   4346   88.9    0.1519   0.1659      0.1430
+   4346   4347   87.5    0.1393   0.0846      0.0945
+   5846   5847   59.8    0.0846   0.0903      0.0945
+
+Step 43, time 0.043 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.054247, max 0.626602 (between atoms 5381 and 5382)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5380   5381   88.7    0.1488   0.1313      0.1430
+   5381   5382   88.3    0.0969   0.1537      0.0945
+   4450   4451   49.8    0.1467   0.1687      0.1430
+   4451   4452   90.0    0.0852   0.1402      0.0945
+rms 0.001093, max 0.013609 (between atoms 3247 and 3248)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3247   3248   54.5    0.1429   0.1411      0.1430
+Wrote pdb files with previous and current coordinates
+
+Step 44, time 0.044 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003167, max 0.035165 (between atoms 5381 and 5382)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5381   5382   62.4    0.0969   0.0912      0.0945
+   4451   4452   47.6    0.0852   0.0938      0.0945
+
+Step 44, time 0.044 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003457, max 0.048855 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4345   4346   38.3    0.1519   0.1390      0.1430
+   4346   4347   33.1    0.1393   0.0899      0.0945
+
+Step 45, time 0.045 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 45, time 0.045 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002631, max 0.033514 (between atoms 4451 and 4452)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5381   5382   33.6    0.0912   0.0957      0.0945
+   4451   4452   46.2    0.0938   0.0913      0.0945
+rms 0.006729, max 0.111945 (between atoms 3248 and 3249)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3248   3249   37.9    0.0943   0.1051      0.0945
+   3247   3248   45.1    0.1428   0.1452      0.1430
+
+Step 46, time 0.046 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 46, time 0.046 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.008026, max 0.112455 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   56.6    0.0950   0.0839      0.0945
+
+Step 46, time 0.046 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.015441, max 0.201377 (between atoms 5381 and 5382)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5381   5382   89.9    0.0957   0.0755      0.0945
+   4451   4452   53.6    0.0913   0.0951      0.0945
+   3940   3941   33.1    0.1431   0.1424      0.1430
+rms 0.039118, max 0.515004 (between atoms 3086 and 3087)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3085   3086   89.9    0.1434   0.1070      0.1430
+   3248   3249   88.8    0.1051   0.1231      0.0945
+   3247   3248   89.2    0.1452   0.1278      0.1430
+
+Step 47, time 0.047 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001411, max 0.018668 (between atoms 5381 and 5382)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+Wrote pdb files with previous and current coordinates
+
+Step 47, time 0.047 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.009430, max 0.136126 (between atoms 3248 and 3249)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3248   3249   61.8    0.1051   0.0816      0.0945
+
+Step 48, time 0.048 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004612, max 0.068591 (between atoms 3247 and 3248)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3086   3087   32.1    0.0905   0.0952      0.0945
+   3248   3249   66.8    0.0816   0.0913      0.0945
+
+Step 49, time 0.049 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.011162, max 0.147246 (between atoms 3247 and 3248)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3248   3249   89.3    0.0913   0.1052      0.0945
+   3247   3248   42.6    0.1528   0.1219      0.1430
+
+Step 50, time 0.05 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006998, max 0.084359 (between atoms 3247 and 3248)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3248   3249   90.1    0.1052   0.1021      0.0945
+   3247   3248   43.4    0.1219   0.1551      0.1430
+
+Step 51, time 0.051 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 51, time 0.051 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002237, max 0.028909 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   30.7    0.0948   0.0918      0.0945
+rms 0.029318, max 0.449979 (between atoms 3248 and 3249)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3086   3087   50.8    0.0953   0.0839      0.0945
+   3248   3249   88.7    0.1021   0.1370      0.0945
+   3247   3248   89.0    0.1551   0.1209      0.1430
+
+Step 52, time 0.052 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 52, time 0.052 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.017059, max 0.200349 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4345   4346   41.0    0.1408   0.1681      0.1430
+   4346   4347   90.0    0.0918   0.1134      0.0945
+   5846   5847   64.2    0.0932   0.0966      0.0945
+
+Step 52, time 0.052 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001519, max 0.016425 (between atoms 5381 and 5382)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5381   5382   34.2    0.0941   0.0961      0.0945
+rms 0.050516, max 0.715363 (between atoms 3086 and 3087)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3086   3087   90.0    0.0839   0.1621      0.0945
+   3085   3086   46.8    0.1346   0.1696      0.1430
+   3247   3248   90.9    0.1209   0.1904      0.1430
+   3248   3249   90.1    0.1370   0.1171      0.0945
+   5207   5208   36.3    0.0945   0.0915      0.0945
+Wrote pdb files with previous and current coordinates
+
+Step 53, time 0.053 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 53, time 0.053 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001028, max 0.014561 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   36.1    0.0918   0.0949      0.0945
+rms 0.003462, max 0.044442 (between atoms 3085 and 3086)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3086   3087   56.0    0.0839   0.0925      0.0945
+   3247   3248   42.8    0.1209   0.1421      0.1430
+   3248   3249   30.8    0.1370   0.0973      0.0945
+
+Step 54, time 0.054 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.015827, max 0.252874 (between atoms 3085 and 3086)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3086   3087   89.7    0.0925   0.1014      0.0945
+   3085   3086   45.4    0.1494   0.1068      0.1430
+   5207   5208   41.8    0.0941   0.0961      0.0945
+
+Step 54, time 0.054 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.010499, max 0.118963 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   90.0    0.0949   0.0836      0.0945
+   5846   5847   36.8    0.0948   0.0910      0.0945
+
+Step 55, time 0.055 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004774, max 0.071480 (between atoms 3086 and 3087)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3086   3087   43.1    0.0925   0.0877      0.0945
+
+Step 55, time 0.055 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001680, max 0.023992 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   31.3    0.0949   0.0922      0.0945
+
+Step 56, time 0.056 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001743, max 0.027817 (between atoms 3085 and 3086)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3086   3087   45.9    0.0877   0.0947      0.0945
+
+Step 56, time 0.056 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001131, max 0.015357 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   35.7    0.0922   0.0954      0.0945
+
+Step 57, time 0.057 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.014268, max 0.199360 (between atoms 3086 and 3087)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+
+Step 57, time 0.057 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+   3086   3087   89.8    0.0947   0.0757      0.0945
+rms 0.011899, max 0.151757 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.9    0.0954   0.0802      0.0945
+
+Step 58, time 0.058 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 58, time 0.058 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001583, max 0.023218 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   30.4    0.0954   0.0923      0.0945
+rms 0.001506, max 0.022651 (between atoms 3086 and 3087)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+
+Step 59, time 0.059 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001092, max 0.012740 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   32.8    0.0923   0.0957      0.0945
+
+Step 60, time 0.06 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004790, max 0.070635 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   46.0    0.0957   0.0878      0.0945
+
+Step 61, time 0.061 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001879, max 0.030324 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   47.9    0.0878   0.0948      0.0945
+
+Step 62, time 0.062 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.010979, max 0.137733 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.7    0.0948   0.0815      0.0945
+
+Step 63, time 0.063 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002684, max 0.041391 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.9    0.0815   0.0932      0.0945
+
+Step 64, time 0.064 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.020719, max 0.254273 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4345   4346   42.5    0.1489   0.1114      0.1430
+   4346   4347   89.7    0.0932   0.1185      0.0945
+
+Step 65, time 0.065 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.005483, max 0.081148 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   49.6    0.0932   0.0868      0.0945
+
+Step 66, time 0.066 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001927, max 0.030802 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   46.7    0.0868   0.0950      0.0945
+
+Step 67, time 0.067 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.009875, max 0.127841 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.8    0.0950   0.0853      0.0945
+
+Step 68, time 0.068 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002669, max 0.043045 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.9    0.0853   0.0940      0.0945
+
+Step 69, time 0.069 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.023386, max 0.287533 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4345   4346   46.4    0.1492   0.1075      0.1430
+   4346   4347   89.7    0.0940   0.1217      0.0945
+
+Step 70, time 0.07 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006549, max 0.096667 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   53.0    0.0940   0.0854      0.0945
+
+Step 71, time 0.071 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001928, max 0.030567 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   48.8    0.0854   0.0939      0.0945
+
+Step 72, time 0.072 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.009616, max 0.149333 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.8    0.0939   0.0902      0.0945
+
+Step 73, time 0.073 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002420, max 0.037941 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.8    0.0902   0.0955      0.0945
+
+Step 74, time 0.074 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.026818, max 0.322290 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4345   4346   52.5    0.1484   0.1011      0.1430
+   4346   4347   89.8    0.0955   0.1250      0.0945
+
+Step 75, time 0.075 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.008417, max 0.123604 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   59.0    0.0955   0.0828      0.0945
+
+Step 76, time 0.076 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002432, max 0.028381 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   51.8    0.0828   0.0918      0.0945
+
+Step 77, time 0.077 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.011409, max 0.178880 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.9    0.0918   0.0991      0.0945
+
+Step 78, time 0.078 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003202, max 0.046963 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   89.7    0.0991   0.0989      0.0945
+
+Step 79, time 0.079 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.039282, max 0.393019 (between atoms 4345 and 4346)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4345   4346   75.7    0.1455   0.0868      0.1430
+   4346   4347   89.8    0.0989   0.1215      0.0945
+   5845   5846   43.7    0.1421   0.1716      0.1430
+   5846   5847   90.0    0.0933   0.1287      0.0945
+
+step 80: One or more water molecules can not be settled.
+Check for bad contacts and/or reduce the timestep if appropriate.
+Wrote pdb files with previous and current coordinates
+
+Step 82, time 0.082 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.013874, max 0.225164 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   90.0    0.0945   0.1158      0.0945
+
+Step 83, time 0.083 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.012024, max 0.132448 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   90.0    0.1158   0.0906      0.0945
+   3671   3672   53.5    0.0945   0.0949      0.0945
+   5846   5847   90.0    0.0922   0.1061      0.0945
+   5845   5846   31.6    0.1413   0.1619      0.1430
+
+step 83: One or more water molecules can not be settled.
+Check for bad contacts and/or reduce the timestep if appropriate.
+Wrote pdb files with previous and current coordinates
+
+Step 84, time 0.084 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000750, max 0.007460 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   30.3    0.1158   0.0939      0.0945
+   5846   5847   32.2    0.0922   0.0951      0.0945
+
+Step 85, time 0.085 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.009332, max 0.137802 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   61.1    0.0951   0.0815      0.0945
+
+Step 86, time 0.086 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004407, max 0.054698 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   64.9    0.0815   0.0893      0.0945
+
+Step 87, time 0.087 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.010151, max 0.165772 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   89.7    0.0893   0.0955      0.0945
+   5845   5846   31.6    0.1496   0.1193      0.1430
+
+Step 88, time 0.088 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002822, max 0.041831 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   37.0    0.0893   0.0905      0.0945
+
+Step 89, time 0.089 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001787, max 0.025303 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   44.2    0.0905   0.0959      0.0945
+
+Step 90, time 0.09 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.007920, max 0.118020 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   60.8    0.0959   0.0833      0.0945
+
+Step 91, time 0.091 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004725, max 0.066135 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   69.3    0.0833   0.0907      0.0945
+
+Step 92, time 0.092 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.009241, max 0.107287 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   89.3    0.0907   0.1046      0.0945
+   5845   5846   39.0    0.1525   0.1277      0.1430
+
+Step 93, time 0.093 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001805, max 0.027541 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   38.1    0.0907   0.0919      0.0945
+
+Step 94, time 0.094 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002582, max 0.030705 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   49.1    0.0919   0.0972      0.0945
+
+Step 95, time 0.095 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003673, max 0.056708 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   65.6    0.0972   0.0891      0.0945
+
+Step 96, time 0.096 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.007337, max 0.118253 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   82.5    0.0891   0.0925      0.0945
+   5845   5846   31.7    0.1401   0.1599      0.1430
+
+Step 97, time 0.097 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.015897, max 0.256468 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   89.1    0.0925   0.1187      0.0945
+   5845   5846   43.8    0.1599   0.1367      0.1430
+
+Step 98, time 0.098 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.011025, max 0.139670 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   90.1    0.1187   0.1054      0.0945
+   5845   5846   47.8    0.1367   0.1630      0.1430
+
+Step 99, time 0.099 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.036841, max 0.599104 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   88.3    0.1054   0.1511      0.0945
+   5845   5846   88.8    0.1630   0.1306      0.1430
+Wrote pdb files with previous and current coordinates
+
+Step 100, time 0.1 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.005382, max 0.082760 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   67.7    0.1054   0.0867      0.0945
+
+Step 101, time 0.101 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.005830, max 0.092807 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   74.0    0.0867   0.0923      0.0945
+
+Step 102, time 0.102 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.020777, max 0.339743 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   89.1    0.0923   0.1266      0.0945
+   5845   5846   48.0    0.1563   0.1382      0.1430
+
+Step 103, time 0.103 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.011547, max 0.142471 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5845   5846   53.7    0.1382   0.1634      0.1430
+   5846   5847   90.2    0.1266   0.1063      0.0945
+
+Step 104, time 0.104 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.059441, max 0.966330 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   88.4    0.1063   0.1858      0.0945
+   5845   5846   88.8    0.1634   0.1633      0.1430
+Wrote pdb files with previous and current coordinates
+
+Step 105, time 0.105 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000930, max 0.012772 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   82.7    0.1063   0.0937      0.0945
+   5845   5846   34.3    0.1634   0.1448      0.1430
+
+Step 106, time 0.106 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.008255, max 0.128634 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   90.0    0.0937   0.0986      0.0945
+   5845   5846   32.4    0.1448   0.1614      0.1430
+
+Step 107, time 0.107 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.021833, max 0.355880 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   88.9    0.0986   0.1281      0.0945
+   5845   5846   52.8    0.1614   0.1365      0.1430
+
+Step 108, time 0.108 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000918, max 0.014891 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   44.7    0.0986   0.0931      0.0945
+
+step 109: One or more water molecules can not be settled.
+Check for bad contacts and/or reduce the timestep if appropriate.
+Wrote pdb files with previous and current coordinates
+
+Step 111, time 0.111 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002441, max 0.034720 (between atoms 5846 and 5847)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   33.3    0.0946   0.0912      0.0945
+
+Step 112, time 0.112 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000644, max 0.009275 (between atoms 5845 and 5846)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5846   5847   31.5    0.0912   0.0946      0.0945
+
+Step 113, time 0.113 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004955, max 0.059906 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   34.3    0.0942   0.0962      0.0945
+   4379   4380   46.6    0.0947   0.0888      0.0945
+   5846   5847   33.0    0.0946   0.0915      0.0945
+
+Step 116, time 0.116 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001934, max 0.026785 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   32.8    0.0948   0.0920      0.0945
+
+Step 117, time 0.117 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001667, max 0.021217 (between atoms 4346 and 4347)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   35.1    0.0920   0.0946      0.0945
+
+Step 118, time 0.118 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.007274, max 0.101712 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4346   4347   42.9    0.0925   0.0961      0.0945
+   4379   4380   54.6    0.0946   0.0849      0.0945
+   5900   5901   30.8    0.0941   0.0953      0.0945
+
+Step 121, time 0.121 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002647, max 0.038592 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   36.3    0.0949   0.0909      0.0945
+
+Step 122, time 0.122 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000928, max 0.013508 (between atoms 4378 and 4379)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   36.5    0.0909   0.0946      0.0945
+
+Step 123, time 0.123 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.009183, max 0.134109 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   61.6    0.0946   0.0818      0.0945
+   5900   5901   30.7    0.0940   0.0952      0.0945
+
+Step 126, time 0.126 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003197, max 0.046891 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   38.8    0.0950   0.0901      0.0945
+
+Step 127, time 0.127 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000909, max 0.014610 (between atoms 4378 and 4379)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   37.8    0.0901   0.0945      0.0945
+
+Step 128, time 0.128 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.010908, max 0.159901 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   68.1    0.0945   0.0794      0.0945
+
+Step 131, time 0.131 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003603, max 0.052857 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   40.5    0.0950   0.0895      0.0945
+
+Step 132, time 0.132 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000974, max 0.015655 (between atoms 4378 and 4379)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   39.2    0.0895   0.0943      0.0945
+
+Step 133, time 0.133 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002350, max 0.028296 (between atoms 5207 and 5208)
+
+Step 133, time 0.133 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   36.9    0.0939   0.0958      0.0945
+   5207   5208   33.5    0.0947   0.0918      0.0945
+rms 0.012624, max 0.184951 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   75.9    0.0943   0.0770      0.0945
+
+Step 136, time 0.136 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003954, max 0.057912 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   42.1    0.0950   0.0890      0.0945
+
+Step 137, time 0.137 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001664, max 0.023434 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+
+Step 137, time 0.137 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+   3119   3120   30.3    0.0949   0.0923      0.0945
+rms 0.001114, max 0.016815 (between atoms 4378 and 4379)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   40.7    0.0890   0.0940      0.0945
+
+Step 138, time 0.138 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+
+Step 138, time 0.138 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.007218, max 0.105008 (between atoms 4379 and 4380)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   4379   4380   54.7    0.0940   0.0846      0.0945
+rms 0.004299, max 0.049554 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   51.2    0.0923   0.0960      0.0945
+   5207   5208   40.9    0.0948   0.0898      0.0945
+
+Step 145, time 0.145 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002581, max 0.037812 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   35.7    0.0949   0.0909      0.0945
+
+Step 146, time 0.146 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000883, max 0.012412 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   34.6    0.0909   0.0947      0.0945
+
+Step 147, time 0.147 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.008423, max 0.122935 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   58.7    0.0947   0.0829      0.0945
+   5207   5208   33.5    0.0939   0.0954      0.0945
+
+Step 150, time 0.15 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002976, max 0.043701 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   37.5    0.0950   0.0904      0.0945
+
+Step 151, time 0.151 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000922, max 0.013349 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   35.8    0.0904   0.0946      0.0945
+
+Step 152, time 0.152 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.009654, max 0.140848 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   63.3    0.0946   0.0812      0.0945
+   5207   5208   34.9    0.0939   0.0955      0.0945
+
+Step 155, time 0.155 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003312, max 0.048534 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   39.1    0.0950   0.0899      0.0945
+
+Step 156, time 0.156 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001128, max 0.014232 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   37.0    0.0899   0.0945      0.0945
+
+Step 157, time 0.157 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.010867, max 0.156571 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   67.9    0.0945   0.0797      0.0945
+   5207   5208   43.4    0.0936   0.0960      0.0945
+   3908   3909   33.1    0.0941   0.0954      0.0945
+
+Step 160, time 0.16 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003620, max 0.052533 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   40.5    0.0949   0.0895      0.0945
+
+Step 163, time 0.163 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001335, max 0.019651 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+
+Step 165, time 0.165 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004099, max 0.060517 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   42.2    0.0951   0.0888      0.0945
+
+Step 166, time 0.166 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001079, max 0.017510 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   40.2    0.0888   0.0943      0.0945
+
+Step 167, time 0.167 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.013621, max 0.189393 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   90.0    0.0943   0.0766      0.0945
+
+Step 168, time 0.168 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001433, max 0.021021 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+
+Step 170, time 0.17 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004807, max 0.070702 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   45.2    0.0950   0.0878      0.0945
+
+Step 173, time 0.173 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001624, max 0.023970 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   30.1    0.0949   0.0922      0.0945
+
+Step 174, time 0.174 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000719, max 0.009903 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   31.1    0.0922   0.0951      0.0945
+
+Step 175, time 0.175 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.005071, max 0.074797 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   45.8    0.0951   0.0874      0.0945
+
+Step 176, time 0.176 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001346, max 0.020893 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   43.5    0.0874   0.0939      0.0945
+
+Step 177, time 0.177 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.011315, max 0.138854 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   89.9    0.0939   0.0828      0.0945
+
+Step 178, time 0.178 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001851, max 0.027118 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   31.5    0.0939   0.0919      0.0945
+
+Step 179, time 0.179 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000708, max 0.010055 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   31.5    0.0919   0.0950      0.0945
+
+Step 180, time 0.18 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006144, max 0.090139 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   50.0    0.0950   0.0860      0.0945
+
+Step 183, time 0.183 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002033, max 0.029915 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   32.5    0.0950   0.0917      0.0945
+
+Step 184, time 0.184 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000799, max 0.011591 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   33.2    0.0917   0.0951      0.0945
+
+Step 185, time 0.185 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006540, max 0.096475 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   51.1    0.0951   0.0854      0.0945
+
+Step 188, time 0.188 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002071, max 0.030682 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   32.7    0.0951   0.0916      0.0945
+
+Step 189, time 0.189 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001062, max 0.014497 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   35.5    0.0916   0.0954      0.0945
+
+Step 190, time 0.19 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006287, max 0.093581 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   50.7    0.0954   0.0857      0.0945
+
+Step 191, time 0.191 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002000, max 0.031150 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   50.4    0.0857   0.0935      0.0945
+
+Step 192, time 0.192 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.010121, max 0.147212 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   89.8    0.0935   0.0871      0.0945
+
+Step 193, time 0.193 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002152, max 0.032005 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   33.3    0.0935   0.0915      0.0945
+
+Step 194, time 0.194 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001292, max 0.016829 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   36.9    0.0915   0.0957      0.0945
+
+Step 195, time 0.195 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006442, max 0.096352 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   52.4    0.0957   0.0854      0.0945
+
+Step 196, time 0.196 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002328, max 0.037181 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   53.2    0.0854   0.0936      0.0945
+
+Step 197, time 0.197 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.009151, max 0.140014 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   89.7    0.0936   0.0892      0.0945
+
+Step 198, time 0.198 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002077, max 0.031142 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   33.8    0.0936   0.0916      0.0945
+
+Step 199, time 0.199 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001808, max 0.021513 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   39.5    0.0916   0.0965      0.0945
+
+Step 200, time 0.2 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.005339, max 0.080702 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   53.1    0.0965   0.0869      0.0945
+
+Step 201, time 0.201 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003199, max 0.052532 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   58.4    0.0869   0.0950      0.0945
+
+Step 203, time 0.203 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002019, max 0.028452 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   35.5    0.0946   0.0918      0.0945
+
+Step 204, time 0.204 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000867, max 0.012672 (between atoms 3118 and 3119)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   36.5    0.0918   0.0940      0.0945
+
+Step 205, time 0.205 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.007955, max 0.095137 (between atoms 3119 and 3120)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   3119   3120   55.5    0.0940   0.0855      0.0945
+   5207   5208   56.6    0.0942   0.0988      0.0945
+
+Step 207, time 0.207 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001994, max 0.029283 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   32.9    0.0950   0.0917      0.0945
+
+Step 208, time 0.208 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000883, max 0.012448 (between atoms 5206 and 5207)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   34.8    0.0917   0.0952      0.0945
+
+Step 209, time 0.209 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006232, max 0.092526 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   51.3    0.0952   0.0858      0.0945
+
+Step 212, time 0.212 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002038, max 0.030374 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   33.2    0.0951   0.0916      0.0945
+
+Step 213, time 0.213 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001098, max 0.014828 (between atoms 5206 and 5207)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   36.5    0.0916   0.0955      0.0945
+
+Step 214, time 0.214 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.006125, max 0.091772 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   51.8    0.0955   0.0858      0.0945
+
+Step 215, time 0.215 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002218, max 0.034441 (between atoms 5206 and 5207)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   53.2    0.0858   0.0933      0.0945
+
+Step 216, time 0.216 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.008658, max 0.130357 (between atoms 5206 and 5207)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   89.7    0.0933   0.0890      0.0945
+
+Step 217, time 0.217 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001955, max 0.029377 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   33.5    0.0933   0.0917      0.0945
+
+Step 218, time 0.218 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001470, max 0.017695 (between atoms 5206 and 5207)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   37.4    0.0917   0.0961      0.0945
+
+Step 222, time 0.222 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002631, max 0.038166 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   37.8    0.0948   0.0909      0.0945
+
+Step 227, time 0.227 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003149, max 0.045216 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   39.9    0.0948   0.0902      0.0945
+
+Step 232, time 0.232 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.003734, max 0.053411 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   42.2    0.0948   0.0895      0.0945
+
+Step 235, time 0.235 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001372, max 0.019667 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+
+Step 237, time 0.237 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.004436, max 0.062251 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   44.6    0.0948   0.0886      0.0945
+
+Step 240, time 0.24 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.001647, max 0.022647 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   30.5    0.0948   0.0924      0.0945
+
+Step 241, time 0.241 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000637, max 0.008199 (between atoms 5206 and 5207)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   30.7    0.0924   0.0948      0.0945
+
+Step 242, time 0.242 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.005415, max 0.071572 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5804   5805   35.2    0.0948   0.0913      0.0945
+   5207   5208   47.1    0.0948   0.0877      0.0945
+
+Step 245, time 0.245 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.002081, max 0.025774 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   31.9    0.0949   0.0921      0.0945
+
+Step 246, time 0.246 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.000764, max 0.008970 (between atoms 5206 and 5207)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5207   5208   31.9    0.0921   0.0948      0.0945
+
+Step 247, time 0.247 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+rms 0.007040, max 0.081539 (between atoms 5207 and 5208)
+bonds that rotated more than 30 degrees:
+ atom 1 atom 2  angle  previous, current, constraint length
+   5804   5805   43.8    0.0949   0.0885      0.0945
+   5207   5208   49.8    0.0948   0.0868      0.0945
+
+writing lowest energy coordinates.
+
+Steepest Descents converged to Fmax < 500 in 251 steps
+Potential Energy  = -8.5436562e+04
+Maximum force     =  4.7325439e+02 on atom 5805
+Norm of force     =  2.9709240e+01
+
+GROMACS reminds you: "You Dirty Switch, You're On Again" (The Breeders)
+
+                    :-) GROMACS - gmx grompp, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi grompp -f npt_equi.mdp -c em.gro -p topol.top -o npt_equi.tpr -maxwarn 0
+
+
+NOTE 1 [file npt_equi.mdp]:
+  With Verlet lists and no buffer tolerance, the optimal nstlist is >= 10,
+  with GPUs >= 20. Note that with the Verlet scheme, nstlist has no effect
+  on the accuracy of your simulation.
+
+
+NOTE 2 [file npt_equi.mdp]:
+  verlet-buffer-pressure-tolerance is ignored when verlet-buffer-tolerance
+  < 0
+
+Number of degrees of freedom in T-Coupling group System is 12997.00
+
+NOTE 3 [file npt_equi.mdp]:
+  The optimal PME mesh load for parallel simulations is below 0.5
+  and for highly parallel simulations between 0.25 and 0.33,
+  for higher performance, increase the cut-off and the PME grid spacing.
+
+
+
+There were 3 NOTEs
+
+GROMACS reminds you: "You Dirty Switch, You're On Again" (The Breeders)
+
+Setting the LD random seed to -283666282
+
+Generated 15 of the 15 non-bonded parameter combinations
+
+Excluding 2 bonded neighbours molecule type 'SOL'
+
+Excluding 2 bonded neighbours molecule type 'MET'
+
+Velocities were taken from a Maxwell distribution at 298 K
+Analysing residue names:
+There are:  1000      Water residues
+There are:  1000    Protein residues
+Analysing Protein...
+
+The largest distance between excluded atoms is 0.199 nm between atom 5206 and 5208
+Calculating fourier grid dimensions for X Y Z
+Using a fourier grid of 60x60x60, spacing 0.078 0.078 0.078
+
+Estimate for the relative computational load of the PME mesh part: 0.54
+
+This run will generate roughly 2 Mb of data
+                    :-) GROMACS - gmx mdrun, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi mdrun -deffnm npt_equi -ntomp 1 -cpi npt_equi.cpt
+
+Reading file npt_equi.tpr, VERSION 2028.0-dev (single precision)
+Can not increase nstlist because verlet-buffer-tolerance is not set or used
+Using 8 MPI processes
+Using 1 OpenMP thread per MPI process
+
+
+NOTE: The number of threads is not equal to the number of (logical) cpus
+      and the -pin option is set to auto: will not pin threads to cpus.
+      This can lead to significant performance degradation.
+      Consider using -pin on (and -pinoffset in case you run multiple jobs).
+starting mdrun 'Equimolar methanol-water: 1000 SPC/E + 1000 TraPPE-UA methanol'
+100000 steps,    100.0 ps.
+
+Writing final coordinates.
+
+
+Dynamic load balancing report:
+ DLB was turned on during the run due to measured imbalance.
+ Average load imbalance: 1.6%.
+ The balanceable part of the MD step is 34%, load imbalance is computed from this.
+ Part of the total run time spent waiting due to load imbalance: 0.5%.
+ Steps where the load balancing was limited by -rdd, -rcon and/or -dds: X 0 % Y 0 %
+
+
+               Core t (s)   Wall t (s)        (%)
+       Time:     2126.945      265.869      800.0
+                 (ns/day)    (hour/ns)    (ms/step)  (Matom*steps/s) 
+Performance:       32.498        0.739        2.659            2.257 
+
+GROMACS reminds you: "Every revolutionary idea seems to evoke three stages of reaction. They may be summed up by the phrases: (1) It's completely impossible. (2) It's possible, but not worth doing. (3) I said it was a good idea all along." (Arthur C. Clarke)
+
+                    :-) GROMACS - gmx energy, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi energy -f npt_equi.edr -o npt_equi.xvg
+
+Opened npt_equi.edr as single precision energy file
+
+Select the terms you want from the following list by
+selecting either (part of) the name or the number or a combination.
+End your selection with an empty line or a zero.
+-------------------------------------------------------------------
+  1  Angle            2  LJ-(SR)          3  Disper.-corr.    4  Coulomb-(SR)  
+  5  Coul.-recip.     6  Potential        7  Kinetic-En.      8  Total-Energy  
+  9  Conserved-En.   10  Temperature     11  Pres.-DC        12  Pressure      
+ 13  Constr.-rmsd    14  Box-X           15  Box-Y           16  Box-Z         
+ 17  Volume          18  Density         19  pV              20  Enthalpy      
+ 21  Vir-XX          22  Vir-XY          23  Vir-XZ          24  Vir-YX        
+ 25  Vir-YY          26  Vir-YZ          27  Vir-ZX          28  Vir-ZY        
+ 29  Vir-ZZ          30  Pres-XX         31  Pres-XY         32  Pres-XZ       
+ 33  Pres-YX         34  Pres-YY         35  Pres-YZ         36  Pres-ZX       
+ 37  Pres-ZY         38  Pres-ZZ         39  #Surf*SurfTen   40  T-System      
+ 41  Lamb-System   
+
+Reading energy frame      0 time    0.000         Reading energy frame      1 time    0.100         Reading energy frame      2 time    0.200         Reading energy frame      3 time    0.300         Reading energy frame      4 time    0.400         Reading energy frame      5 time    0.500         Reading energy frame      6 time    0.600         Reading energy frame      7 time    0.700         Reading energy frame      8 time    0.800         Reading energy frame      9 time    0.900         Reading energy frame     10 time    1.000         Reading energy frame     11 time    1.100         Reading energy frame     12 time    1.200         Reading energy frame     13 time    1.300         Reading energy frame     14 time    1.400         Reading energy frame     15 time    1.500         Reading energy frame     16 time    1.600         Reading energy frame     17 time    1.700         Reading energy frame     18 time    1.800         Reading energy frame     19 time    1.900         Reading energy frame     20 time    2.000         Reading energy frame     30 time    3.000         Reading energy frame     40 time    4.000         Reading energy frame     50 time    5.000         Reading energy frame     60 time    6.000         Reading energy frame     70 time    7.000         Reading energy frame     80 time    8.000         Reading energy frame     90 time    9.000         Reading energy frame    100 time   10.000         Reading energy frame    110 time   11.000         Reading energy frame    120 time   12.000         Reading energy frame    130 time   13.000         Reading energy frame    140 time   14.000         Reading energy frame    150 time   15.000         Reading energy frame    160 time   16.000         Reading energy frame    170 time   17.000         Reading energy frame    180 time   18.000         Reading energy frame    190 time   19.000         Reading energy frame    200 time   20.000         Reading energy frame    300 time   30.000         Reading energy frame    400 time   40.000         Reading energy frame    500 time   50.000         Reading energy frame    600 time   60.000         Reading energy frame    700 time   70.000         Reading energy frame    800 time   80.000         Reading energy frame    900 time   90.000         Reading energy frame   1000 time  100.000         Last energy frame read 1000 time  100.000         
+
+GROMACS reminds you: "Every revolutionary idea seems to evoke three stages of reaction. They may be summed up by the phrases: (1) It's completely impossible. (2) It's possible, but not worth doing. (3) I said it was a good idea all along." (Arthur C. Clarke)
+
+
+Statistics over 100001 steps [ 0.0000 through 100.0000 ps ], 9 data sets
+All statistics are over 1001 points (frames)
+
+Energy                      Average   Err.Est.       RMSD  Tot-Drift
+-------------------------------------------------------------------------------
+Potential                  -83686.9        250    854.942   -1478.64  (kJ/mol)
+Kinetic En.                 16103.5         16    244.729   -61.2983  (kJ/mol)
+Total Energy               -67583.4        250      871.7   -1539.94  (kJ/mol)
+Conserved En.              -67610.7        210    468.607    1499.98  (kJ/mol)
+Temperature                 298.038        0.3    4.52937   -1.13449  (K)
+Pressure                   -44.7654         26    222.713    133.714  (bar)
+Volume                      95.6018       0.55    1.88515   -3.28645  (nm^3)
+Density                     869.773        4.7    16.0616    28.3917  (kg/m^3)
+Enthalpy                   -67577.6        250    871.799   -1540.14  (kJ/mol)
+                    :-) GROMACS - gmx grompp, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi grompp -f npt_prod.mdp -c npt_equi.gro -t npt_equi.cpt -p topol.top -o npt_prod.tpr -maxwarn 0
+
+
+NOTE 1 [file npt_prod.mdp]:
+  With Verlet lists and no buffer tolerance, the optimal nstlist is >= 10,
+  with GPUs >= 20. Note that with the Verlet scheme, nstlist has no effect
+  on the accuracy of your simulation.
+
+
+NOTE 2 [file npt_prod.mdp]:
+  verlet-buffer-pressure-tolerance is ignored when verlet-buffer-tolerance
+  < 0
+
+
+NOTE 3 [file npt_prod.mdp]:
+  leapfrog does not yet support Nose-Hoover chains, nhchainlength reset to
+  1
+
+
+NOTE 4 [file npt_prod.mdp]:
+  With the Nose-Hoover thermostat update cannot run on GPUs. When using
+  GPUs you will get much better performance when using the V-rescale
+  thermostat.
+
+Number of degrees of freedom in T-Coupling group System is 12997.00
+Last frame         -1 time  100.000   
+
+NOTE 5 [file npt_prod.mdp]:
+  The optimal PME mesh load for parallel simulations is below 0.5
+  and for highly parallel simulations between 0.25 and 0.33,
+  for higher performance, increase the cut-off and the PME grid spacing.
+
+
+
+There were 5 NOTEs
+
+GROMACS reminds you: "Engage" (J.L. Picard)
+
+Setting the LD random seed to -1920725782
+
+Generated 15 of the 15 non-bonded parameter combinations
+
+Excluding 2 bonded neighbours molecule type 'SOL'
+
+Excluding 2 bonded neighbours molecule type 'MET'
+
+Taking velocities from 'npt_equi.gro'
+Analysing residue names:
+There are:  1000      Water residues
+There are:  1000    Protein residues
+Analysing Protein...
+
+The largest distance between excluded atoms is 0.209 nm between atom 4270 and 4272
+
+Reading Coordinates, Velocities and Box size from old trajectory
+
+Will read whole trajectory
+
+Using frame at t = 100 ps
+
+Starting time for run is 0 ps
+Calculating fourier grid dimensions for X Y Z
+Using a fourier grid of 60x60x60, spacing 0.076 0.076 0.076
+
+Estimate for the relative computational load of the PME mesh part: 0.52
+
+This run will generate roughly 11 Mb of data
+                    :-) GROMACS - gmx mdrun, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi mdrun -deffnm npt_prod -ntomp 1 -cpi npt_prod.cpt
+
+Reading file npt_prod.tpr, VERSION 2028.0-dev (single precision)
+Can not increase nstlist because verlet-buffer-tolerance is not set or used
+Using 8 MPI processes
+Using 1 OpenMP thread per MPI process
+
+
+NOTE: The number of threads is not equal to the number of (logical) cpus
+      and the -pin option is set to auto: will not pin threads to cpus.
+      This can lead to significant performance degradation.
+      Consider using -pin on (and -pinoffset in case you run multiple jobs).
+starting mdrun 'Equimolar methanol-water: 1000 SPC/E + 1000 TraPPE-UA methanol'
+1000000 steps,   1000.0 ps.
+
+Writing final coordinates.
+
+
+Dynamic load balancing report:
+ DLB was turned on during the run due to measured imbalance.
+ Average load imbalance: 1.6%.
+ The balanceable part of the MD step is 34%, load imbalance is computed from this.
+ Part of the total run time spent waiting due to load imbalance: 0.6%.
+ Steps where the load balancing was limited by -rdd, -rcon and/or -dds: X 0 % Y 0 %
+
+
+               Core t (s)   Wall t (s)        (%)
+       Time:    21495.426     2686.929      800.0
+                         44:46
+                 (ns/day)    (hour/ns)    (ms/step)  (Matom*steps/s) 
+Performance:       32.156        0.746        2.687            2.233 
+
+GROMACS reminds you: "Harvard makes mistakes too, you know. Kissinger taught there." (Woody Allen)
+
+                    :-) GROMACS - gmx energy, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi energy -f npt_prod.edr -o npt_prod.xvg
+
+Opened npt_prod.edr as single precision energy file
+
+Select the terms you want from the following list by
+selecting either (part of) the name or the number or a combination.
+End your selection with an empty line or a zero.
+-------------------------------------------------------------------
+  1  Angle            2  LJ-(SR)          3  Disper.-corr.    4  Coulomb-(SR)  
+  5  Coul.-recip.     6  Potential        7  Kinetic-En.      8  Total-Energy  
+  9  Conserved-En.   10  Temperature     11  Pres.-DC        12  Pressure      
+ 13  Constr.-rmsd    14  Box-X           15  Box-Y           16  Box-Z         
+ 17  Volume          18  Density         19  pV              20  Enthalpy      
+ 21  Vir-XX          22  Vir-XY          23  Vir-XZ          24  Vir-YX        
+ 25  Vir-YY          26  Vir-YZ          27  Vir-ZX          28  Vir-ZY        
+ 29  Vir-ZZ          30  Pres-XX         31  Pres-XY         32  Pres-XZ       
+ 33  Pres-YX         34  Pres-YY         35  Pres-YZ         36  Pres-ZX       
+ 37  Pres-ZY         38  Pres-ZZ         39  #Surf*SurfTen   40  T-System      
+
+Reading energy frame      0 time    0.000         Reading energy frame      1 time    0.100         Reading energy frame      2 time    0.200         Reading energy frame      3 time    0.300         Reading energy frame      4 time    0.400         Reading energy frame      5 time    0.500         Reading energy frame      6 time    0.600         Reading energy frame      7 time    0.700         Reading energy frame      8 time    0.800         Reading energy frame      9 time    0.900         Reading energy frame     10 time    1.000         Reading energy frame     11 time    1.100         Reading energy frame     12 time    1.200         Reading energy frame     13 time    1.300         Reading energy frame     14 time    1.400         Reading energy frame     15 time    1.500         Reading energy frame     16 time    1.600         Reading energy frame     17 time    1.700         Reading energy frame     18 time    1.800         Reading energy frame     19 time    1.900         Reading energy frame     20 time    2.000         Reading energy frame     30 time    3.000         Reading energy frame     40 time    4.000         Reading energy frame     50 time    5.000         Reading energy frame     60 time    6.000         Reading energy frame     70 time    7.000         Reading energy frame     80 time    8.000         Reading energy frame     90 time    9.000         Reading energy frame    100 time   10.000         Reading energy frame    110 time   11.000         Reading energy frame    120 time   12.000         Reading energy frame    130 time   13.000         Reading energy frame    140 time   14.000         Reading energy frame    150 time   15.000         Reading energy frame    160 time   16.000         Reading energy frame    170 time   17.000         Reading energy frame    180 time   18.000         Reading energy frame    190 time   19.000         Reading energy frame    200 time   20.000         Reading energy frame    300 time   30.000         Reading energy frame    400 time   40.000         Reading energy frame    500 time   50.000         Reading energy frame    600 time   60.000         Reading energy frame    700 time   70.000         Reading energy frame    800 time   80.000         Reading energy frame    900 time   90.000         Reading energy frame   1000 time  100.000         Reading energy frame   1100 time  110.000         Reading energy frame   1200 time  120.000         Reading energy frame   1300 time  130.000         Reading energy frame   1400 time  140.000         Reading energy frame   1500 time  150.000         Reading energy frame   1600 time  160.000         Reading energy frame   1700 time  170.000         Reading energy frame   1800 time  180.000         Reading energy frame   1900 time  190.000         Reading energy frame   2000 time  200.000         Reading energy frame   3000 time  300.000         Reading energy frame   4000 time  400.000         Reading energy frame   5000 time  500.000         Reading energy frame   6000 time  600.000         Reading energy frame   7000 time  700.000         Reading energy frame   8000 time  800.000         Reading energy frame   9000 time  900.000         Reading energy frame  10000 time 1000.000         Last energy frame read 10000 time 1000.000         
+
+GROMACS reminds you: "Whatever Happened to Pong ?" (F. Black)
+
+
+Statistics over 1000001 steps [ 0.0000 through 1000.0000 ps ], 9 data sets
+All statistics are over 10001 points (frames)
+
+Energy                      Average   Err.Est.       RMSD  Tot-Drift
+-------------------------------------------------------------------------------
+Potential                    -83937         27    315.211    167.463  (kJ/mol)
+Kinetic En.                 16098.8       0.84    198.507    1.91309  (kJ/mol)
+Total Energy               -67838.3         27    374.944    169.376  (kJ/mol)
+Conserved En.              -62158.2       1600    3233.91      11199  (kJ/mol)
+Temperature                 297.951      0.015     3.6739  0.0354071  (K)
+Pressure                    3.78408        4.3    206.521    1.66781  (bar)
+Volume                      94.9299      0.072   0.567808   0.402648  (nm^3)
+Density                     875.641       0.66    5.23844   -3.71433  (kg/m^3)
+Enthalpy                   -67832.5         27    374.959      169.4  (kJ/mol)
+                   :-) GROMACS - gmx editconf, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi editconf -f npt_prod.gro -o nvt_start.gro -scale 0.99553950 0.99553950 0.99553950
+
+
+GROMACS reminds you: "Whatever Happened to Pong ?" (F. Black)
+
+Note that major changes are planned in future for editconf, to improve usability and utility.
+Read 6000 atoms
+Volume: 96.2117 nm^3, corresponds to roughly 43200 electrons
+Velocities found
+    system size :  4.760  4.754  4.753 (nm)
+    center      :  2.310  2.279  2.286 (nm)
+    box vectors :  4.582  4.582  4.582 (nm)
+    box angles  :  90.00  90.00  90.00 (degrees)
+    box volume  :  96.21               (nm^3)
+new system size :  4.739  4.733  4.732
+new center      :  2.299  2.269  2.276 (nm)
+new box vectors :  4.562  4.562  4.562 (nm)
+new box angles  :  90.00  90.00  90.00 (degrees)
+new box volume  :  94.93               (nm^3)
+                    :-) GROMACS - gmx grompp, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi grompp -f nvt_equi.mdp -c nvt_start.gro -p topol.top -o nvt_equi.tpr -maxwarn 0
+
+
+NOTE 1 [file nvt_equi.mdp]:
+  With Verlet lists and no buffer tolerance, the optimal nstlist is >= 10,
+  with GPUs >= 20. Note that with the Verlet scheme, nstlist has no effect
+  on the accuracy of your simulation.
+
+
+NOTE 2 [file nvt_equi.mdp]:
+  verlet-buffer-pressure-tolerance is ignored when verlet-buffer-tolerance
+  < 0
+
+
+NOTE 3 [file nvt_equi.mdp]:
+  leapfrog does not yet support Nose-Hoover chains, nhchainlength reset to
+  1
+
+
+NOTE 4 [file nvt_equi.mdp]:
+  With the Nose-Hoover thermostat update cannot run on GPUs. When using
+  GPUs you will get much better performance when using the V-rescale
+  thermostat.
+
+Number of degrees of freedom in T-Coupling group System is 12997.00
+
+NOTE 5 [file nvt_equi.mdp]:
+  The optimal PME mesh load for parallel simulations is below 0.5
+  and for highly parallel simulations between 0.25 and 0.33,
+  for higher performance, increase the cut-off and the PME grid spacing.
+
+
+
+There were 5 NOTEs
+
+GROMACS reminds you: "Whatever Happened to Pong ?" (F. Black)
+
+Setting the LD random seed to -758369796
+
+Generated 15 of the 15 non-bonded parameter combinations
+
+Excluding 2 bonded neighbours molecule type 'SOL'
+
+Excluding 2 bonded neighbours molecule type 'MET'
+
+Taking velocities from 'nvt_start.gro'
+Analysing residue names:
+There are:  1000      Water residues
+There are:  1000    Protein residues
+Analysing Protein...
+
+The largest distance between excluded atoms is 0.207 nm between atom 5605 and 5607
+Calculating fourier grid dimensions for X Y Z
+Using a fourier grid of 60x60x60, spacing 0.076 0.076 0.076
+
+Estimate for the relative computational load of the PME mesh part: 0.52
+
+This run will generate roughly 1 Mb of data
+                    :-) GROMACS - gmx mdrun, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi mdrun -deffnm nvt_equi -ntomp 1 -cpi nvt_equi.cpt
+
+Reading file nvt_equi.tpr, VERSION 2028.0-dev (single precision)
+Can not increase nstlist because verlet-buffer-tolerance is not set or used
+Using 8 MPI processes
+Using 1 OpenMP thread per MPI process
+
+
+NOTE: The number of threads is not equal to the number of (logical) cpus
+      and the -pin option is set to auto: will not pin threads to cpus.
+      This can lead to significant performance degradation.
+      Consider using -pin on (and -pinoffset in case you run multiple jobs).
+starting mdrun 'Equimolar methanol-water: 1000 SPC/E + 1000 TraPPE-UA methanol'
+50000 steps,     50.0 ps.
+
+Writing final coordinates.
+
+
+Dynamic load balancing report:
+ DLB was turned on during the run due to measured imbalance.
+ Average load imbalance: 2.5%.
+ The balanceable part of the MD step is 34%, load imbalance is computed from this.
+ Part of the total run time spent waiting due to load imbalance: 0.9%.
+ Steps where the load balancing was limited by -rdd, -rcon and/or -dds: X 0 % Y 0 %
+
+
+               Core t (s)   Wall t (s)        (%)
+       Time:     1092.189      136.524      800.0
+                 (ns/day)    (hour/ns)    (ms/step)  (Matom*steps/s) 
+Performance:       31.643        0.758        2.730            2.197 
+
+GROMACS reminds you: "I Live the Life They Wish They Did" (Tricky)
+
+                    :-) GROMACS - gmx energy, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi energy -f nvt_equi.edr -o nvt_equi.xvg
+
+Opened nvt_equi.edr as single precision energy file
+
+Select the terms you want from the following list by
+selecting either (part of) the name or the number or a combination.
+End your selection with an empty line or a zero.
+-------------------------------------------------------------------
+  1  Angle            2  LJ-(SR)          3  Disper.-corr.    4  Coulomb-(SR)  
+  5  Coul.-recip.     6  Potential        7  Kinetic-En.      8  Total-Energy  
+  9  Conserved-En.   10  Temperature     11  Pres.-DC        12  Pressure      
+ 13  Constr.-rmsd    14  Vir-XX          15  Vir-XY          16  Vir-XZ        
+ 17  Vir-YX          18  Vir-YY          19  Vir-YZ          20  Vir-ZX        
+ 21  Vir-ZY          22  Vir-ZZ          23  Pres-XX         24  Pres-XY       
+ 25  Pres-XZ         26  Pres-YX         27  Pres-YY         28  Pres-YZ       
+ 29  Pres-ZX         30  Pres-ZY         31  Pres-ZZ         32  #Surf*SurfTen 
+ 33  T-System      
+
+String 'Volume' does not match anything
+String 'Density' does not match anything
+String 'Enthalpy' does not match anything
+Reading energy frame      0 time    0.000         Reading energy frame      1 time    0.100         Reading energy frame      2 time    0.200         Reading energy frame      3 time    0.300         Reading energy frame      4 time    0.400         Reading energy frame      5 time    0.500         Reading energy frame      6 time    0.600         Reading energy frame      7 time    0.700         Reading energy frame      8 time    0.800         Reading energy frame      9 time    0.900         Reading energy frame     10 time    1.000         Reading energy frame     11 time    1.100         Reading energy frame     12 time    1.200         Reading energy frame     13 time    1.300         Reading energy frame     14 time    1.400         Reading energy frame     15 time    1.500         Reading energy frame     16 time    1.600         Reading energy frame     17 time    1.700         Reading energy frame     18 time    1.800         Reading energy frame     19 time    1.900         Reading energy frame     20 time    2.000         Reading energy frame     30 time    3.000         Reading energy frame     40 time    4.000         Reading energy frame     50 time    5.000         Reading energy frame     60 time    6.000         Reading energy frame     70 time    7.000         Reading energy frame     80 time    8.000         Reading energy frame     90 time    9.000         Reading energy frame    100 time   10.000         Reading energy frame    110 time   11.000         Reading energy frame    120 time   12.000         Reading energy frame    130 time   13.000         Reading energy frame    140 time   14.000         Reading energy frame    150 time   15.000         Reading energy frame    160 time   16.000         Reading energy frame    170 time   17.000         Reading energy frame    180 time   18.000         Reading energy frame    190 time   19.000         Reading energy frame    200 time   20.000         Reading energy frame    300 time   30.000         Reading energy frame    400 time   40.000         Reading energy frame    500 time   50.000         Last energy frame read 500 time   50.000         
+
+GROMACS reminds you: "Correctomundo" (Pulp Fiction)
+
+
+Statistics over 50001 steps [ 0.0000 through 50.0000 ps ], 6 data sets
+All statistics are over 501 points (frames)
+
+Energy                      Average   Err.Est.       RMSD  Tot-Drift
+-------------------------------------------------------------------------------
+Potential                  -83931.5         34    294.865    28.1043  (kJ/mol)
+Kinetic En.                 16104.4          7     220.19   -51.5695  (kJ/mol)
+Total Energy                 -67827         33    385.049   -23.4657  (kJ/mol)
+Conserved En.              -67024.4          6    132.567   -35.9132  (kJ/mol)
+Temperature                 298.056       0.13    4.07522  -0.954433  (K)
+Pressure                    93.4599        100    2191.42   -654.978  (bar)
+                    :-) GROMACS - gmx grompp, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi grompp -f nvt_prod.mdp -c nvt_equi.gro -t nvt_equi.cpt -p topol.top -o nvt_prod.tpr -maxwarn 0
+
+
+NOTE 1 [file nvt_prod.mdp]:
+  With Verlet lists and no buffer tolerance, the optimal nstlist is >= 10,
+  with GPUs >= 20. Note that with the Verlet scheme, nstlist has no effect
+  on the accuracy of your simulation.
+
+
+NOTE 2 [file nvt_prod.mdp]:
+  verlet-buffer-pressure-tolerance is ignored when verlet-buffer-tolerance
+  < 0
+
+
+NOTE 3 [file nvt_prod.mdp]:
+  leapfrog does not yet support Nose-Hoover chains, nhchainlength reset to
+  1
+
+
+NOTE 4 [file nvt_prod.mdp]:
+  With the Nose-Hoover thermostat update cannot run on GPUs. When using
+  GPUs you will get much better performance when using the V-rescale
+  thermostat.
+
+Number of degrees of freedom in T-Coupling group System is 12997.00
+Last frame         -1 time   50.000   
+
+NOTE 5 [file nvt_prod.mdp]:
+  The optimal PME mesh load for parallel simulations is below 0.5
+  and for highly parallel simulations between 0.25 and 0.33,
+  for higher performance, increase the cut-off and the PME grid spacing.
+
+
+
+There were 5 NOTEs
+
+GROMACS reminds you: "Correctomundo" (Pulp Fiction)
+
+Setting the LD random seed to 1929068322
+
+Generated 15 of the 15 non-bonded parameter combinations
+
+Excluding 2 bonded neighbours molecule type 'SOL'
+
+Excluding 2 bonded neighbours molecule type 'MET'
+
+Taking velocities from 'nvt_equi.gro'
+Analysing residue names:
+There are:  1000      Water residues
+There are:  1000    Protein residues
+Analysing Protein...
+
+The largest distance between excluded atoms is 0.210 nm between atom 3076 and 3078
+
+Reading Coordinates, Velocities and Box size from old trajectory
+
+Will read whole trajectory
+
+Using frame at t = 50 ps
+
+Starting time for run is 0 ps
+Calculating fourier grid dimensions for X Y Z
+Using a fourier grid of 60x60x60, spacing 0.076 0.076 0.076
+
+Estimate for the relative computational load of the PME mesh part: 0.52
+
+This run will generate roughly 11 Mb of data
+                    :-) GROMACS - gmx mdrun, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi mdrun -deffnm nvt_prod -ntomp 1 -cpi nvt_prod.cpt
+
+Reading file nvt_prod.tpr, VERSION 2028.0-dev (single precision)
+Can not increase nstlist because verlet-buffer-tolerance is not set or used
+Using 8 MPI processes
+Using 1 OpenMP thread per MPI process
+
+
+NOTE: The number of threads is not equal to the number of (logical) cpus
+      and the -pin option is set to auto: will not pin threads to cpus.
+      This can lead to significant performance degradation.
+      Consider using -pin on (and -pinoffset in case you run multiple jobs).
+starting mdrun 'Equimolar methanol-water: 1000 SPC/E + 1000 TraPPE-UA methanol'
+1000000 steps,   1000.0 ps.
+
+Writing final coordinates.
+
+
+Dynamic load balancing report:
+ DLB was turned on during the run due to measured imbalance.
+ Average load imbalance: 2.3%.
+ The balanceable part of the MD step is 34%, load imbalance is computed from this.
+ Part of the total run time spent waiting due to load imbalance: 0.8%.
+ Steps where the load balancing was limited by -rdd, -rcon and/or -dds: X 0 % Y 0 %
+
+
+               Core t (s)   Wall t (s)        (%)
+       Time:    21666.130     2708.267      800.0
+                         45:08
+                 (ns/day)    (hour/ns)    (ms/step)  (Matom*steps/s) 
+Performance:       31.902        0.752        2.708            2.215 
+
+GROMACS reminds you: "Beware of bugs in the above code; I have only proved it correct, not tried it." (Donald Knuth)
+
+                    :-) GROMACS - gmx energy, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi energy -f nvt_prod.edr -o nvt_prod.xvg
+
+Opened nvt_prod.edr as single precision energy file
+
+Select the terms you want from the following list by
+selecting either (part of) the name or the number or a combination.
+End your selection with an empty line or a zero.
+-------------------------------------------------------------------
+  1  Angle            2  LJ-(SR)          3  Disper.-corr.    4  Coulomb-(SR)  
+  5  Coul.-recip.     6  Potential        7  Kinetic-En.      8  Total-Energy  
+  9  Conserved-En.   10  Temperature     11  Pres.-DC        12  Pressure      
+ 13  Constr.-rmsd    14  Vir-XX          15  Vir-XY          16  Vir-XZ        
+ 17  Vir-YX          18  Vir-YY          19  Vir-YZ          20  Vir-ZX        
+ 21  Vir-ZY          22  Vir-ZZ          23  Pres-XX         24  Pres-XY       
+ 25  Pres-XZ         26  Pres-YX         27  Pres-YY         28  Pres-YZ       
+ 29  Pres-ZX         30  Pres-ZY         31  Pres-ZZ         32  #Surf*SurfTen 
+ 33  T-System      
+
+String 'Volume' does not match anything
+String 'Density' does not match anything
+String 'Enthalpy' does not match anything
+Reading energy frame      0 time    0.000         Reading energy frame      1 time    0.100         Reading energy frame      2 time    0.200         Reading energy frame      3 time    0.300         Reading energy frame      4 time    0.400         Reading energy frame      5 time    0.500         Reading energy frame      6 time    0.600         Reading energy frame      7 time    0.700         Reading energy frame      8 time    0.800         Reading energy frame      9 time    0.900         Reading energy frame     10 time    1.000         Reading energy frame     11 time    1.100         Reading energy frame     12 time    1.200         Reading energy frame     13 time    1.300         Reading energy frame     14 time    1.400         Reading energy frame     15 time    1.500         Reading energy frame     16 time    1.600         Reading energy frame     17 time    1.700         Reading energy frame     18 time    1.800         Reading energy frame     19 time    1.900         Reading energy frame     20 time    2.000         Reading energy frame     30 time    3.000         Reading energy frame     40 time    4.000         Reading energy frame     50 time    5.000         Reading energy frame     60 time    6.000         Reading energy frame     70 time    7.000         Reading energy frame     80 time    8.000         Reading energy frame     90 time    9.000         Reading energy frame    100 time   10.000         Reading energy frame    110 time   11.000         Reading energy frame    120 time   12.000         Reading energy frame    130 time   13.000         Reading energy frame    140 time   14.000         Reading energy frame    150 time   15.000         Reading energy frame    160 time   16.000         Reading energy frame    170 time   17.000         Reading energy frame    180 time   18.000         Reading energy frame    190 time   19.000         Reading energy frame    200 time   20.000         Reading energy frame    300 time   30.000         Reading energy frame    400 time   40.000         Reading energy frame    500 time   50.000         Reading energy frame    600 time   60.000         Reading energy frame    700 time   70.000         Reading energy frame    800 time   80.000         Reading energy frame    900 time   90.000         Reading energy frame   1000 time  100.000         Reading energy frame   1100 time  110.000         Reading energy frame   1200 time  120.000         Reading energy frame   1300 time  130.000         Reading energy frame   1400 time  140.000         Reading energy frame   1500 time  150.000         Reading energy frame   1600 time  160.000         Reading energy frame   1700 time  170.000         Reading energy frame   1800 time  180.000         Reading energy frame   1900 time  190.000         Reading energy frame   2000 time  200.000         Reading energy frame   3000 time  300.000         Reading energy frame   4000 time  400.000         Reading energy frame   5000 time  500.000         Reading energy frame   6000 time  600.000         Reading energy frame   7000 time  700.000         Reading energy frame   8000 time  800.000         Reading energy frame   9000 time  900.000         Reading energy frame  10000 time 1000.000         Last energy frame read 10000 time 1000.000         
+
+GROMACS reminds you: "We're having an information explosion, among others, and it's certainly obvious that information is of no use unless it's available." (Sister Mary Kenneth Keller)
+
+
+Statistics over 1000001 steps [ 0.0000 through 1000.0000 ps ], 6 data sets
+All statistics are over 10001 points (frames)
+
+Energy                      Average   Err.Est.       RMSD  Tot-Drift
+-------------------------------------------------------------------------------
+Potential                  -83936.8        5.6    278.858     24.855  (kJ/mol)
+Kinetic En.                 16101.5        1.8     200.77    4.06524  (kJ/mol)
+Total Energy               -67835.3        5.7    344.137    28.9201  (kJ/mol)
+Conserved En.              -67668.1        4.3    8.89838    30.1657  (kJ/mol)
+Temperature                 298.002      0.033     3.7158  0.0752379  (K)
+Pressure                   -2.14964        4.4    188.929    4.44951  (bar)
+NVE start: mean NVT Etot -67835.27691, last Epot -83993.687500, last Ekin 16250.882812 kJ/mol: velocity scale 0.997150796449
+                   :-) GROMACS - gmx trjconv, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi trjconv -f nvt_prod.cpt -s nvt_prod.tpr -o nve_raw.g96
+
+Will write g96: Coordinate file in Gromos-96 format
+Reading file nvt_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading file nvt_prod.tpr, VERSION 2028.0-dev (single precision)
+Group     0 (         System) has  6000 elements
+Group     1 (          Water) has  3000 elements
+Group     2 (            SOL) has  3000 elements
+Group     3 (      non-Water) has  3000 elements
+Group     4 (        Protein) has  3000 elements
+Group     5 (      Protein-H) has  2000 elements
+Group     6 (        C-alpha) has     0 elements
+Group     7 (       Backbone) has  1000 elements
+Group     8 (      MainChain) has  1000 elements
+Group     9 (   MainChain+Cb) has  1000 elements
+Group    10 (    MainChain+H) has  1000 elements
+Group    11 (      SideChain) has  2000 elements
+Group    12 (    SideChain-H) has  1000 elements
+Group    13 (    non-Protein) has  3000 elements
+Select a group: Last frame         -1 time 1000.000   
+ ->  frame      0 time 1000.000      
+Last written: frame      0 time 1000.000
+
+
+GROMACS reminds you: "We're having an information explosion, among others, and it's certainly obvious that information is of no use unless it's available." (Sister Mary Kenneth Keller)
+
+Note that major changes are planned in future for trjconv, to improve usability and utility.
+Select group for output
+Selected 0: 'System'
+                   :-) GROMACS - gmx trjconv, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi trjconv -f nve_scaled.g96 -s nvt_prod.tpr -o nve_start.trr
+
+Will write trr: Trajectory in portable xdr format
+Reading file nvt_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading file nvt_prod.tpr, VERSION 2028.0-dev (single precision)
+Group     0 (         System) has  6000 elements
+Group     1 (          Water) has  3000 elements
+Group     2 (            SOL) has  3000 elements
+Group     3 (      non-Water) has  3000 elements
+Group     4 (        Protein) has  3000 elements
+Group     5 (      Protein-H) has  2000 elements
+Group     6 (        C-alpha) has     0 elements
+Group     7 (       Backbone) has  1000 elements
+Group     8 (      MainChain) has  1000 elements
+Group     9 (   MainChain+Cb) has  1000 elements
+Group    10 (    MainChain+H) has  1000 elements
+Group    11 (      SideChain) has  2000 elements
+Group    12 (    SideChain-H) has  1000 elements
+Group    13 (    non-Protein) has  3000 elements
+Select a group: Reading frame       0 time 1000.000   Last frame          0 time 1000.000   
+ ->  frame      0 time 1000.000      
+Last written: frame      0 time 1000.000
+
+
+GROMACS reminds you: "I'm no model lady. A model's just an imitation of the real thing." (Mae West)
+
+Note that major changes are planned in future for trjconv, to improve usability and utility.
+Select group for output
+Selected 0: 'System'
+                    :-) GROMACS - gmx grompp, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi grompp -f nve_prod.mdp -c nvt_prod.gro -t nve_start.trr -p topol.top -o nve_prod.tpr -maxwarn 0
+
+
+NOTE 1 [file nve_prod.mdp]:
+  With Verlet lists and no buffer tolerance, the optimal nstlist is >= 10,
+  with GPUs >= 20. Note that with the Verlet scheme, nstlist has no effect
+  on the accuracy of your simulation.
+
+
+NOTE 2 [file nve_prod.mdp]:
+  verlet-buffer-pressure-tolerance is ignored when verlet-buffer-tolerance
+  < 0
+
+
+NOTE 3 [file topol.top, line 58]:
+  For energy conservation with LINCS, lincs_iter should be 2 or larger.
+
+
+Number of degrees of freedom in T-Coupling group rest is 12997.00
+The integrator does not provide a ensemble temperature, there is no system ensemble temperature
+trr version: GMX_trn_file (single precision)
+Reading frame       0 time 1000.000   Last frame          0 time 1000.000   
+
+NOTE 4 [file nve_prod.mdp]:
+  The optimal PME mesh load for parallel simulations is below 0.5
+  and for highly parallel simulations between 0.25 and 0.33,
+  for higher performance, increase the cut-off and the PME grid spacing.
+
+
+
+There were 4 NOTEs
+
+GROMACS reminds you: "I'm no model lady. A model's just an imitation of the real thing." (Mae West)
+
+Setting the LD random seed to -1649301326
+
+Generated 15 of the 15 non-bonded parameter combinations
+
+Excluding 2 bonded neighbours molecule type 'SOL'
+
+Excluding 2 bonded neighbours molecule type 'MET'
+
+Taking velocities from 'nvt_prod.gro'
+Analysing residue names:
+There are:  1000      Water residues
+There are:  1000    Protein residues
+Analysing Protein...
+
+The largest distance between excluded atoms is 0.208 nm between atom 3610 and 3612
+
+Reading Coordinates, Velocities and Box size from old trajectory
+
+Will read whole trajectory
+
+Using frame at t = 1000 ps
+
+Starting time for run is 0 ps
+Calculating fourier grid dimensions for X Y Z
+Using a fourier grid of 60x60x60, spacing 0.076 0.076 0.076
+
+Estimate for the relative computational load of the PME mesh part: 0.52
+
+This run will generate roughly 792 Mb of data
+                    :-) GROMACS - gmx mdrun, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi mdrun -deffnm nve_prod -ntomp 1 -cpi nve_prod.cpt
+
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Can not increase nstlist because an NVE ensemble is used
+Using 8 MPI processes
+Using 1 OpenMP thread per MPI process
+
+
+NOTE: The number of threads is not equal to the number of (logical) cpus
+      and the -pin option is set to auto: will not pin threads to cpus.
+      This can lead to significant performance degradation.
+      Consider using -pin on (and -pinoffset in case you run multiple jobs).
+starting mdrun 'Equimolar methanol-water: 1000 SPC/E + 1000 TraPPE-UA methanol'
+20000000 steps,  20000.0 ps.
+
+Writing final coordinates.
+
+
+Dynamic load balancing report:
+ DLB was off during the run due to low measured imbalance.
+ Average load imbalance: 3.3%.
+ The balanceable part of the MD step is 33%, load imbalance is computed from this.
+ Part of the total run time spent waiting due to load imbalance: 1.1%.
+
+
+               Core t (s)   Wall t (s)        (%)
+       Time:   442630.098    55328.765      800.0
+                         15h22:08
+                 (ns/day)    (hour/ns)    (ms/step)  (Matom*steps/s) 
+Performance:       31.231        0.768        2.766            2.169 
+
+GROMACS reminds you: "Chemical gases filling lungs of little ones" (Black Eyed Peas)
+
+                    :-) GROMACS - gmx energy, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi energy -f nve_prod.edr -o nve_prod.xvg
+
+Opened nve_prod.edr as single precision energy file
+
+Select the terms you want from the following list by
+selecting either (part of) the name or the number or a combination.
+End your selection with an empty line or a zero.
+-------------------------------------------------------------------
+  1  Angle            2  LJ-(SR)          3  Disper.-corr.    4  Coulomb-(SR)  
+  5  Coul.-recip.     6  Potential        7  Kinetic-En.      8  Total-Energy  
+  9  Temperature     10  Pres.-DC        11  Pressure        12  Constr.-rmsd  
+ 13  Vir-XX          14  Vir-XY          15  Vir-XZ          16  Vir-YX        
+ 17  Vir-YY          18  Vir-YZ          19  Vir-ZX          20  Vir-ZY        
+ 21  Vir-ZZ          22  Pres-XX         23  Pres-XY         24  Pres-XZ       
+ 25  Pres-YX         26  Pres-YY         27  Pres-YZ         28  Pres-ZX       
+ 29  Pres-ZY         30  Pres-ZZ         31  #Surf*SurfTen   32  T-rest        
+
+String 'Conserved-En.' does not match anything
+String 'Volume' does not match anything
+String 'Density' does not match anything
+String 'Enthalpy' does not match anything
+Reading energy frame      0 time    0.000         Reading energy frame      1 time    0.100         Reading energy frame      2 time    0.200         Reading energy frame      3 time    0.300         Reading energy frame      4 time    0.400         Reading energy frame      5 time    0.500         Reading energy frame      6 time    0.600         Reading energy frame      7 time    0.700         Reading energy frame      8 time    0.800         Reading energy frame      9 time    0.900         Reading energy frame     10 time    1.000         Reading energy frame     11 time    1.100         Reading energy frame     12 time    1.200         Reading energy frame     13 time    1.300         Reading energy frame     14 time    1.400         Reading energy frame     15 time    1.500         Reading energy frame     16 time    1.600         Reading energy frame     17 time    1.700         Reading energy frame     18 time    1.800         Reading energy frame     19 time    1.900         Reading energy frame     20 time    2.000         Reading energy frame     30 time    3.000         Reading energy frame     40 time    4.000         Reading energy frame     50 time    5.000         Reading energy frame     60 time    6.000         Reading energy frame     70 time    7.000         Reading energy frame     80 time    8.000         Reading energy frame     90 time    9.000         Reading energy frame    100 time   10.000         Reading energy frame    110 time   11.000         Reading energy frame    120 time   12.000         Reading energy frame    130 time   13.000         Reading energy frame    140 time   14.000         Reading energy frame    150 time   15.000         Reading energy frame    160 time   16.000         Reading energy frame    170 time   17.000         Reading energy frame    180 time   18.000         Reading energy frame    190 time   19.000         Reading energy frame    200 time   20.000         Reading energy frame    300 time   30.000         Reading energy frame    400 time   40.000         Reading energy frame    500 time   50.000         Reading energy frame    600 time   60.000         Reading energy frame    700 time   70.000         Reading energy frame    800 time   80.000         Reading energy frame    900 time   90.000         Reading energy frame   1000 time  100.000         Reading energy frame   1100 time  110.000         Reading energy frame   1200 time  120.000         Reading energy frame   1300 time  130.000         Reading energy frame   1400 time  140.000         Reading energy frame   1500 time  150.000         Reading energy frame   1600 time  160.000         Reading energy frame   1700 time  170.000         Reading energy frame   1800 time  180.000         Reading energy frame   1900 time  190.000         Reading energy frame   2000 time  200.000         Reading energy frame   3000 time  300.000         Reading energy frame   4000 time  400.000         Reading energy frame   5000 time  500.000         Reading energy frame   6000 time  600.000         Reading energy frame   7000 time  700.000         Reading energy frame   8000 time  800.000         Reading energy frame   9000 time  900.000         Reading energy frame  10000 time 1000.000         Reading energy frame  11000 time 1100.000         Reading energy frame  12000 time 1200.000         Reading energy frame  13000 time 1300.000         Reading energy frame  14000 time 1400.000         Reading energy frame  15000 time 1500.000         Reading energy frame  16000 time 1600.000         Reading energy frame  17000 time 1700.000         Reading energy frame  18000 time 1800.000         Reading energy frame  19000 time 1900.000         Reading energy frame  20000 time 2000.000         Reading energy frame  21000 time 2100.000         Reading energy frame  22000 time 2200.000         Reading energy frame  23000 time 2300.000         Reading energy frame  24000 time 2400.000         Reading energy frame  25000 time 2500.000         Reading energy frame  26000 time 2600.000         Reading energy frame  27000 time 2700.000         Reading energy frame  28000 time 2800.000         Reading energy frame  29000 time 2900.000         Reading energy frame  30000 time 3000.000         Reading energy frame  31000 time 3100.000         Reading energy frame  32000 time 3200.000         Reading energy frame  33000 time 3300.000         Reading energy frame  34000 time 3400.000         Reading energy frame  35000 time 3500.000         Reading energy frame  36000 time 3600.000         Reading energy frame  37000 time 3700.000         Reading energy frame  38000 time 3800.000         Reading energy frame  39000 time 3900.000         Reading energy frame  40000 time 4000.000         Reading energy frame  41000 time 4100.000         Reading energy frame  42000 time 4200.000         Reading energy frame  43000 time 4300.000         Reading energy frame  44000 time 4400.000         Reading energy frame  45000 time 4500.000         Reading energy frame  46000 time 4600.000         Reading energy frame  47000 time 4700.000         Reading energy frame  48000 time 4800.000         Reading energy frame  49000 time 4900.000         Reading energy frame  50000 time 5000.000         Reading energy frame  51000 time 5100.000         Reading energy frame  52000 time 5200.000         Reading energy frame  53000 time 5300.000         Reading energy frame  54000 time 5400.000         Reading energy frame  55000 time 5500.000         Reading energy frame  56000 time 5600.000         Reading energy frame  57000 time 5700.000         Reading energy frame  58000 time 5800.000         Reading energy frame  59000 time 5900.000         Reading energy frame  60000 time 6000.000         Reading energy frame  61000 time 6100.000         Reading energy frame  62000 time 6200.000         Reading energy frame  63000 time 6300.000         Reading energy frame  64000 time 6400.000         Reading energy frame  65000 time 6500.000         Reading energy frame  66000 time 6600.000         Reading energy frame  67000 time 6700.000         Reading energy frame  68000 time 6800.000         Reading energy frame  69000 time 6900.000         Reading energy frame  70000 time 7000.000         Reading energy frame  71000 time 7100.000         Reading energy frame  72000 time 7200.000         Reading energy frame  73000 time 7300.000         Reading energy frame  74000 time 7400.000         Reading energy frame  75000 time 7500.000         Reading energy frame  76000 time 7600.000         Reading energy frame  77000 time 7700.000         Reading energy frame  78000 time 7800.000         Reading energy frame  79000 time 7900.000         Reading energy frame  80000 time 8000.000         Reading energy frame  81000 time 8100.000         Reading energy frame  82000 time 8200.000         Reading energy frame  83000 time 8300.000         Reading energy frame  84000 time 8400.000         Reading energy frame  85000 time 8500.000         Reading energy frame  86000 time 8600.000         Reading energy frame  87000 time 8700.000         Reading energy frame  88000 time 8800.000         Reading energy frame  89000 time 8900.000         Reading energy frame  90000 time 9000.000         Reading energy frame  91000 time 9100.000         Reading energy frame  92000 time 9200.000         Reading energy frame  93000 time 9300.000         Reading energy frame  94000 time 9400.000         Reading energy frame  95000 time 9500.000         Reading energy frame  96000 time 9600.000         Reading energy frame  97000 time 9700.000         Reading energy frame  98000 time 9800.000         Reading energy frame  99000 time 9900.000         Reading energy frame 100000 time 10000.000         Reading energy frame 101000 time 10100.000         Reading energy frame 102000 time 10200.000         Reading energy frame 103000 time 10300.000         Reading energy frame 104000 time 10400.000         Reading energy frame 105000 time 10500.000         Reading energy frame 106000 time 10600.000         Reading energy frame 107000 time 10700.000         Reading energy frame 108000 time 10800.000         Reading energy frame 109000 time 10900.000         Reading energy frame 110000 time 11000.000         Reading energy frame 111000 time 11100.000         Reading energy frame 112000 time 11200.000         Reading energy frame 113000 time 11300.000         Reading energy frame 114000 time 11400.000         Reading energy frame 115000 time 11500.000         Reading energy frame 116000 time 11600.000         Reading energy frame 117000 time 11700.000         Reading energy frame 118000 time 11800.000         Reading energy frame 119000 time 11900.000         Reading energy frame 120000 time 12000.000         Reading energy frame 121000 time 12100.000         Reading energy frame 122000 time 12200.000         Reading energy frame 123000 time 12300.000         Reading energy frame 124000 time 12400.000         Reading energy frame 125000 time 12500.000         Reading energy frame 126000 time 12600.000         Reading energy frame 127000 time 12700.000         Reading energy frame 128000 time 12800.000         Reading energy frame 129000 time 12900.000         Reading energy frame 130000 time 13000.000         Reading energy frame 131000 time 13100.000         Reading energy frame 132000 time 13200.000         Reading energy frame 133000 time 13300.000         Reading energy frame 134000 time 13400.000         Reading energy frame 135000 time 13500.000         Reading energy frame 136000 time 13600.000         Reading energy frame 137000 time 13700.000         Reading energy frame 138000 time 13800.000         Reading energy frame 139000 time 13900.000         Reading energy frame 140000 time 14000.000         Reading energy frame 141000 time 14100.000         Reading energy frame 142000 time 14200.000         Reading energy frame 143000 time 14300.000         Reading energy frame 144000 time 14400.000         Reading energy frame 145000 time 14500.000         Reading energy frame 146000 time 14600.000         Reading energy frame 147000 time 14700.000         Reading energy frame 148000 time 14800.000         Reading energy frame 149000 time 14900.000         Reading energy frame 150000 time 15000.000         Reading energy frame 151000 time 15100.000         Reading energy frame 152000 time 15200.000         Reading energy frame 153000 time 15300.000         Reading energy frame 154000 time 15400.000         Reading energy frame 155000 time 15500.000         Reading energy frame 156000 time 15600.000         Reading energy frame 157000 time 15700.000         Reading energy frame 158000 time 15800.000         Reading energy frame 159000 time 15900.000         Reading energy frame 160000 time 16000.000         Reading energy frame 161000 time 16100.000         Reading energy frame 162000 time 16200.000         Reading energy frame 163000 time 16300.000         Reading energy frame 164000 time 16400.000         Reading energy frame 165000 time 16500.000         Reading energy frame 166000 time 16600.000         Reading energy frame 167000 time 16700.000         Reading energy frame 168000 time 16800.000         Reading energy frame 169000 time 16900.000         Reading energy frame 170000 time 17000.000         Reading energy frame 171000 time 17100.000         Reading energy frame 172000 time 17200.000         Reading energy frame 173000 time 17300.000         Reading energy frame 174000 time 17400.000         Reading energy frame 175000 time 17500.000         Reading energy frame 176000 time 17600.000         Reading energy frame 177000 time 17700.000         Reading energy frame 178000 time 17800.000         Reading energy frame 179000 time 17900.000         Reading energy frame 180000 time 18000.000         Reading energy frame 181000 time 18100.000         Reading energy frame 182000 time 18200.000         Reading energy frame 183000 time 18300.000         Reading energy frame 184000 time 18400.000         Reading energy frame 185000 time 18500.000         Reading energy frame 186000 time 18600.000         Reading energy frame 187000 time 18700.000         Reading energy frame 188000 time 18800.000         Reading energy frame 189000 time 18900.000         Reading energy frame 190000 time 19000.000         Reading energy frame 191000 time 19100.000         Reading energy frame 192000 time 19200.000         Reading energy frame 193000 time 19300.000         Reading energy frame 194000 time 19400.000         Reading energy frame 195000 time 19500.000         Reading energy frame 196000 time 19600.000         Reading energy frame 197000 time 19700.000         Reading energy frame 198000 time 19800.000         Reading energy frame 199000 time 19900.000         Reading energy frame 200000 time 20000.000         Last energy frame read 200000 time 20000.000         
+
+GROMACS reminds you: "The researcher's art is first of all to find himself a good boss." (Andre Lwoff)
+
+
+Statistics over 20000001 steps [ 0.0000 through 20000.0000 ps ], 5 data sets
+All statistics are over 200001 points (frames)
+
+Energy                      Average   Err.Est.       RMSD  Tot-Drift
+-------------------------------------------------------------------------------
+Potential                  -83687.3         75    224.037     528.84  (kJ/mol)
+Kinetic En.                 16238.2         37    180.485    265.034  (kJ/mol)
+Total Energy               -67449.1        110    229.246    793.874  (kJ/mol)
+Temperature                 300.531       0.69    3.34037    4.90517  (K)
+Pressure                    35.9569        9.9    188.272    70.4583  (bar)
+                     :-) GROMACS - gmx msd, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi msd -f nve_prod.xtc -s nve_prod.tpr -sel 'resname SOL and name OW' 'resname MET and name OM' -o msd_gmx_sites.xvg -trestart 10 -maxtau 2000
+
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading frame       0 time    0.000   Reading frame       1 time    1.000   Reading frame       2 time    2.000   Reading frame       3 time    3.000   Reading frame       4 time    4.000   Reading frame       5 time    5.000   Reading frame       6 time    6.000   Reading frame       7 time    7.000   Reading frame       8 time    8.000   Reading frame       9 time    9.000   Reading frame      10 time   10.000   Reading frame      11 time   11.000   Reading frame      12 time   12.000   Reading frame      13 time   13.000   Reading frame      14 time   14.000   Reading frame      15 time   15.000   Reading frame      16 time   16.000   Reading frame      17 time   17.000   Reading frame      18 time   18.000   Reading frame      19 time   19.000   Reading frame      20 time   20.000   Reading frame      30 time   30.000   Reading frame      40 time   40.000   Reading frame      50 time   50.000   Reading frame      60 time   60.000   Reading frame      70 time   70.000   Reading frame      80 time   80.000   Reading frame      90 time   90.000   Reading frame     100 time  100.000   Reading frame     110 time  110.000   Reading frame     120 time  120.000   Reading frame     130 time  130.000   Reading frame     140 time  140.000   Reading frame     150 time  150.000   Reading frame     160 time  160.000   Reading frame     170 time  170.000   Reading frame     180 time  180.000   Reading frame     190 time  190.000   Reading frame     200 time  200.000   Reading frame     300 time  300.000   Reading frame     400 time  400.000   Reading frame     500 time  500.000   Reading frame     600 time  600.000   Reading frame     700 time  700.000   Reading frame     800 time  800.000   Reading frame     900 time  900.000   Reading frame    1000 time 1000.000   Reading frame    1100 time 1100.000   Reading frame    1200 time 1200.000   Reading frame    1300 time 1300.000   Reading frame    1400 time 1400.000   Reading frame    1500 time 1500.000   Reading frame    1600 time 1600.000   Reading frame    1700 time 1700.000   Reading frame    1800 time 1800.000   Reading frame    1900 time 1900.000   Reading frame    2000 time 2000.000   Reading frame    3000 time 3000.000   Reading frame    4000 time 4000.000   Reading frame    5000 time 5000.000   Reading frame    6000 time 6000.000   Reading frame    7000 time 7000.000   Reading frame    8000 time 8000.000   Reading frame    9000 time 9000.000   Reading frame   10000 time 10000.000   Reading frame   11000 time 11000.000   Reading frame   12000 time 12000.000   Reading frame   13000 time 13000.000   Reading frame   14000 time 14000.000   Reading frame   15000 time 15000.000   Reading frame   16000 time 16000.000   Reading frame   17000 time 17000.000   Reading frame   18000 time 18000.000   Reading frame   19000 time 19000.000   Reading frame   20000 time 20000.000   Last frame      20000 time 20000.000   
+Analyzed 20001 frames, last time 20000.000
+
+GROMACS reminds you: "If You Want Something Done You Have to Do It Yourself" (Highlander II)
+
+                     :-) GROMACS - gmx msd, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi msd -f nve_prod.xtc -s nve_prod.tpr -sel 'resname SOL' -mol diff_mol_SOL.xvg -o msd_gmx_SOL_com.xvg -trestart 10 -maxtau 2000
+
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading frame       0 time    0.000   Reading frame       1 time    1.000   Reading frame       2 time    2.000   Reading frame       3 time    3.000   Reading frame       4 time    4.000   Reading frame       5 time    5.000   Reading frame       6 time    6.000   Reading frame       7 time    7.000   Reading frame       8 time    8.000   Reading frame       9 time    9.000   Reading frame      10 time   10.000   Reading frame      11 time   11.000   Reading frame      12 time   12.000   Reading frame      13 time   13.000   Reading frame      14 time   14.000   Reading frame      15 time   15.000   Reading frame      16 time   16.000   Reading frame      17 time   17.000   Reading frame      18 time   18.000   Reading frame      19 time   19.000   Reading frame      20 time   20.000   Reading frame      30 time   30.000   Reading frame      40 time   40.000   Reading frame      50 time   50.000   Reading frame      60 time   60.000   Reading frame      70 time   70.000   Reading frame      80 time   80.000   Reading frame      90 time   90.000   Reading frame     100 time  100.000   Reading frame     110 time  110.000   Reading frame     120 time  120.000   Reading frame     130 time  130.000   Reading frame     140 time  140.000   Reading frame     150 time  150.000   Reading frame     160 time  160.000   Reading frame     170 time  170.000   Reading frame     180 time  180.000   Reading frame     190 time  190.000   Reading frame     200 time  200.000   Reading frame     300 time  300.000   Reading frame     400 time  400.000   Reading frame     500 time  500.000   Reading frame     600 time  600.000   Reading frame     700 time  700.000   Reading frame     800 time  800.000   Reading frame     900 time  900.000   Reading frame    1000 time 1000.000   Reading frame    1100 time 1100.000   Reading frame    1200 time 1200.000   Reading frame    1300 time 1300.000   Reading frame    1400 time 1400.000   Reading frame    1500 time 1500.000   Reading frame    1600 time 1600.000   Reading frame    1700 time 1700.000   Reading frame    1800 time 1800.000   Reading frame    1900 time 1900.000   Reading frame    2000 time 2000.000   Reading frame    3000 time 3000.000   Reading frame    4000 time 4000.000   Reading frame    5000 time 5000.000   Reading frame    6000 time 6000.000   Reading frame    7000 time 7000.000   Reading frame    8000 time 8000.000   Reading frame    9000 time 9000.000   Reading frame   10000 time 10000.000   Reading frame   11000 time 11000.000   Reading frame   12000 time 12000.000   Reading frame   13000 time 13000.000   Reading frame   14000 time 14000.000   Reading frame   15000 time 15000.000   Reading frame   16000 time 16000.000   Reading frame   17000 time 17000.000   Reading frame   18000 time 18000.000   Reading frame   19000 time 19000.000   Reading frame   20000 time 20000.000   Last frame      20000 time 20000.000   
+Analyzed 20001 frames, last time 20000.000
+
+GROMACS reminds you: "On average, it takes twenty years for the world's largest super computer to shrink down to the size of your laptop." (Pete Beckman)
+
+                     :-) GROMACS - gmx msd, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi msd -f nve_prod.xtc -s nve_prod.tpr -sel 'resname MET' -mol diff_mol_MET.xvg -o msd_gmx_MET_com.xvg -trestart 10 -maxtau 2000
+
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading frame       0 time    0.000   Reading frame       1 time    1.000   Reading frame       2 time    2.000   Reading frame       3 time    3.000   Reading frame       4 time    4.000   Reading frame       5 time    5.000   Reading frame       6 time    6.000   Reading frame       7 time    7.000   Reading frame       8 time    8.000   Reading frame       9 time    9.000   Reading frame      10 time   10.000   Reading frame      11 time   11.000   Reading frame      12 time   12.000   Reading frame      13 time   13.000   Reading frame      14 time   14.000   Reading frame      15 time   15.000   Reading frame      16 time   16.000   Reading frame      17 time   17.000   Reading frame      18 time   18.000   Reading frame      19 time   19.000   Reading frame      20 time   20.000   Reading frame      30 time   30.000   Reading frame      40 time   40.000   Reading frame      50 time   50.000   Reading frame      60 time   60.000   Reading frame      70 time   70.000   Reading frame      80 time   80.000   Reading frame      90 time   90.000   Reading frame     100 time  100.000   Reading frame     110 time  110.000   Reading frame     120 time  120.000   Reading frame     130 time  130.000   Reading frame     140 time  140.000   Reading frame     150 time  150.000   Reading frame     160 time  160.000   Reading frame     170 time  170.000   Reading frame     180 time  180.000   Reading frame     190 time  190.000   Reading frame     200 time  200.000   Reading frame     300 time  300.000   Reading frame     400 time  400.000   Reading frame     500 time  500.000   Reading frame     600 time  600.000   Reading frame     700 time  700.000   Reading frame     800 time  800.000   Reading frame     900 time  900.000   Reading frame    1000 time 1000.000   Reading frame    1100 time 1100.000   Reading frame    1200 time 1200.000   Reading frame    1300 time 1300.000   Reading frame    1400 time 1400.000   Reading frame    1500 time 1500.000   Reading frame    1600 time 1600.000   Reading frame    1700 time 1700.000   Reading frame    1800 time 1800.000   Reading frame    1900 time 1900.000   Reading frame    2000 time 2000.000   Reading frame    3000 time 3000.000   Reading frame    4000 time 4000.000   Reading frame    5000 time 5000.000   Reading frame    6000 time 6000.000   Reading frame    7000 time 7000.000   Reading frame    8000 time 8000.000   Reading frame    9000 time 9000.000   Reading frame   10000 time 10000.000   Reading frame   11000 time 11000.000   Reading frame   12000 time 12000.000   Reading frame   13000 time 13000.000   Reading frame   14000 time 14000.000   Reading frame   15000 time 15000.000   Reading frame   16000 time 16000.000   Reading frame   17000 time 17000.000   Reading frame   18000 time 18000.000   Reading frame   19000 time 19000.000   Reading frame   20000 time 20000.000   Last frame      20000 time 20000.000   
+Analyzed 20001 frames, last time 20000.000
+
+GROMACS reminds you: "I Solve Problems" (Pulp Fiction)
+
+                     :-) GROMACS - gmx rdf, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi rdf -f nve_prod.xtc -s nve_prod.tpr -bin 0.005 -rmax 1.0 -ref 'name OW' -sel 'name OW' 'name OM' -o rdf_gmx_OW.xvg
+
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading frame       0 time    0.000   Reading frame       1 time    1.000   Reading frame       2 time    2.000   Reading frame       3 time    3.000   Reading frame       4 time    4.000   Reading frame       5 time    5.000   Reading frame       6 time    6.000   Reading frame       7 time    7.000   Reading frame       8 time    8.000   Reading frame       9 time    9.000   Reading frame      10 time   10.000   Reading frame      11 time   11.000   Reading frame      12 time   12.000   Reading frame      13 time   13.000   Reading frame      14 time   14.000   Reading frame      15 time   15.000   Reading frame      16 time   16.000   Reading frame      17 time   17.000   Reading frame      18 time   18.000   Reading frame      19 time   19.000   Reading frame      20 time   20.000   Reading frame      30 time   30.000   Reading frame      40 time   40.000   Reading frame      50 time   50.000   Reading frame      60 time   60.000   Reading frame      70 time   70.000   Reading frame      80 time   80.000   Reading frame      90 time   90.000   Reading frame     100 time  100.000   Reading frame     110 time  110.000   Reading frame     120 time  120.000   Reading frame     130 time  130.000   Reading frame     140 time  140.000   Reading frame     150 time  150.000   Reading frame     160 time  160.000   Reading frame     170 time  170.000   Reading frame     180 time  180.000   Reading frame     190 time  190.000   Reading frame     200 time  200.000   Reading frame     300 time  300.000   Reading frame     400 time  400.000   Reading frame     500 time  500.000   Reading frame     600 time  600.000   Reading frame     700 time  700.000   Reading frame     800 time  800.000   Reading frame     900 time  900.000   Reading frame    1000 time 1000.000   Reading frame    1100 time 1100.000   Reading frame    1200 time 1200.000   Reading frame    1300 time 1300.000   Reading frame    1400 time 1400.000   Reading frame    1500 time 1500.000   Reading frame    1600 time 1600.000   Reading frame    1700 time 1700.000   Reading frame    1800 time 1800.000   Reading frame    1900 time 1900.000   Reading frame    2000 time 2000.000   Reading frame    3000 time 3000.000   Reading frame    4000 time 4000.000   Reading frame    5000 time 5000.000   Reading frame    6000 time 6000.000   Reading frame    7000 time 7000.000   Reading frame    8000 time 8000.000   Reading frame    9000 time 9000.000   Reading frame   10000 time 10000.000   Reading frame   11000 time 11000.000   Reading frame   12000 time 12000.000   Reading frame   13000 time 13000.000   Reading frame   14000 time 14000.000   Reading frame   15000 time 15000.000   Reading frame   16000 time 16000.000   Reading frame   17000 time 17000.000   Reading frame   18000 time 18000.000   Reading frame   19000 time 19000.000   Reading frame   20000 time 20000.000   Last frame      20000 time 20000.000   
+Analyzed 20001 frames, last time 20000.000
+
+GROMACS reminds you: "If mathematical analysis should ever hold a prominent place in chemistry - an aberration which is happily almost impossible - it would occasion a rapid and widespread degeneration of that science." (Aguste Comte, 1830)
+
+                     :-) GROMACS - gmx rdf, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi rdf -f nve_prod.xtc -s nve_prod.tpr -bin 0.005 -rmax 1.0 -ref 'name OM' -sel 'name OM' -o rdf_gmx_OM.xvg
+
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading frame       0 time    0.000   Reading frame       1 time    1.000   Reading frame       2 time    2.000   Reading frame       3 time    3.000   Reading frame       4 time    4.000   Reading frame       5 time    5.000   Reading frame       6 time    6.000   Reading frame       7 time    7.000   Reading frame       8 time    8.000   Reading frame       9 time    9.000   Reading frame      10 time   10.000   Reading frame      11 time   11.000   Reading frame      12 time   12.000   Reading frame      13 time   13.000   Reading frame      14 time   14.000   Reading frame      15 time   15.000   Reading frame      16 time   16.000   Reading frame      17 time   17.000   Reading frame      18 time   18.000   Reading frame      19 time   19.000   Reading frame      20 time   20.000   Reading frame      30 time   30.000   Reading frame      40 time   40.000   Reading frame      50 time   50.000   Reading frame      60 time   60.000   Reading frame      70 time   70.000   Reading frame      80 time   80.000   Reading frame      90 time   90.000   Reading frame     100 time  100.000   Reading frame     110 time  110.000   Reading frame     120 time  120.000   Reading frame     130 time  130.000   Reading frame     140 time  140.000   Reading frame     150 time  150.000   Reading frame     160 time  160.000   Reading frame     170 time  170.000   Reading frame     180 time  180.000   Reading frame     190 time  190.000   Reading frame     200 time  200.000   Reading frame     300 time  300.000   Reading frame     400 time  400.000   Reading frame     500 time  500.000   Reading frame     600 time  600.000   Reading frame     700 time  700.000   Reading frame     800 time  800.000   Reading frame     900 time  900.000   Reading frame    1000 time 1000.000   Reading frame    1100 time 1100.000   Reading frame    1200 time 1200.000   Reading frame    1300 time 1300.000   Reading frame    1400 time 1400.000   Reading frame    1500 time 1500.000   Reading frame    1600 time 1600.000   Reading frame    1700 time 1700.000   Reading frame    1800 time 1800.000   Reading frame    1900 time 1900.000   Reading frame    2000 time 2000.000   Reading frame    3000 time 3000.000   Reading frame    4000 time 4000.000   Reading frame    5000 time 5000.000   Reading frame    6000 time 6000.000   Reading frame    7000 time 7000.000   Reading frame    8000 time 8000.000   Reading frame    9000 time 9000.000   Reading frame   10000 time 10000.000   Reading frame   11000 time 11000.000   Reading frame   12000 time 12000.000   Reading frame   13000 time 13000.000   Reading frame   14000 time 14000.000   Reading frame   15000 time 15000.000   Reading frame   16000 time 16000.000   Reading frame   17000 time 17000.000   Reading frame   18000 time 18000.000   Reading frame   19000 time 19000.000   Reading frame   20000 time 20000.000   Last frame      20000 time 20000.000   
+Analyzed 20001 frames, last time 20000.000
+
+GROMACS reminds you: "I like single-molecule experiments because I hate to simulate 10^23 molecules at the same time." (Helmut Grubmüller)
+
+                     :-) GROMACS - gmx rdf, 2028.0-dev (-:
+
+Executable:   /home/jelle/simulations/OCTP_viscosity2/gromacs/build-avx/bin/gmx_mpi
+Data prefix:  /home/jelle/simulations/OCTP_viscosity2/gromacs (source tree)
+Working dir:  /home/jelle/simulations/OCTP_viscosity2/tests/methanol_water/gromacs_octp2/run1
+Command line:
+  gmx_mpi rdf -f nve_prod.xtc -s nve_prod.tpr -bin 0.005 -rmax 1.0 -ref 'name C' -sel 'name C' -o rdf_gmx_C.xvg
+
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading file nve_prod.tpr, VERSION 2028.0-dev (single precision)
+Reading frame       0 time    0.000   Reading frame       1 time    1.000   Reading frame       2 time    2.000   Reading frame       3 time    3.000   Reading frame       4 time    4.000   Reading frame       5 time    5.000   Reading frame       6 time    6.000   Reading frame       7 time    7.000   Reading frame       8 time    8.000   Reading frame       9 time    9.000   Reading frame      10 time   10.000   Reading frame      11 time   11.000   Reading frame      12 time   12.000   Reading frame      13 time   13.000   Reading frame      14 time   14.000   Reading frame      15 time   15.000   Reading frame      16 time   16.000   Reading frame      17 time   17.000   Reading frame      18 time   18.000   Reading frame      19 time   19.000   Reading frame      20 time   20.000   Reading frame      30 time   30.000   Reading frame      40 time   40.000   Reading frame      50 time   50.000   Reading frame      60 time   60.000   Reading frame      70 time   70.000   Reading frame      80 time   80.000   Reading frame      90 time   90.000   Reading frame     100 time  100.000   Reading frame     110 time  110.000   Reading frame     120 time  120.000   Reading frame     130 time  130.000   Reading frame     140 time  140.000   Reading frame     150 time  150.000   Reading frame     160 time  160.000   Reading frame     170 time  170.000   Reading frame     180 time  180.000   Reading frame     190 time  190.000   Reading frame     200 time  200.000   Reading frame     300 time  300.000   Reading frame     400 time  400.000   Reading frame     500 time  500.000   Reading frame     600 time  600.000   Reading frame     700 time  700.000   Reading frame     800 time  800.000   Reading frame     900 time  900.000   Reading frame    1000 time 1000.000   Reading frame    1100 time 1100.000   Reading frame    1200 time 1200.000   Reading frame    1300 time 1300.000   Reading frame    1400 time 1400.000   Reading frame    1500 time 1500.000   Reading frame    1600 time 1600.000   Reading frame    1700 time 1700.000   Reading frame    1800 time 1800.000   Reading frame    1900 time 1900.000   Reading frame    2000 time 2000.000   Reading frame    3000 time 3000.000   Reading frame    4000 time 4000.000   Reading frame    5000 time 5000.000   Reading frame    6000 time 6000.000   Reading frame    7000 time 7000.000   Reading frame    8000 time 8000.000   Reading frame    9000 time 9000.000   Reading frame   10000 time 10000.000   Reading frame   11000 time 11000.000   Reading frame   12000 time 12000.000   Reading frame   13000 time 13000.000   Reading frame   14000 time 14000.000   Reading frame   15000 time 15000.000   Reading frame   16000 time 16000.000   Reading frame   17000 time 17000.000   Reading frame   18000 time 18000.000   Reading frame   19000 time 19000.000   Reading frame   20000 time 20000.000   Last frame      20000 time 20000.000   
+Analyzed 20001 frames, last time 20000.000
+
+GROMACS reminds you: "Put Me Inside SSC, Let's Test Superstring Theory, Oh Yoi Yoi Accelerate the Protons" (Gogol Bordello)
+

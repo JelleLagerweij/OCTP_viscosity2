@@ -1,0 +1,32 @@
+; NVT, 1 ns: mean total energy for the NVE production
+cutoff-scheme            = Verlet
+nstlist                  = 10
+verlet-buffer-tolerance  = -1
+rlist                    = 1.2             ; = LAMMPS neighbor skin 2 A
+pbc                      = xyz
+coulombtype              = PME
+rcoulomb                 = 1.0
+ewald-rtol               = 1e-6            ; LAMMPS pppm 1e-6
+fourierspacing           = 0.08
+pme-order                = 6
+vdwtype                  = Cut-off
+rvdw                     = 1.0
+DispCorr                 = EnerPres        ; = LAMMPS pair_modify tail yes
+constraints              = none            ; water via settles, methanol bonds via [ constraints ]
+constraint-algorithm     = lincs
+lincs-order              = 4               ; GROMACS default: lincs-iter 2 drifts in NVE
+lincs-iter               = 1
+nstcalcenergy            = 100
+nstenergy                = 100
+nstlog                   = 100000
+integrator               = md
+dt                       = 0.001
+tc-grps                  = System
+ref_t                    = 298
+nsteps                   = 1000000
+continuation             = yes
+tcoupl                   = Nose-Hoover
+tau_t                    = 0.1               ; Nose-Hoover period; LAMMPS Tdamp 100 fs is a relaxation time (same thermostat mass: tau_t = 2 pi Tdamp = 0.63 ps)
+nsttcouple               = 1
+pcoupl                   = no
+gen-vel                  = no
