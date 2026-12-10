@@ -38,7 +38,7 @@ multiples of :math:`20^b`), as in the OCTP LAMMPS plugin, so both engines write 
    :math:`\sum_i q_i \mathbf{r}_i`, from the current atom charges at each sample step, so charge that
    moves between atoms or molecules is followed. The fixed and topology charges together must give a
    neutral system. The charges change only the conductivity dipole, not the dynamics, and are written
-   as ``#ELEC_CHARGES:`` (``name=charge`` or ``name=dynamic``) in ``electricalconductivity.dat``.
+   as ``#ELEC_CHARGES:`` (``name=charge`` or ``name=dynamic``) in ``electricalconductivity.xvg``.
    Example: ions of a scaled-charge force field (Madrid-Transport, +/-0.75 e) sampled with integer charges
    and without water, as LAMMPS ``compute dipole/charge`` with fixed per-type charges.
 
@@ -49,8 +49,8 @@ multiples of :math:`20^b`), as in the OCTP LAMMPS plugin, so both engines write 
 
 .. mdp:: ordern-dxyz
 
-   (false) Also output Cartesian ``x``, ``y``, ``z`` MSD components in ``selfdiffusivity.dat`` and
-   ``onsagercoefficient.dat``.
+   (false) Also output Cartesian ``x``, ``y``, ``z`` MSD components in ``selfdiffusivity.xvg`` and
+   ``onsagercoefficient.xvg``.
 
 .. mdp:: ordern-start
 
@@ -72,23 +72,24 @@ multiples of :math:`20^b`), as in the OCTP LAMMPS plugin, so both engines write 
 
 .. mdp:: ordern-nstout
 
-   (10000) Output file rewrite interval in MD steps.
+   (10000) Output file rewrite interval in MD steps. The output files are GROMACS ``.xvg`` files
+   in the format set by ``gmx mdrun -xvg`` (see :ref:`ordern`).
 
 .. mdp:: ordern-diff-file
 
-   (selfdiffusivity.dat) Output filename for ``ordern-diffusivity``.
+   (selfdiffusivity.xvg) Output filename for ``ordern-diffusivity``.
 
 .. mdp:: ordern-onsager-file
 
-   (onsagercoefficient.dat) Output filename for ``ordern-onsager``.
+   (onsagercoefficient.xvg) Output filename for ``ordern-onsager``.
 
 .. mdp:: ordern-elec-file
 
-   (electricalconductivity.dat) Output filename for ``ordern-elec-cond``.
+   (electricalconductivity.xvg) Output filename for ``ordern-elec-cond``.
 
 .. mdp:: ordern-visc-file
 
-   (viscosity.dat) Output filename for ``ordern-viscosity``.
+   (viscosity.xvg) Output filename for ``ordern-viscosity``.
 
 .. mdp:: ordern-format
 
@@ -96,5 +97,5 @@ multiples of :math:`20^b`), as in the OCTP LAMMPS plugin, so both engines write 
 
 .. mdp:: ordern-title
 
-   () Free text written as a ``#TITLE:`` line at the top of every output file (no line when
+   () Free text written as a ``#TITLE:`` line in the header of every output file (no line when
    empty). As ``title`` in LAMMPS ``fix ordern``.

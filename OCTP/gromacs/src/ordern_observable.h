@@ -27,6 +27,7 @@ enum class PbcType : int;
 struct gmx_domdec_t;
 struct gmx_enerdata_t;
 struct gmx_mtop_t;
+struct gmx_output_env_t;
 struct t_commrec;
 
 namespace gmx
@@ -51,6 +52,8 @@ struct OrderNSetupContext
     const std::string&  title; //!< ordern-title, written as "#TITLE:" when not empty
     const gmx::MpiComm& simComm;
     MoleculeTracker*    moleculeTracker; //!< Non-null when any observable needs unwrapped molecules
+    //! mdrun output environment (-xvg format, program name for the xvg header)
+    const gmx_output_env_t* oenv;
 };
 
 struct OrderNStepContext

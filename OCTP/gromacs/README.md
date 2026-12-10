@@ -15,11 +15,13 @@ The GROMACS implementation in `OCTP/gromacs/src/` separates the hierarchical cor
 2. **`gmx::IOrderNObservable`** (`ordern_observable.h`): Lightweight interface declaring sampling/output cadences, step-workload flags (`needsVirial()`, `needsHostCoordinates()`, `needsMoleculeTracker()`, `needsMolecularDipoles()`), `sample()`, `writeOutput()`, and checkpoint hooks.
 3. **`gmx::MoleculeTracker`** (`molecule_tracker.h` / `molecule_tracker.cpp`): Groups `.tpr` `molblock`s by `moltype`, reconstructs whole molecules across periodic boundaries (including virtual sites and DD-split macromolecules), shards molecules across PP ranks via `MPI_Reduce_scatter`, unwraps molecular COMs incrementally using the triclinic box, and tracks barycentric system COM drift and intramolecular dipoles.
 4. **Built-in Transport Observables** (`observables_transport.h` / `observables_transport.cpp`):
-   - `DiffusivityObservable` (`ordern-diffusivity = yes` $\rightarrow$ `selfdiffusivity.dat`)
-   - `OnsagerObservable` (`ordern-onsager = yes` $\rightarrow$ `onsagercoefficient.dat`)
-   - `ElectricalConductivityObservable` (`ordern-elec-cond = yes` $\rightarrow$ `electricalconductivity.dat`)
-   - `ViscosityObservable` (`ordern-viscosity = yes` $\rightarrow$ `viscosity.dat`, shear `MSD_off` / `MSD_all` / Franco & Firoozabadi `MSD_all2` + mean-subtracted `MSD_bulkvisc`)
+   - `DiffusivityObservable` (`ordern-diffusivity = yes` $\rightarrow$ `selfdiffusivity.xvg`)
+   - `OnsagerObservable` (`ordern-onsager = yes` $\rightarrow$ `onsagercoefficient.xvg`)
+   - `ElectricalConductivityObservable` (`ordern-elec-cond = yes` $\rightarrow$ `electricalconductivity.xvg`)
+   - `ViscosityObservable` (`ordern-viscosity = yes` $\rightarrow$ `viscosity.xvg`, shear `MSD_off` / `MSD_all` / Franco & Firoozabadi `MSD_all2` + mean-subtracted `MSD_bulkvisc`)
 5. **`gmx::OrderNModuleInfo`** (`ordern_mdmodule.h` / `ordern_mdmodule.cpp`): Native GROMACS `IMDModule` providing `.mdp` parsing in `gmx grompp`, `.tpr` persistence, `.cpt` checkpoint restarts, and step-synchronized CPU/GPU sampling in `gmx mdrun`.
+
+The output files are GROMACS `.xvg` files in the format set by `gmx mdrun -xvg` (default `xmgrace`): the GROMACS comment block (creation time, program, command line), the OCTP 2.0 metadata header (`#OCTP_VERSION:`, `#ENGINE: gromacs`, `#PROPERTY:`, ..., `#NOTE:` lines), the xvg title and axis labels, and one `@ sN legend` line per data column with the column name (`MSD__SOL`, `MSD_xy`, ...). The first column is the lag time in ps. With `-xvg none` the GROMACS block and the `@` lines are left out and a `#Time` line names the columns.
 
 > **Note on EMD Thermal Conductivity & Soret in GROMACS:** Because GROMACS accumulates only global 3×3 shift-force virials rather than per-atom centroid virials for SHAKE/LINCS constraints, settles, and SPME, Green–Kubo / Einstein–Helfand heat-flux observables are intentionally omitted in GROMACS (use Müller-Plathe / RNEMD for thermal conductivity and thermodiffusion in GROMACS).
 
@@ -49,11 +51,11 @@ ordern-start             = 0
 ordern-nstpos            = 100
 ordern-nstvisc           = 2
 ordern-nstout            = 10000
-ordern-diff-file         = selfdiffusivity.dat
-ordern-onsager-file      = onsagercoefficient.dat
-ordern-elec-file         = electricalconductivity.dat
+ordern-diff-file         = selfdiffusivity.xvg
+ordern-onsager-file      = onsagercoefficient.xvg
+ordern-elec-file         = electricalconductivity.xvg
 ordern-elec-charges      =
-ordern-visc-file         = viscosity.dat
+ordern-visc-file         = viscosity.xvg
 ordern-format            = %g
 ordern-title             =
 ```

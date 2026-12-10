@@ -23,14 +23,19 @@
 #include <map>
 #include <sstream>
 
+#include "gromacs/fileio/oenv.h"
+#include "gromacs/fileio/xvgr.h"
 #include "gromacs/math/boxmatrix.h"
 #include "gromacs/math/units.h"
+#include "gromacs/mdrun/binary_information.h"
 #include "gromacs/topology/topology.h"
+#include "gromacs/utility/coolstuff.h"
 #include "gromacs/utility/exceptions.h"
 #include "gromacs/utility/gmxmpi.h"
 #include "gromacs/utility/keyvaluetree.h"
 #include "gromacs/utility/keyvaluetreebuilder.h"
 #include "gromacs/utility/stringutil.h"
+#include "gromacs/utility/sysinfo.h"
 
 #include "molecule_tracker.h"
 
@@ -121,6 +126,57 @@ void writeCommonHeader(FILE*              fp,
     std::fprintf(fp, "#TIME_UNIT: ps\n");
     std::fprintf(fp, "#MSD_UNIT: %s\n", msdUnit);
     std::fprintf(fp, "#MEAN_VOLUME_NM3: %.10g\n", meanVolumeNm3);
+}
+
+/*! \brief Writes the comment block that GROMACS tools put at the top of an xvg file.
+ *
+ * Same lines as xvgr_header() (creation time, program, executable, command line, quote),
+ * which also writes the title and axis lines; those follow after the OCTP header here.
+ * Nothing is written for mdrun -xvg none.
+ */
+void writeXvgBanner(FILE* fp, const gmx_output_env_t* oenv)
+{
+    if (!output_env_get_print_xvgr_codes(oenv))
+    {
+        return;
+    }
+    std::fprintf(fp, "# This file was created %s", gmx_format_current_time().c_str());
+    gmx::BinaryInformationSettings settings;
+    settings.generatedByHeader(true);
+    settings.linePrefix("# ");
+    gmx::printBinaryInformation(fp, output_env_get_program_context(oenv), settings);
+    std::fprintf(fp, "# %s is part of G R O M A C S:\n#\n", output_env_get_program_display_name(oenv));
+    std::fprintf(fp, "# %s\n#\n", gmx::bromacs().c_str());
+}
+
+/*! \brief Writes the xvg title, axis labels and one legend per data column after time.
+ *
+ * The legends are the OCTP column names (MSD__SOL, MSD_xy, ...). The title and labels
+ * contain no escape sequences other than \S and \N, which xmgrace and xmgr read as they
+ * are, so they are written as xvgr_header() writes them. With mdrun -xvg none, the
+ * column names are written as an OCTP "#Time" line instead.
+ */
+void writeXvgAxesAndLegends(FILE*                           fp,
+                            const gmx_output_env_t*         oenv,
+                            const char*                     title,
+                            const char*                     yAxisLabel,
+                            const std::vector<std::string>& columns)
+{
+    if (!output_env_get_print_xvgr_codes(oenv))
+    {
+        std::fprintf(fp, "#Time");
+        for (const auto& column : columns)
+        {
+            std::fprintf(fp, "\t%s", column.c_str());
+        }
+        std::fprintf(fp, "\n");
+        return;
+    }
+    std::fprintf(fp, "@    title \"%s\"\n", title);
+    std::fprintf(fp, "@    xaxis  label \"Time (ps)\"\n");
+    std::fprintf(fp, "@    yaxis  label \"%s\"\n", yAxisLabel);
+    std::fprintf(fp, "@TYPE %s\n", output_env_get_xvg_format(oenv) == XvgFormat::Xmgr ? "nxy" : "xy");
+    xvgrLegend(fp, columns, oenv);
 }
 
 double boxVolumeNm3(const matrix box)
@@ -243,6 +299,7 @@ void DiffusivityObservable::setup(const OrderNSetupContext& ctx)
     tracker_   = ctx.moleculeTracker;
     numFormat_ = " " + ctx.numberFormat;
     title_     = ctx.title;
+    oenv_      = ctx.oenv;
     sampler_   = std::make_unique<OrderNSampler>(ctx.numBlocks,
                                                ctx.blockElements,
                                                static_cast<double>(sampleEvery_) * ctx.dt,
@@ -375,6 +432,7 @@ void DiffusivityObservable::writeOutput(const OrderNStepContext* ctx)
     std::string tmpPath;
     FILE*       fp = openAtomicTempFile(filename_, &tmpPath);
 
+    writeXvgBanner(fp, oenv_);
     writeCommonHeader(fp, title_, "diffusivity", "nm^2", boxVolumeNm3(ctx->box));
     std::fprintf(fp, "#SPECIES_MOLECULES:");
     for (const auto& sp : tracker_->species())
@@ -386,16 +444,19 @@ void DiffusivityObservable::writeOutput(const OrderNStepContext* ctx)
     std::fprintf(fp,
                  "#NOTE: MSDs are per molecule: divided by N_i (molecules of species i, see "
                  "#SPECIES_MOLECULES) and by 6 (all) or 2 (x, y, z); the slope d(MSD)/dt is the "
-                 "self-diffusivity D_i.\n#Time\t");
+                 "self-diffusivity D_i.\n");
+    std::vector<std::string> columns;
     for (const auto& sp : tracker_->species())
     {
         if (writeXyz_)
         {
-            std::fprintf(fp, "MSD__%s_x\tMSD__%s_y\tMSD__%s_z\t", sp.name.c_str(), sp.name.c_str(), sp.name.c_str());
+            columns.push_back("MSD__" + sp.name + "_x");
+            columns.push_back("MSD__" + sp.name + "_y");
+            columns.push_back("MSD__" + sp.name + "_z");
         }
-        std::fprintf(fp, "MSD__%s\t", sp.name.c_str());
+        columns.push_back("MSD__" + sp.name);
     }
-    std::fprintf(fp, "\n");
+    writeXvgAxesAndLegends(fp, oenv_, "OCTP self-diffusivity", "MSD (nm\\S2\\N)", columns);
 
     const int    maxBlock = sampler_->activeBlockLimit();
     const double baseDt   = sampler_->baseLagDt();
@@ -748,6 +809,7 @@ void OnsagerObservable::setup(const OrderNSetupContext& ctx)
     tracker_   = ctx.moleculeTracker;
     numFormat_ = " " + ctx.numberFormat;
     title_     = ctx.title;
+    oenv_      = ctx.oenv;
     sumVolume_ = 0.0;
     numVolume_ = 0;
 
@@ -825,6 +887,7 @@ void OnsagerObservable::writeOutput(const OrderNStepContext* ctx)
     FILE*       fp = openAtomicTempFile(filename_, &tmpPath);
 
     const double meanV = (numVolume_ > 0) ? (sumVolume_ / static_cast<double>(numVolume_)) : 0.0;
+    writeXvgBanner(fp, oenv_);
     writeCommonHeader(fp, title_, "onsager", "nm^2", meanV);
     std::fprintf(fp, "#SPECIES_MOLECULES:");
     for (const auto& sp : tracker_->species())
@@ -837,30 +900,27 @@ void OnsagerObservable::writeOutput(const OrderNStepContext* ctx)
                  "#NOTE: MSDs have been divided by N_total (%d, sum of #SPECIES_MOLECULES) and by 6 "
                  "(all) or 2 (x, y, z); the slope d(MSD)/dt is Lambda_ij (nm^2/ps). Multiply "
                  "Lambda_ij by N_total / (V * k_B) for number-flux L_ij (forces -grad(mu_j/T), as in the "
-                 "OCTP LAMMPS plugin).\n#Time\t",
+                 "OCTP LAMMPS plugin).\n",
                  tracker_->totalMolecules());
 
-    const int   nspec = tracker_->numSpecies();
-    const auto& specs = tracker_->species();
+    const int                nspec = tracker_->numSpecies();
+    const auto&              specs = tracker_->species();
+    std::vector<std::string> columns;
     for (int s1 = 0; s1 < nspec; ++s1)
     {
         for (int s2 = s1; s2 < nspec; ++s2)
         {
+            const std::string pair = "MSD__" + specs[s1].name + "_" + specs[s2].name;
             if (writeXyz_)
             {
-                std::fprintf(fp,
-                             "MSD__%s_%s_x\tMSD__%s_%s_y\tMSD__%s_%s_z\t",
-                             specs[s1].name.c_str(),
-                             specs[s2].name.c_str(),
-                             specs[s1].name.c_str(),
-                             specs[s2].name.c_str(),
-                             specs[s1].name.c_str(),
-                             specs[s2].name.c_str());
+                columns.push_back(pair + "_x");
+                columns.push_back(pair + "_y");
+                columns.push_back(pair + "_z");
             }
-            std::fprintf(fp, "MSD__%s_%s\t", specs[s1].name.c_str(), specs[s2].name.c_str());
+            columns.push_back(pair);
         }
     }
-    std::fprintf(fp, "\n");
+    writeXvgAxesAndLegends(fp, oenv_, "OCTP Onsager coefficients", "MSD (nm\\S2\\N)", columns);
 
     // Lambda_ij MSD: divide by the total number of tracked molecules N_total
     const double invTotMol = 1.0 / static_cast<double>(std::max(tracker_->totalMolecules(), 1));
@@ -995,6 +1055,7 @@ void ElectricalConductivityObservable::setup(const OrderNSetupContext& ctx)
     tracker_   = ctx.moleculeTracker;
     numFormat_ = " " + ctx.numberFormat;
     title_     = ctx.title;
+    oenv_      = ctx.oenv;
     sumVolume_ = 0.0;
     numVolume_ = 0;
 
@@ -1119,6 +1180,7 @@ void ElectricalConductivityObservable::writeOutput(const OrderNStepContext* ctx)
     const double siFactorPerVPerT =
             (gmx::c_electronCharge * gmx::c_electronCharge * 1e21) / gmx::c_boltzmann;
 
+    writeXvgBanner(fp, oenv_);
     writeCommonHeader(fp, title_, "electrical_conductivity", "(e*nm)^2", meanV);
     std::fprintf(fp, "#ELEC_CHARGES:%s\n", chargesHeader_.c_str());
     std::fprintf(fp, "#NOTE: Time is in ps and dipole MSDs are in (e * nm)^2.\n");
@@ -1126,7 +1188,11 @@ void ElectricalConductivityObservable::writeOutput(const OrderNStepContext* ctx)
                  "#NOTE: MSDs have been divided by 6 (MSD_all) or 2 (MSD_x, MSD_y, MSD_z). "
                  "Multiply slope d(MSD)/dt by %.10g / (V_nm3 * T_K) to obtain sigma in S/m.\n",
                  siFactorPerVPerT);
-    std::fprintf(fp, "#Time\tMSD_x\tMSD_y\tMSD_z\tMSD_all\n");
+    writeXvgAxesAndLegends(fp,
+                           oenv_,
+                           "OCTP electrical conductivity",
+                           "MSD (e\\S2\\N nm\\S2\\N)",
+                           { "MSD_x", "MSD_y", "MSD_z", "MSD_all" });
 
     const auto rows = sampler_->collectRows();
     for (const auto& row : rows)
@@ -1198,6 +1264,7 @@ void ViscosityObservable::setup(const OrderNSetupContext& ctx)
     dt_        = ctx.dt;
     numFormat_ = " " + ctx.numberFormat;
     title_     = ctx.title;
+    oenv_      = ctx.oenv;
 
     localIcount_         = -1;
     localSimpf0_.fill(0.0);
@@ -1376,13 +1443,17 @@ void ViscosityObservable::writeOutput(const OrderNStepContext* ctx)
     // (1e5 Pa)^2 * (1e-12 s) * (1e-27 m^3) = 1e-29 Pa^2 * s * m^3.
     const double coef = (meanV * 1e-29) / (2.0 * gmx::c_boltzmann);
 
+    writeXvgBanner(fp, oenv_);
     writeCommonHeader(fp, title_, "viscosity", "Pa*s*ps*K", meanV);
     std::fprintf(fp, "#MEAN_PRESSURE_BAR: %.10g\n", avgP);
     std::fprintf(fp, "#NOTE: Time is in ps; divide slope d(MSD)/dt by temperature T (K) to obtain viscosity in Pa*s.\n");
     std::fprintf(fp, "#NOTE: MSDs have been divided by 2, 6, or 10 for direct component/isotropic averaging.\n");
-    std::fprintf(fp,
-                 "#Time\tMSD_xx\tMSD_yy\tMSD_zz\tMSD_xy\tMSD_xz\tMSD_yz\tMSD_off\tMSD_all\tMSD_all2\t"
-                 "MSD_bulkvisc\n");
+    writeXvgAxesAndLegends(fp,
+                           oenv_,
+                           "OCTP viscosity",
+                           "MSD (Pa s ps K)",
+                           { "MSD_xx", "MSD_yy", "MSD_zz", "MSD_xy", "MSD_xz", "MSD_yz", "MSD_off",
+                             "MSD_all", "MSD_all2", "MSD_bulkvisc" });
 
     const auto rows = sampler_->collectRows();
     for (const auto& row : rows)

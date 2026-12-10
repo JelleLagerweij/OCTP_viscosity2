@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "gromacs/domdec/domdec.h"
+#include "gromacs/fileio/oenv.h"
 #include "gromacs/fileio/warninp.h"
 #include "gromacs/mdlib/gmx_omp_nthreads.h"
 #include "gromacs/mdrunutility/mdmodulesnotifiers.h"
@@ -47,6 +48,7 @@
 #include "gromacs/utility/logger.h"
 #include "gromacs/utility/mpicomm.h"
 #include "gromacs/utility/pleasecite.h"
+#include "gromacs/utility/programcontext.h"
 #include "gromacs/utility/real.h"
 #include "gromacs/utility/strconvert.h"
 #include "gromacs/utility/stringutil.h"
@@ -76,11 +78,11 @@ struct OrderNMdpSettings
     int         nstpos      = 100;
     int         nstvisc     = 2;
     int         nstout      = 10000;
-    std::string diffFile    = "selfdiffusivity.dat";
-    std::string onsagerFile = "onsagercoefficient.dat";
-    std::string elecFile    = "electricalconductivity.dat";
+    std::string diffFile    = "selfdiffusivity.xvg";
+    std::string onsagerFile = "onsagercoefficient.xvg";
+    std::string elecFile    = "electricalconductivity.xvg";
     std::string elecCharges = "";
-    std::string viscFile    = "viscosity.dat";
+    std::string viscFile    = "viscosity.xvg";
     std::string format      = "%g";
     std::string title       = ""; // Written as "#TITLE:" in the output headers when not empty
 
@@ -465,8 +467,10 @@ public:
                 });
     }
 
-    void initOutput(FILE* fplog, int /*nfile*/, const t_filenm /*fnm*/[], bool /*bAppendFiles*/, const gmx_output_env_t* /*oenv*/) override
+    void initOutput(FILE* fplog, int /*nfile*/, const t_filenm /*fnm*/[], bool /*bAppendFiles*/, const gmx_output_env_t* oenv) override
     {
+        // Called on the main rank, which writes the output files: they follow mdrun -xvg.
+        oenv_ = oenv;
         if (!observables_.empty() && fplog != nullptr)
         {
             std::fprintf(fplog, "\nOCTP Order-n module active (nb=%d, nbe=%d).\n", cfg_.nb, cfg_.nbe);
@@ -541,9 +545,17 @@ private:
             tracker_->broadcastCheckpoint(ppComm);
         }
 
-        OrderNSetupContext setupCtx{
-            *mtop_, pbcType_, dt_, cfg_.nb, cfg_.nbe, cfg_.format, cfg_.title, ppComm, tracker_.get()
-        };
+        if (oenv_ == nullptr)
+        {
+            // No mdrun output environment (non-main rank or API use): default xmgrace format
+            gmx_output_env_t* oenv = nullptr;
+            output_env_init(&oenv, getProgramContext(), TimeUnit::Picoseconds, false, XvgFormat::Xmgrace, 0);
+            fallbackOenv_.reset(oenv);
+            oenv_ = oenv;
+        }
+
+        OrderNSetupContext setupCtx{ *mtop_,      pbcType_, dt_,           cfg_.nb, cfg_.nbe, cfg_.format,
+                                     cfg_.title, ppComm,   tracker_.get(), oenv_ };
         for (auto& obs : observables_)
         {
             obs->setup(setupCtx);
@@ -561,6 +573,13 @@ private:
     PbcType           pbcType_     = PbcType::Xyz;
     double            dt_          = 0.002;
     WarningHandler*   preprocWarn_ = nullptr;
+    //! mdrun output environment for the xvg output files (from initOutput, else fallbackOenv_)
+    const gmx_output_env_t* oenv_ = nullptr;
+    struct OenvDeleter
+    {
+        void operator()(gmx_output_env_t* oenv) const { output_env_done(oenv); }
+    };
+    std::unique_ptr<gmx_output_env_t, OenvDeleter> fallbackOenv_;
     //! Box volume (nm^3) at the first sample of this run; must stay constant.
     double referenceVolume_ = 0.0;
 

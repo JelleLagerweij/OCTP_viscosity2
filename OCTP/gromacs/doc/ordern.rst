@@ -53,18 +53,25 @@ changes in MPI PP rank count).
 Output files and transport property normalizations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Duplicate lag times at block boundaries are omitted so the ``#Time`` column (in ``ps``) is
-strictly increasing. Each output file documents its units, species molecule counts, mean
+The output files are GROMACS ``.xvg`` files, written in the format set by ``gmx mdrun -xvg``
+(default ``xmgrace``), so they can be read by ``xmgrace`` and the ``gmx`` analysis tools. The
+first column is the lag time (in ``ps``). Duplicate lag times at block boundaries are omitted so
+it is strictly increasing. Each output file documents its units, species molecule counts, mean
 box volume, and slope divisor in ``#NOTE:`` header lines.
 
-Every output file begins with a machine-readable metadata header shared with the OCTP LAMMPS
-plugin (``#TITLE:`` when set, ``#OCTP_VERSION: 2.0.0``, ``#ENGINE: gromacs``, ``#PROPERTY:``,
-``#UNITS: gromacs``, ``#TIME_UNIT: ps``, ``#MSD_UNIT:``, ``#MEAN_VOLUME_NM3:``, and
-property-specific keys such as ``#SPECIES_MOLECULES:``, ``#MSD_DIVIDED_BY:``,
-``#MEAN_PRESSURE_BAR:``, and ``#ELEC_CHARGES:``), followed by ``#NOTE:`` lines and ``#Time``.
-With :mdp:`ordern-title` set, a ``#TITLE:`` line comes before it, as in LAMMPS.
+Each file starts with the comment block that GROMACS tools write (creation time, program,
+executable, working directory, and command line). It is followed by a machine-readable metadata
+header shared with the OCTP LAMMPS plugin (``#TITLE:`` when set, ``#OCTP_VERSION: 2.0.0``,
+``#ENGINE: gromacs``, ``#PROPERTY:``, ``#UNITS: gromacs``, ``#TIME_UNIT: ps``, ``#MSD_UNIT:``,
+``#MEAN_VOLUME_NM3:``, and property-specific keys such as ``#SPECIES_MOLECULES:``,
+``#MSD_DIVIDED_BY:``, ``#MEAN_PRESSURE_BAR:``, and ``#ELEC_CHARGES:``), and by ``#NOTE:`` lines.
+With :mdp:`ordern-title` set, a ``#TITLE:`` line comes first, as in LAMMPS. Then come the xvg
+title, the axis labels, and one legend per data column (``@ s0 legend "MSD__SOL"``, ...), which
+holds the column name (``MSD__SOL``, ``MSD_xy``, ...). With ``gmx mdrun -xvg none`` the GROMACS
+comment block and the ``@`` lines are left out, and a ``#Time`` line with the tab-separated column
+names follows the ``#NOTE:`` lines instead.
 
-Self-diffusivity (``selfdiffusivity.dat``)
+Self-diffusivity (``selfdiffusivity.xvg``)
 """"""""""""""""""""""""""""""""""""""""""
 
 Tracks unwrapped center-of-mass (COM) displacements of all massive molecule types in the
@@ -79,7 +86,7 @@ Directional ``x``, ``y``, ``z`` columns are divided by :math:`2` and the isotrop
    D_i = \frac{\mathrm{d}(\mathrm{MSD}_i)}{\mathrm{d}t}
    \qquad [\mathrm{nm^2\,ps^{-1}} = 10^{-6}\,\mathrm{m^2\,s^{-1}}].
 
-Multicomponent Onsager coefficients (``onsagercoefficient.dat``)
+Multicomponent Onsager coefficients (``onsagercoefficient.xvg``)
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 Tracks collective species COM displacements in the barycentric (system COM) reference frame
@@ -91,7 +98,7 @@ are already applied (header ``#MSD_DIVIDED_BY: N_total``), so the linear-regime 
 :math:`N_{\text{tot}} / (\langle V \rangle k_{\mathrm{B}})` for number-flux Onsager coefficients :math:`L_{ij}`
 defined with thermodynamic forces :math:`-\nabla(\mu_j / T)` (the same convention as the OCTP LAMMPS plugin).
 
-Electrical conductivity (``electricalconductivity.dat``)
+Electrical conductivity (``electricalconductivity.xvg``)
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""
 
 Requires an overall charge-neutral system and tracks the total unwrapped translational plus
@@ -117,7 +124,7 @@ the static ionic/electrical conductivity in SI :math:`\mathrm{S\,m^{-1}}` is:
    \sigma = \frac{e^2 \cdot 10^{21}}{k_{\mathrm{B}} \langle V \rangle_{\mathrm{nm^3}} T_{\mathrm{K}}}
    \frac{\mathrm{d}(\mathrm{MSD\_all})}{\mathrm{d}t_{\mathrm{ps}}}.
 
-Shear and bulk viscosity (``viscosity.dat``)
+Shear and bulk viscosity (``viscosity.xvg``)
 """"""""""""""""""""""""""""""""""""""""""""
 
 Integrates the full :math:`3\times 3` pressure tensor (including pair, PME reciprocal,

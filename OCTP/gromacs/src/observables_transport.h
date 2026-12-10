@@ -72,6 +72,7 @@ private:
     bool                           writeXyz_    = false;
     std::string                    numFormat_   = " %g";
     std::string                    title_;
+    const gmx_output_env_t*        oenv_        = nullptr;
     const MoleculeTracker*         tracker_     = nullptr;
     std::unique_ptr<OrderNSampler> sampler_;
 
@@ -114,6 +115,7 @@ private:
     bool                           writeXyz_    = false;
     std::string                    numFormat_   = " %g";
     std::string                    title_;
+    const gmx_output_env_t*        oenv_        = nullptr;
     double                         sumVolume_   = 0.0;
     int64_t                        numVolume_   = 0;
     const MoleculeTracker*         tracker_     = nullptr;
@@ -156,6 +158,7 @@ private:
     std::string                    filename_;
     std::string                    numFormat_   = " %g";
     std::string                    title_;
+    const gmx_output_env_t*        oenv_        = nullptr;
     double                         sumVolume_   = 0.0;
     int64_t                        numVolume_   = 0;
     const MoleculeTracker*         tracker_     = nullptr;
@@ -203,6 +206,7 @@ private:
     std::string                    filename_;
     std::string                    numFormat_   = " %g";
     std::string                    title_;
+    const gmx_output_env_t*        oenv_        = nullptr;
 
     // Per-PP-rank local Simpson 1/3 integration state (linear across ranks; reduced in batches).
     int64_t                            localIcount_         = -1;
